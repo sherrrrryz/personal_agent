@@ -339,7 +339,7 @@ export type AccountStatus = 'connected' | 'disconnected' | 'expired'
 export type Account = {
   id: string
   name: Text
-  /** `primary`: the shop's own tools, listed first; `more`: Google, Slack, Figma, GitHub. */
+  /** `primary`: the accounts she has connected, listed first; `more`: twelve platforms she could connect (D-59). */
   group: 'primary' | 'more'
   status: AccountStatus
   /** The modules whose workflows draw on it. */

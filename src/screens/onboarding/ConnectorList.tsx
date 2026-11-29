@@ -5,7 +5,7 @@ import { Button } from '@/components/actions'
 import { AlertDialog, Collapsible, CollapsibleContent, CollapsibleTrigger, Dialog } from '@/components/containers'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/data-display'
 import { Badge, DataState, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton, toast } from '@/components/feedback'
-import { Stack } from '@/components/layout'
+import { Grid, Stack } from '@/components/layout'
 import { useLocale, useT } from '@/i18n'
 import {
   dependentModules,
@@ -52,8 +52,9 @@ function ConnectDialog({ account, onClose, onConnect }: { account: Account; onCl
 
 /**
  * The connector list — one composition for `onboarding.accounts` and
- * `settings.accounts` (spec part 3 § Screens): the shop's own tools first,
- * the rest under 更多; per account its status in words, the modules it feeds,
+ * `settings.accounts` (spec part 3 § Screens): the connected accounts first,
+ * twelve more platforms under 更多 (D-59) — on the onboarding page as cards
+ * three a row, in settings one a row; per account its status in words, the modules it feeds,
  * and 连接 (a simulated authorisation). In settings a connected account can be
  * disconnected, after an `AlertDialog` that names the modules that will stop.
  *
@@ -161,11 +162,20 @@ function Connectors({ variant, onRetry }: { variant: Variant; onRetry: () => voi
     )
   }
 
+  // On the onboarding page the cards stand three a row (D-59); settings keeps one a row.
+  const rows = (group: Account[]) =>
+    variant === 'onboarding' ? (
+      <Grid min="3xs" max={3}>
+        {group.map(row)}
+      </Grid>
+    ) : (
+      group.map(row)
+    )
   const primary = accounts.filter((account) => account.group === 'primary')
   const more = accounts.filter((account) => account.group === 'more')
   const list = accounts.length > 0 && (
     <Stack gap="md">
-      {primary.length > 0 && <ItemGroup aria-label={t('connectors.primary')}>{primary.map(row)}</ItemGroup>}
+      {primary.length > 0 && <ItemGroup aria-label={t('connectors.primary')}>{rows(primary)}</ItemGroup>}
       {more.length > 0 && (
         <Collapsible className="flex flex-col items-start gap-2">
           <CollapsibleTrigger
@@ -177,7 +187,7 @@ function Connectors({ variant, onRetry }: { variant: Variant; onRetry: () => voi
             }
           />
           <CollapsibleContent className="w-full">
-            <ItemGroup aria-label={t('connectors.more', { count: more.length })}>{more.map(row)}</ItemGroup>
+            <ItemGroup aria-label={t('connectors.more', { count: more.length })}>{rows(more)}</ItemGroup>
           </CollapsibleContent>
         </Collapsible>
       )}

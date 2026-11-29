@@ -26,7 +26,7 @@ export function AccountsStep() {
   }
 
   return (
-    <Page title={t('accounts.title')} description={t('accounts.description')} width="prose">
+    <Page title={t('accounts.title')} description={t('accounts.description')} width="wide">
       <ConnectorList variant="onboarding" />
       <Inline gap="sm">
         <Button onClick={finish}>{t('accounts.finish')}</Button>

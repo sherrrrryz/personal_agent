@@ -92,7 +92,15 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
 
     // Step 3: a simulated connection, said to be one.
     await expect(page.getByRole('heading', { level: 1, name: '连接账号' })).toBeFocused()
-    await page.getByRole('button', { name: /更多/ }).click()
+    // Five connected cards, three a row; twelve platforms under 更多 (D-59).
+    const connected = page.getByRole('list', { name: '店里在用的工具' }).locator('[data-account]')
+    await expect(connected).toHaveCount(5)
+    const boxes = await connected.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect()).map(({ top, height }) => ({ top, height })))
+    expect(boxes.slice(0, 3).map((box) => box.top)).toEqual([boxes[0].top, boxes[0].top, boxes[0].top])
+    expect(boxes.slice(0, 3).map((box) => box.height)).toEqual([boxes[0].height, boxes[0].height, boxes[0].height])
+    expect(boxes[3].top).toBeGreaterThan(boxes[0].top)
+    await page.getByRole('button', { name: '更多（12）' }).click()
+    await expect(page.getByRole('list', { name: '更多（12）' }).locator('[data-account]')).toHaveCount(12)
     await page.getByRole('button', { name: '连接「Figma」' }).click()
     const connect = page.getByRole('dialog', { name: '连接「Figma」' })
     await expect(connect).toContainText('原型：模拟授权')

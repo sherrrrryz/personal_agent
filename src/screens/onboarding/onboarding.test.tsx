@@ -247,7 +247,18 @@ describe('onboarding, the first run (B-14)', () => {
 
     const usual = open('/onboarding/accounts')
     const list = await screen.findByRole('list', { name: '店里在用的工具' })
-    expect(list.querySelectorAll('[data-account]')).toHaveLength(3)
+    // The five connected accounts, Google and Slack among them; twelve more platforms under 更多 (D-59).
+    expect([...list.querySelectorAll('[data-account]')].map((row) => row.getAttribute('data-account'))).toEqual([
+      'calendar',
+      'wechat',
+      'payments',
+      'google',
+      'slack',
+    ])
+    await userEvent.click(screen.getByRole('button', { name: '更多（12）' }))
+    const more = await screen.findByRole('list', { name: '更多（12）' })
+    expect(within(more).getAllByRole('listitem')).toHaveLength(12)
+    for (const row of more.querySelectorAll('[data-account]')) expect(row).toHaveAttribute('data-status', 'disconnected')
     const calendar = usual.container.querySelector('[data-account="calendar"]') as HTMLElement
     expect(calendar).toHaveTextContent('已连接')
     // The modules it feeds, by name.

@@ -2,7 +2,7 @@
 export { gaps } from './gap'
 export type { Gap } from './gap'
 export { Grid, GridItem } from './Grid'
-export type { GridItemProps, GridMin, GridProps } from './Grid'
+export type { GridItemProps, GridMax, GridMin, GridProps } from './Grid'
 export { Inline } from './Inline'
 export type { InlineProps } from './Inline'
 export { Page } from './Page'

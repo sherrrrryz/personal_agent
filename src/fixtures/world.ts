@@ -591,10 +591,26 @@ const accounts: Account[] = [
   { id: accountId.calendar, name: tx('日历', 'Calendar'), group: 'primary', status: 'connected', feeds: [m.calendar, m.appointments] },
   { id: accountId.wechat, name: tx('微信', 'WeChat'), group: 'primary', status: 'connected', feeds: [m.messages] },
   { id: accountId.payments, name: tx('收款', 'Payments'), group: 'primary', status: 'connected', feeds: [m.inventory] },
-  { id: accountId.google, name: tx('Google', 'Google'), group: 'more', status: 'connected', feeds: [m.mail, m.files] },
-  { id: accountId.slack, name: tx('Slack', 'Slack'), group: 'more', status: 'connected', feeds: [m.todo] },
-  { id: accountId.figma, name: tx('Figma', 'Figma'), group: 'more', status: 'disconnected', feeds: [] },
-  { id: accountId.github, name: tx('GitHub', 'GitHub'), group: 'more', status: 'disconnected', feeds: [] },
+  // Connected, so they stand with the shop's own tools (D-59).
+  { id: accountId.google, name: tx('Google', 'Google'), group: 'primary', status: 'connected', feeds: [m.mail, m.files] },
+  { id: accountId.slack, name: tx('Slack', 'Slack'), group: 'primary', status: 'connected', feeds: [m.todo] },
+  // 更多: platforms she could connect, none used by a module yet (D-59).
+  ...(
+    [
+      [accountId.meituan, '美团', 'Meituan'],
+      [accountId.dianping, '大众点评', 'Dianping'],
+      [accountId.douyin, '抖音', 'Douyin'],
+      [accountId.xiaohongshu, '小红书', 'Xiaohongshu'],
+      [accountId.alipay, '支付宝', 'Alipay'],
+      [accountId.youzan, '有赞', 'Youzan'],
+      [accountId.wecom, '企业微信', 'WeCom'],
+      [accountId.feishu, '飞书', 'Feishu'],
+      [accountId.dingtalk, '钉钉', 'DingTalk'],
+      [accountId.tencentDocs, '腾讯文档', 'Tencent Docs'],
+      [accountId.figma, 'Figma', 'Figma'],
+      [accountId.github, 'GitHub', 'GitHub'],
+    ] as const
+  ).map(([id, zh, en]): Account => ({ id, name: tx(zh, en), group: 'more', status: 'disconnected', feeds: [] })),
 ]
 
 /** Two kinds of task are set; for the rest the AI decides (D-22). */

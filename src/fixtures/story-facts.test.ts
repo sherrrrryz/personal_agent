@@ -124,18 +124,17 @@ const facts: Fact[] = [
   ],
   [
     'onboarding.accounts · settings.accounts',
-    '日历, 微信, 收款 first, then 更多 (Google, Slack, Figma, GitHub), each naming the modules it feeds; status as data',
+    '日历, 微信, 收款, Google, Slack first, all connected; then 更多: twelve platforms, none connected and none used yet (D-59); each naming the modules it feeds; status as data',
     () => {
       const accounts = at('e1').accounts
-      expect(accounts.map((account) => [account.name['zh-CN'], account.group])).toEqual([
-        ['日历', 'primary'],
-        ['微信', 'primary'],
-        ['收款', 'primary'],
-        ['Google', 'more'],
-        ['Slack', 'more'],
-        ['Figma', 'more'],
-        ['GitHub', 'more'],
-      ])
+      const named = (group: 'primary' | 'more') => accounts.filter((account) => account.group === group).map((account) => account.name['zh-CN'])
+      expect(named('primary')).toEqual(['日历', '微信', '收款', 'Google', 'Slack'])
+      expect(named('more')).toEqual(['美团', '大众点评', '抖音', '小红书', '支付宝', '有赞', '企业微信', '飞书', '钉钉', '腾讯文档', 'Figma', 'GitHub'])
+      for (const account of accounts.filter((each) => each.group === 'more')) {
+        expect(account.status, account.id).toBe('disconnected')
+        expect(account.feeds, account.id).toEqual([])
+        for (const locale of locales) expect(account.name[locale].length, account.id).toBeGreaterThan(0)
+      }
       for (const account of accounts.filter((each) => each.group === 'primary')) {
         expect(account.status).toBe('connected')
         expect(account.feeds.length, account.id).toBeGreaterThan(0)

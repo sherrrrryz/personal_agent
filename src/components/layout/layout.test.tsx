@@ -30,6 +30,18 @@ describe('Stack', () => {
     expect(stack.children).toHaveLength(2)
   })
 
+  it.each([
+    ['3xs', 3, '@3xl:grid-cols-3', '@5xl:grid-cols-4'],
+    ['3xs', 2, '@lg:grid-cols-2', '@3xl:grid-cols-3'],
+    ['xs', 3, '@5xl:grid-cols-3', '@7xl:grid-cols-4'],
+  ] as const)('min %s with max %i stops at %s (no %s)', (min, max, last, beyond) => {
+    render(<Grid min={min} max={max} data-testid="grid" />)
+    const grid = screen.getByTestId('grid').firstElementChild!
+    expect(grid).toHaveClass('grid-cols-1', last)
+    expect(grid).not.toHaveClass(beyond)
+    expect([...grid.classList].filter((name) => name.startsWith('@'))).toHaveLength(max - 1)
+  })
+
   it.each(gaps.map((gap, index) => [gap, gapClasses[index]] as const))('gap %s → %s', (gap, expected) => {
     render(<Stack gap={gap} data-testid="stack" />)
     expect(screen.getByTestId('stack')).toHaveClass(expected)
@@ -63,6 +75,18 @@ describe('Inline', () => {
   it('is a wrapping cluster, centred on the cross axis by default', () => {
     render(<Inline data-testid="inline" />)
     expect(screen.getByTestId('inline')).toHaveClass('flex', 'flex-wrap', 'gap-2', 'items-center', 'justify-start')
+  })
+
+  it.each([
+    ['3xs', 3, '@3xl:grid-cols-3', '@5xl:grid-cols-4'],
+    ['3xs', 2, '@lg:grid-cols-2', '@3xl:grid-cols-3'],
+    ['xs', 3, '@5xl:grid-cols-3', '@7xl:grid-cols-4'],
+  ] as const)('min %s with max %i stops at %s (no %s)', (min, max, last, beyond) => {
+    render(<Grid min={min} max={max} data-testid="grid" />)
+    const grid = screen.getByTestId('grid').firstElementChild!
+    expect(grid).toHaveClass('grid-cols-1', last)
+    expect(grid).not.toHaveClass(beyond)
+    expect([...grid.classList].filter((name) => name.startsWith('@'))).toHaveLength(max - 1)
   })
 
   it.each(gaps.map((gap, index) => [gap, gapClasses[index]] as const))('gap %s → %s', (gap, expected) => {
@@ -126,6 +150,18 @@ describe('Grid', () => {
     expect([...grid.classList].filter((name) => name.startsWith('@'))).toHaveLength(steps)
   })
 
+  it.each([
+    ['3xs', 3, '@3xl:grid-cols-3', '@5xl:grid-cols-4'],
+    ['3xs', 2, '@lg:grid-cols-2', '@3xl:grid-cols-3'],
+    ['xs', 3, '@5xl:grid-cols-3', '@7xl:grid-cols-4'],
+  ] as const)('min %s with max %i stops at %s (no %s)', (min, max, last, beyond) => {
+    render(<Grid min={min} max={max} data-testid="grid" />)
+    const grid = screen.getByTestId('grid').firstElementChild!
+    expect(grid).toHaveClass('grid-cols-1', last)
+    expect(grid).not.toHaveClass(beyond)
+    expect([...grid.classList].filter((name) => name.startsWith('@'))).toHaveLength(max - 1)
+  })
+
   it.each(gaps.map((gap, index) => [gap, gapClasses[index]] as const))('gap %s → %s', (gap, expected) => {
     render(<Grid gap={gap} data-testid="grid" />)
     expect(screen.getByTestId('grid').firstElementChild).toHaveClass(expected)
@@ -177,6 +213,18 @@ describe('Section', () => {
       </>,
     )
     expect(screen.getByRole('region', { name: '一' })).not.toBe(screen.getByRole('region', { name: '二' }))
+  })
+
+  it.each([
+    ['3xs', 3, '@3xl:grid-cols-3', '@5xl:grid-cols-4'],
+    ['3xs', 2, '@lg:grid-cols-2', '@3xl:grid-cols-3'],
+    ['xs', 3, '@5xl:grid-cols-3', '@7xl:grid-cols-4'],
+  ] as const)('min %s with max %i stops at %s (no %s)', (min, max, last, beyond) => {
+    render(<Grid min={min} max={max} data-testid="grid" />)
+    const grid = screen.getByTestId('grid').firstElementChild!
+    expect(grid).toHaveClass('grid-cols-1', last)
+    expect(grid).not.toHaveClass(beyond)
+    expect([...grid.classList].filter((name) => name.startsWith('@'))).toHaveLength(max - 1)
   })
 
   it.each(gaps.map((gap, index) => [gap, gapClasses[index]] as const))('gap %s → %s', (gap, expected) => {
