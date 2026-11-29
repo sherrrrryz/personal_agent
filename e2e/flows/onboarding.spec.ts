@@ -3,8 +3,8 @@
 // interview, the proposed modules (移除 refused, 添加功能 a demo that adds
 // nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
 // where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
-// the page's content, each with 继续, then 功能设置 — and holds there with the
-// lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// the page's content, each with 返回 and 继续, then 功能设置 — and holds there
+// with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
