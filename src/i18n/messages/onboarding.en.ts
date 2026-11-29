@@ -34,9 +34,7 @@ const messages = {
   'guide.answer.1': 'Your answer is already written for you. Click here to send it to the AI.',
   'guide.continue': 'Click to continue',
   'guide.next': 'From your answers the AI proposes four features. Click Next to see them.',
-  'guide.remove': 'You can adjust these features. Try Remove.',
-  'guide.add': 'You can also add a feature of your own. Click Add feature to see how.',
-  'guide.confirm': 'All set? Click Confirm and generate to have the AI build them.',
+  'guide.confirm': 'Look over the features the AI suggests, then click Confirm and generate.',
   'guide.finish': 'Connect accounts now or later in Settings. Click Finish to start using your workspace.',
   // The main page (D-60): 继续, and what the guide says about each part of the shell.
   'guide.proceed': 'Continue',

@@ -11,6 +11,7 @@ import { useLocale, useT } from '@/i18n'
 import { useActions, type Module } from '@/runtime'
 
 import { PointingTip } from './Guide'
+import { guideFree } from './guide-steps'
 
 /**
  * The name-and-purpose form of 重命名 and 添加模块, in a `Dialog`. With a
@@ -113,8 +114,9 @@ function ModuleDialog({
  * flow after it depends on, so 移除 is refused with a toast that says why,
  * and 添加功能 opens its dialog as a demonstration only — a bubble beside it
  * says so, and nothing she types, saves or closes ever adds a module.
- * 重命名 still works. The first row's 移除 and 添加功能 are the guided
- * tour's targets (`data-guide`).
+ * 重命名 still works. The tour does not lead to 移除 or 添加功能: both are
+ * free under its lock (`guideFree`), so they answer only when she tries them.
+ * 重命名 stays locked while the tour runs.
  */
 export function ModuleSet({
   modules,
@@ -170,7 +172,7 @@ export function ModuleSet({
         </Empty>
       ) : (
         <ItemGroup aria-label={t('set.label')}>
-          {modules.map((module, index) => {
+          {modules.map((module) => {
             const name = module.name[locale]
             return (
               <Item key={module.id} variant={rows}>
@@ -200,7 +202,7 @@ export function ModuleSet({
                       variant="secondary"
                       size="sm"
                       aria-label={t('set.remove.name', { name })}
-                      data-guide={demo && index === 0 ? 'module-remove' : undefined}
+                      {...(demo ? guideFree : {})}
                       onClick={() => remove(module)}
                     >
                       {t('set.remove')}
@@ -213,7 +215,7 @@ export function ModuleSet({
         </ItemGroup>
       )}
       <div>
-        <Button ref={addButton} variant="secondary" data-guide={demo ? 'module-add' : undefined} onClick={() => setAdding(true)}>
+        <Button ref={addButton} variant="secondary" {...(demo ? guideFree : {})} onClick={() => setAdding(true)}>
           <PlusIcon aria-hidden="true" />
           {t('set.add')}
         </Button>

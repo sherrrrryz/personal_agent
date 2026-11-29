@@ -19,9 +19,10 @@ import { onboardingPaths, settingsPaths, useReentry } from './paths'
  * when a module of the set draws on an account that is not connected.
  *
  * In a first run the set is the scripted one (D-58, `ModuleSet` `demo`):
- * 移除 is refused and 添加功能 adds nothing; the guided tour (D-57) points at
- * one row's 移除, then 添加功能, then 确认并生成 — not while 添加功能's dialog
- * is open. 返回上一步 closes that dialog, so each step plays as it began.
+ * 移除 is refused and 添加功能 adds nothing — both answer only when she tries
+ * them; the guided tour (D-57) has one tip here, on 确认并生成, not while
+ * 添加功能's dialog is open. Arriving by 返回上一步 (from step 3) closes that
+ * dialog and the toasts, so the step plays as it began.
  * Re-entry from settings edits her real set, as before.
  */
 export function ModulesStep() {
@@ -39,7 +40,7 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
   const answer = useResource({ kind: 'modules' })
   const [adding, setAdding] = useState(false)
 
-  // The tour's 返回上一步 (D-57): each step on this page begins with no dialog and no toast open.
+  // The tour's 返回上一步 (D-57): the step on this page begins with no dialog and no toast open.
   const { onRewind } = useGuide()
   useEffect(() => {
     onRewind(() => {
@@ -101,7 +102,7 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
             disabled={blocked}
             focusableWhenDisabled
             aria-describedby={loaded && blocked ? reasonId : undefined}
-            // The tour's last target (D-58), once 添加功能's dialog is closed.
+            // The tour's one target on this page (D-58), once 添加功能's dialog is closed.
             data-guide={adding ? undefined : 'modules-confirm'}
             onClick={confirm}
           >

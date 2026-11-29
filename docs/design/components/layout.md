@@ -154,12 +154,14 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   hands the guide how to put itself back: `onRewind`); from the first step,
   back to the welcome. A step back onto the other page waits for that
   page's screen to mount and hand over its rewinder. While the tour runs, a
-  dialog it opened is usable too, its backdrop included
+  dialog she opened is usable too, its backdrop included
   (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
   covers 返回上一步, so a press there first closes the dialog. So far the
   tour covers the interview — the four 发送 and 下一步 — and step 2 (D-58):
-  移除 on the first row, 添加功能, then 确认并生成 (its tip waits while
-  添加功能's dialog is open), which leaves the page; then step 3 (D-59):
+  one tip, on 确认并生成 (it waits while 添加功能's dialog is open), which
+  leaves the page; 返回上一步 from it goes back to step 1's 下一步. 移除
+  and 添加功能 are not led to: they carry `[data-guide-free]` on a first
+  run, so they answer when she tries them; 重命名 stays locked. Then step 3 (D-59):
   完成, which leaves onboarding for 通知, where the tour goes on (D-60).
 - **The tour on the shell** (D-60): on 通知 after 完成, five steps —
   the sidebar's 基础 (`[data-guide=sidebar-base]`), its 我的店
@@ -198,7 +200,9 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   guide's held-open `Tooltip`, side `right` — below the dialog where the
   window is too narrow, as at 1024 px — arrow on the dialog) says no
   feature will be added, the dialog says the same in an `sr-only` line, and
-  no way of closing it adds a module. 重命名 works as before.
+  no way of closing it adds a module. 重命名 works as before. Neither answer
+  is staged by the tour: both buttons are free under its lock and respond
+  only when she tries them.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
   `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
