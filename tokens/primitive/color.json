@@ -63,6 +63,15 @@
       "$description": "The blue of the stock dark theme's sidebar-primary role. Step name follows Tailwind's blue scale.",
       "700": { "$value": { "colorSpace": "oklch", "components": [0.488, 0.243, 264.376] } }
     },
+    "festive": {
+      "$type": "color",
+      "$description": "Bright hues for the confetti of a celebration only (D-63; owner: \"更鲜艳有节日感\"). Tailwind's stock values, named by its scales; red.400 serves beside them.",
+      "amber-400": { "$value": { "colorSpace": "oklch", "components": [0.828, 0.189, 84.429] } },
+      "emerald-400": { "$value": { "colorSpace": "oklch", "components": [0.765, 0.177, 163.223] } },
+      "sky-400": { "$value": { "colorSpace": "oklch", "components": [0.746, 0.16, 232.661] } },
+      "pink-400": { "$value": { "colorSpace": "oklch", "components": [0.718, 0.202, 349.761] } },
+      "violet-500": { "$value": { "colorSpace": "oklch", "components": [0.606, 0.25, 292.717] } }
+    },
     "system": {
       "$type": "string",
       "$description": "CSS system colours, stored as keywords (string tokens — TOKENS.md § One source). They have no mode: the user agent resolves them.",

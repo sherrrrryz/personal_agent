@@ -113,7 +113,7 @@ const FROSTED = ['surface-frosted', 'surface-frosted-shadow']
 /** … the three stops of the onboarding backdrop gradient (D-54) … */
 const BACKDROP = ['backdrop-from', 'backdrop-via', 'backdrop-to']
 /** … and today's row in a schedule (D-65). */
-const CELEBRATION = ['celebration-1', 'celebration-2', 'celebration-3', 'celebration-4', 'celebration-5']
+const CELEBRATION = ['celebration-1', 'celebration-2', 'celebration-3', 'celebration-4', 'celebration-5', 'celebration-6']
 const OURS = [...FROSTED, 'canvas', ...BACKDROP, 'today', ...CELEBRATION]
 
 /** The roles `docs/design/TOKENS.md` § Changed from stock lists: the owner's colour changes (D-43). */
