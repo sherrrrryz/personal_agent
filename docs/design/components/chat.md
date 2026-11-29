@@ -62,10 +62,10 @@ them:
 
 | Surface | Where | What to know |
 | --- | --- | --- |
-| Chat bar and in-place panel | `src/chat/ChatBar.tsx` | The shell's bottom row, a region 与 AI 对话 after `main`. The panel is a `Collapsible` without a trigger, a named, focusable group (`data-chat-panel`); it belongs to the screen it was opened on and closes on a scene jump. Its limit is measured (`UI-PITFALLS.md` § 2). It is a flex column: heading, the conversation — which scrolls inside (the kit's scroller; the hand-built placing of S12 is gone, D-45) — and the last row; the panel itself scrolls only when heading and last row alone no longer fit. **Beside 功能设置 (D-62)** the bar stays in view and in use: the shell lifts its row over the window's scrim and makes the rest inert (`useChatBarWindow`, `layout.md`); a send is answered in this panel as on the page, the window shortening above it. **Padding (D-62 amended):** one small step (`p-2`) on every side and between the suggestions, the in-place panel and the field; the panel's `Collapsible` is not drawn while it is empty, so it adds no gap. A dedicated chat's bottom row (`ThreadBar`) keeps its wider padding |
+| Chat bar and in-place panel | `src/chat/ChatBar.tsx` | The shell's bottom row, a region 与 AI 对话 after `main`. The panel is a `Collapsible` without a trigger, a named, focusable group (`data-chat-panel`); it belongs to the screen it was opened on and closes on a scene jump. Its limit is measured (`UI-PITFALLS.md` § 2). It is a flex column: heading, the conversation — which scrolls inside (the kit's scroller; the hand-built placing of S12 is gone, D-45) — and the last row — the persistence switch, **全屏** (the kit's `Maximize2` icon and the word; the same conversation in its dedicated chat, `/chat/<id>`; D-64 renamed it from 在专门对话中打开, `chat` `panel.fullScreen`) and 关闭; the panel itself scrolls only when heading and last row alone no longer fit. **Beside 功能设置 (D-62)** the bar stays in view and in use: the shell lifts its row over the window's scrim and makes the rest inert (`useChatBarWindow`, `layout.md`); a send is answered in this panel as on the page, the window shortening above it. **Padding (D-62 amended):** one small step (`p-2`) on every side and between the suggestions, the in-place panel and the field; the panel's `Collapsible` is not drawn while it is empty, so it adds no gap. A dedicated chat's bottom row (`ThreadBar`) keeps its wider padding |
 | One-off ↔ persistent | `src/chat/ConversationPersistence.tsx`, `attachments.tsx` | `PersistenceSwitch` wired to `createSubModule` / `archiveSubModule`; proposals in a message through `BlockRenderer` |
 | `chat.recent` | `src/chat/RecentGroup.tsx` | Sidebar group, closed by default, state in `localStorage` key `pa.recent` (`open` / `closed`); reads the `conversations` resource, so 状态预览 shows its states |
-| `chat.thread` | `src/screens/chat/ThreadPage.tsx`, route `/chat/<id>` | Header from the state, messages from the `conversation` resource; its composer is the shell's bottom row. `Page` with `height: fill`: the conversation scrolls inside what the header leaves of `main` |
+| `chat.thread` | `src/screens/chat/ThreadPage.tsx`, route `/chat/<id>` | Header from the state, messages from the `conversation` resource; its composer is the shell's bottom row. Plays a two-part reply's second part when it is due (§ The replay of a reply, D-64); its topic link carries `data-guide="thread-topic"` once nothing is being answered (the guided tour's 话题). `Page` with `height: fill`: the conversation scrolls inside what the header leaves of `main` |
 | Shell slots | `src/chat/slots.tsx` | `chatBar`, `sidebarRecent`, `chatSlots`. The shell finds `src/chat/shell-slots.tsx` by glob: it re-exports `chatBar` and `sidebarRecent` and so registers them for every screen inside the shell (`/m/*`, `/topics`, `/chat`, `/settings`, `/dev/shell`, `/dev/chat`). A test of the shell itself leaves the registration out with `vi.mock('@/chat/shell-slots', () => ({}))` |
 
 ## The replay of a reply (D-45)
@@ -83,6 +83,14 @@ scripted runtime plays it (`sendMessage` in `src/runtime/store.ts`); no model, n
 
 - **Per script:** `ChatScript.steps` in `src/fixtures/scripts.ts` — two-locale lines, only what the story says the
   AI does (`IA-MAP.md` § Prototype flows). An unscripted message has none: thinking, then the canned text.
+- **A reply in two parts (D-64):** a script may carry a `followUp` (`ChatReplyPart`: its own `steps`, `reply`,
+  `attachments`). The script's own reply answers where she asked — the tour's research
+  (`src/fixtures/research.ts`) gets a short answer in the in-place panel; the follow-up is the work itself and plays
+  as a reply of its own (`Message.followUp`) when the conversation is opened in its dedicated chat — 全屏, or a
+  topic's 继续对话: `ThreadPage` calls `playFollowUp` once `followUpDue` holds (the first part done, the follow-up
+  not begun), so coming in while the first part is still written waits for it. The topic is summed up when the
+  follow-up is done, not before; a proposal belongs only to the first part; a failed follow-up is retried as the
+  follow-up. `offered: false` keeps a script out of the bar's suggestions — it is answered only when typed.
 - **Durations** are the motion tokens `motion.reply.*` (`TOKENS.md`), read as numbers from
   `src/tokens/generated/motion.ts`; `SIMULATED_DELAY` (reads, runs) is `motion.simulated.delay`. A test passes
   `createRuntime({ delay: 0 })` — every wait is then immediate — or its own `pace`.

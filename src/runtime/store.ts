@@ -8,6 +8,7 @@ import {
   previewIds,
   sceneIds,
   scenesWithHalves,
+  type ChatContext,
   type CreateSubModuleInput,
   type PreviewId,
   type RuntimeState,
@@ -99,6 +100,12 @@ export type RuntimeActions = {
    * `null`: a retry with nothing to retry.
    */
   sendMessage(input: SendMessageInput): { conversationId: string; surface: 'in-place' | 'thread'; done: Promise<void> } | null
+  /**
+   * Plays the second part of a two-part reply (D-64), the script's `followUp` —
+   * called by the dedicated chat when it opens the conversation. `null` when it
+   * is not due (not a two-part script, its first part still streaming, or begun).
+   */
+  playFollowUp(conversationId: string): Promise<void> | null
   /** One-off → persistent (D-08). Returns the sub-module's id: go to `/m/<id>/workflow`. */
   createSubModule(input: CreateSubModuleInput): string | null
   archiveSubModule(moduleId: string): void
@@ -127,6 +134,7 @@ export type RuntimeActions = {
 
 export const runtimeActionNames = [
   'sendMessage',
+  'playFollowUp',
   'createSubModule',
   'archiveSubModule',
   'promoteSubModule',
@@ -236,48 +244,56 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     for (const listener of [...listeners]) listener()
   }
 
+  /**
+   * Plays the reply that has just begun in a conversation as a process (D-45):
+   * thinking, the steps one at a time, the text, the table, the proposal.
+   * The replay belongs to the scene it began in: after a jump nothing more of it happens.
+   */
+  async function play(conversationId: string, context: ChatContext | undefined): Promise<void> {
+    const epoch = state.epoch
+    const alive = () => state.epoch === epoch
+    // Thinking: nothing to show yet.
+    await wait(pace.beat)
+    if (!alive()) return
+    // 状态预览 reaches the reply too: 出错 fails it, 加载中 leaves it streaming.
+    if (state.preview === 'error') {
+      change((draft) => reduce.failReply(draft, conversationId))
+      return
+    }
+    // Working: the script's steps, each running for a beat.
+    while (change((draft) => reduce.stepReply(draft, conversationId))) {
+      await wait(pace.beat)
+      if (!alive()) return
+    }
+    if (state.preview === 'loading') {
+      change((draft) => reduce.streamReply(draft, conversationId, 0.5))
+      return
+    }
+    // Writing: the text has arrived; the list writes it out (at once with reduced motion).
+    change((draft) => reduce.streamReply(draft, conversationId, 1))
+    if (!still()) {
+      await wait(pace.write)
+      if (!alive()) return
+    }
+    // What the text carries comes after it is whole, one thing at a time: the table, then the proposal.
+    await wait(pace.settle)
+    if (!alive()) return
+    if (change((draft) => reduce.attachReply(draft, conversationId))) {
+      await wait(pace.settle)
+      if (!alive()) return
+    }
+    change((draft) => reduce.finishReply(draft, conversationId, context))
+  }
+
   const actions: RuntimeActions = {
     sendMessage(input) {
       const begun = change((draft) => reduce.beginMessage(draft, input))
       if (!begun) return null
-      const { conversationId } = begun
-      // The replay belongs to the scene it began in: after a jump nothing more of it happens.
-      const epoch = state.epoch
-      const alive = () => state.epoch === epoch
-      const done = (async () => {
-        // Thinking: nothing to show yet.
-        await wait(pace.beat)
-        if (!alive()) return
-        // 状态预览 reaches the reply too: 出错 fails it, 加载中 leaves it streaming.
-        if (state.preview === 'error') {
-          change((draft) => reduce.failReply(draft, conversationId))
-          return
-        }
-        // Working: the script's steps, each running for a beat.
-        while (change((draft) => reduce.stepReply(draft, conversationId))) {
-          await wait(pace.beat)
-          if (!alive()) return
-        }
-        if (state.preview === 'loading') {
-          change((draft) => reduce.streamReply(draft, conversationId, 0.5))
-          return
-        }
-        // Writing: the text has arrived; the list writes it out (at once with reduced motion).
-        change((draft) => reduce.streamReply(draft, conversationId, 1))
-        if (!still()) {
-          await wait(pace.write)
-          if (!alive()) return
-        }
-        // What the text carries comes after it is whole, one thing at a time: the table, then the proposal.
-        await wait(pace.settle)
-        if (!alive()) return
-        if (change((draft) => reduce.attachReply(draft, conversationId))) {
-          await wait(pace.settle)
-          if (!alive()) return
-        }
-        change((draft) => reduce.finishReply(draft, conversationId, input.context))
-      })()
-      return { ...begun, done }
+      return { ...begun, done: play(begun.conversationId, input.context) }
+    },
+    playFollowUp(conversationId) {
+      if (!change((draft) => reduce.beginFollowUp(draft, conversationId))) return null
+      return play(conversationId, {})
     },
     createSubModule: (input) => change((draft) => reduce.createSubModule(draft, input)),
     archiveSubModule: (moduleId) => change((draft) => reduce.archiveSubModule(draft, moduleId)),

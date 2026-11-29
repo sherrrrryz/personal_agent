@@ -1,3 +1,4 @@
+import { Maximize2Icon } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -193,7 +194,7 @@ function usePanelLimit(inside: { current: HTMLElement | null }): number | undefi
 
 /**
  * The in-place panel: heading 关于：<screen>, the conversation, then one row —
- * the persistence switch, 在专门对话中打开, 关闭. Not a dialog: the screen
+ * the persistence switch, 全屏 (the conversation in its dedicated chat, D-64), 关闭. Not a dialog: the screen
  * behind stays in use. It is never taller than half the shell — less in a
  * short window (`usePanelLimit`) — so `main` keeps its room; the conversation
  * scrolls inside it (the kit's `MessageScroller`), and the panel itself scrolls
@@ -258,8 +259,10 @@ function InPlacePanel({
           <ConversationPersistence conversation={conversation} screenModuleId={screenModuleId} />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={onOpenThread}>
-            {t('panel.openThread')}
+          {/* 全屏 (D-64): the same conversation in its dedicated chat; was 在专门对话中打开. */}
+          <Button variant="secondary" onClick={onOpenThread} data-chat-full-screen="">
+            <Maximize2Icon aria-hidden="true" />
+            {t('panel.fullScreen')}
           </Button>
           <Button variant="secondary" onClick={onClose}>
             {t('panel.close')}

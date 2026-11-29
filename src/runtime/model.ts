@@ -303,6 +303,8 @@ export type Message = {
   attachments?: MessageAttachment[]
   /** The script that answers — kept so a failed reply can be retried. `null`: the canned reply. */
   script?: string | null
+  /** This reply is the script's `followUp` (D-64): its second part, played in the dedicated chat. */
+  followUp?: true
 }
 
 export type Conversation = {
@@ -438,4 +440,18 @@ export type ChatScript = {
   reply: Text
   attachments?: (state: Snapshot) => MessageAttachment[]
   proposal?: (state: Snapshot, context: ChatContext) => ProposalSeed | null
+  /**
+   * `false`: answered when it is typed, never offered as a suggestion (D-64: the guided tour types it).
+   */
+  offered?: false
+  /**
+   * A reply in two parts (D-64): `reply` answers where she asked; this second
+   * part — the work itself — plays when the conversation is opened in its
+   * dedicated chat (全屏), as a reply of its own: thinking, its steps, its text,
+   * its tables. The topic's summary is written when it is done, not before.
+   */
+  followUp?: ChatReplyPart
 }
+
+/** The part of a script a reply plays: its steps, its text and what the text carries. */
+export type ChatReplyPart = Pick<ChatScript, 'steps' | 'reply' | 'attachments'>

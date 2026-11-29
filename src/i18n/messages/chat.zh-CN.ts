@@ -10,7 +10,7 @@ const messages: Translation<typeof en> = {
   'panel.screen.view': '{module} · {view}',
   'panel.screen.unnamed': '当前页面',
   'panel.log': '这段对话',
-  'panel.openThread': '在专门对话中打开',
+  'panel.fullScreen': '全屏',
   'panel.close': '关闭',
   'panel.archived': '已归档到话题「{topic}」',
   'panel.archived.open': '查看话题',
