@@ -89,6 +89,7 @@
   --font-family-sans: var(--primitive-font-stack-sans);
   --surface-frosted-blur: var(--primitive-blur-md);
   --surface-frosted-shadow-blur: var(--primitive-blur-sm);
+  --guide-blur: var(--primitive-blur-sm);
   --motion-simulated-delay: var(--primitive-duration-120);
   --motion-reply-beat: var(--primitive-duration-500);
   --motion-reply-write: var(--primitive-duration-1200);

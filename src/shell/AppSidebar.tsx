@@ -91,16 +91,23 @@ export function AppSidebar({ recent: Recent }: { recent?: ComponentType }) {
         </SidebarHeader>
       )}
       <SidebarContent>
-        <SidebarGroup label={t('nav.base')}>
-          {base.map(item)}
-          <SidebarItem
-            icon={<MessagesSquareIcon />}
-            label={t('nav.topics')}
-            current={area === 'topics'}
-            render={<Link to="/topics" />}
-          />
-        </SidebarGroup>
-        {profession.length > 0 && <SidebarGroup label={t('nav.profession')}>{profession.map(item)}</SidebarGroup>}
+        {/* `data-guide`: the guided tour explains each group in turn (D-60). */}
+        <div data-guide="sidebar-base">
+          <SidebarGroup label={t('nav.base')}>
+            {base.map(item)}
+            <SidebarItem
+              icon={<MessagesSquareIcon />}
+              label={t('nav.topics')}
+              current={area === 'topics'}
+              render={<Link to="/topics" />}
+            />
+          </SidebarGroup>
+        </div>
+        {profession.length > 0 && (
+          <div data-guide="sidebar-shop">
+            <SidebarGroup label={t('nav.profession')}>{profession.map(item)}</SidebarGroup>
+          </div>
+        )}
         {Recent && <Recent />}
       </SidebarContent>
       <SidebarFooter>

@@ -139,7 +139,8 @@ function ModuleControls({ module, name, view, base }: ControlsProps) {
         title={t('settings.title')}
         description={t('settings.description', { module: name })}
         trigger={
-          <Button variant="secondary" size="sm">
+          // `data-guide`: the guided tour's last step on the shell points here (D-60).
+          <Button variant="secondary" size="sm" data-guide="module-settings">
             <Settings2Icon aria-hidden="true" />
             {t('settings.open')}
           </Button>

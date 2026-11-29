@@ -112,7 +112,7 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
               {ChatBar && (
                 // A transparent row with room around a floating panel (D-50); the room lets clicks through to the page.
                 <div className="pointer-events-none z-10 col-start-1 row-start-1 self-end p-2" data-shell-bar="">
-                  <div className={shellPanelClass} data-shell-panel="">
+                  <div className={shellPanelClass} data-shell-panel="" data-guide="chat">
                     <ChatBar />
                   </div>
                 </div>

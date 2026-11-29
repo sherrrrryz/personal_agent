@@ -182,3 +182,24 @@
     background-image: none;
   }
 }
+
+/*
+ * Guided tour, on the shell (D-60) — the one place where the blur of what a
+ * step is not about is written. The tour marks each part of the shell outside
+ * the step's sharp regions with `data-guide-blurred` (and makes it inert); the
+ * part is blurred by a token (tokens/semantic: guide.blur). There is no
+ * transition, so reduced motion has nothing to honour.
+ *
+ * Under `prefers-reduced-transparency: reduce` and `forced-colors: active`
+ * the part is not blurred but dimmed, the way the kit dims a disabled control.
+ */
+[data-guide-blurred] {
+  filter: blur(var(--guide-blur));
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-guide-blurred] {
+    filter: none;
+    @apply opacity-50;
+  }
+}

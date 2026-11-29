@@ -71,7 +71,7 @@ export function ShellHeader({
   const back = cameFromApp ? () => void navigate(-1) : parent ? () => void navigate(parent.to, { replace: true }) : undefined
 
   return (
-    <header className="pointer-events-none z-10 col-start-1 row-start-1 self-start p-2">
+    <header className="pointer-events-none z-10 col-start-1 row-start-1 self-start p-2" data-shell-header="">
       <div className={panelClass} data-shell-panel="">
         {mode === 'sheet' && <SidebarTrigger />}
         {back && (

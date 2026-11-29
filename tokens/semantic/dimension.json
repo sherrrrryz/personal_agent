@@ -24,6 +24,13 @@
       }
     }
   },
+  "guide": {
+    "blur": {
+      "$type": "dimension",
+      "$value": "{blur.sm}",
+      "$description": "How far the guided tour (D-60) blurs what a step is not about: the parts of the shell outside the step's sharp regions. Used only by the `[data-guide-blurred]` rule in src/index.css. No mode."
+    }
+  },
   "radius": {
     "$type": "dimension",
     "base": {
