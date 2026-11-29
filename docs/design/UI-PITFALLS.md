@@ -379,6 +379,25 @@ route. In bash the word passes through as written until a file happens to
 match, and then the file's path replaces it. The same holds for `*` and `[`.
 Lines in the task-1 specs written without the quotes are meant with them.
 
+### `npm run matrix -- --flows a,b` runs nothing and still exits 0
+
+**Rule:** name each flow with its own `--flows`: `npm run matrix -- --flows hero-keyboard --flows settings-chat`.
+
+A comma-separated list is read as one flow name; the harness prints
+`there is no e2e/flows/a,b.spec.ts` and exits with 0, so a script that checks
+only the exit code passes without a test having run. Observed in the
+appointments-tour session (D-65).
+
+### A flow waited two minutes on a link that is no longer there
+
+**Rule:** after a change that removes or renames a control, search `e2e/flows/` for it — a flow that is not run on every change keeps the old one.
+
+`view(page, '流程')` in `e2e/flows/support.ts` clicks the 页面 · 流程 · 资料 links
+that D-52 removed from the page; the flow `secondary` stood still on it until
+the test timed out, and its 本次更新 had become 这次带来 meanwhile. The flow
+now opens 功能设置 instead (D-65); `editor-by-chat` still calls
+`view` and was not rerun here.
+
 ### `npm run matrix -- '/chat/conv-1'` reports `route-not-found` for a route that is registered
 
 **Rule:** name the scene with a route whose screen exists only in one: `npm run matrix -- '/chat/conv-1' --scene s2`.

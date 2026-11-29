@@ -62,8 +62,9 @@ export const appointmentStatusNames = {
 }
 
 export const confirmationStatusNames = {
-  sent: tx('已发送', 'Sent'),
-  replied: tx('已回复', 'Replied'),
+  // 待确认 / 已确认: the customer's answer to the confirmation (D-65, owner: “没确认的需要显示待确认的tag”).
+  sent: tx('待确认', 'Awaiting reply'),
+  replied: tx('已确认', 'Confirmed'),
   'no-reply': tx('无回复', 'No reply'),
   reminded: tx('已提醒', 'Reminded'),
 }

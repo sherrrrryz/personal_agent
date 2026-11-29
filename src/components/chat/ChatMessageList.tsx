@@ -191,9 +191,11 @@ export function ChatMessageList<Attachment = unknown>({
             {/* The viewport's built-in name is English: it takes the log's own. */}
             <MessageScrollerViewport aria-label={name}>
               <MessageScrollerContent aria-label={name} aria-live={readOnly ? 'off' : 'polite'}>
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                   const status = message.status ?? 'done'
                   const mine = message.author === 'user'
+                  // A reply with no message of hers before it — what the AI did once she accepted (D-65) — starts a turn too.
+                  const opensTurn = mine || messages[index - 1]?.author === 'ai'
                   const phase = status === 'streaming' ? (message.phase ?? (message.text === '' ? 'thinking' : 'writing')) : null
                   const steps = mine ? [] : (message.steps ?? [])
                   const sent = message.at ? new Date(message.at) : null
@@ -204,7 +206,7 @@ export function ChatMessageList<Attachment = unknown>({
                       // A new turn of hers is where the newest exchange starts — only where the list
                       // follows: the kit makes room under an anchored turn, and in a box with no
                       // limit that room would grow without end (§ Pitfalls).
-                      scrollAnchor={mine && follow}
+                      scrollAnchor={opensTurn && follow}
                       data-author={message.author}
                       data-status={status}
                       data-phase={phase ?? undefined}

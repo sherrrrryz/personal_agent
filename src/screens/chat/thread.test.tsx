@@ -135,7 +135,7 @@ describe('chat.thread (R-19)', () => {
     expect(await within(log).findByText('明天有哪些预约？帮我给顾客发确认。')).toBeInTheDocument()
     expect(within(log).getByText('正在思考…')).toBeInTheDocument()
     expect(log.querySelectorAll('[data-author]')).toHaveLength(2)
-    expect(within(log).queryByText(/明天的预约见下表/)).not.toBeInTheDocument()
+    expect(within(log).queryByText(/明天有 4 个预约/)).not.toBeInTheDocument()
   })
 
   it('状态预览 loading: the messages are loading; the header and the composer are there', async () => {
@@ -160,7 +160,7 @@ describe('chat.thread (R-19)', () => {
     expect(await main().findByText('无法载入这段对话')).toBeInTheDocument()
 
     act(() => runtime.actions.setPreview('normal'))
-    expect(await within(await main().findByRole('log')).findByText(/明天的预约见下表/)).toBeInTheDocument()
+    expect(await within(await main().findByRole('log')).findByText(/明天有 4 个预约/)).toBeInTheDocument()
   })
 
   it('状态预览 long: the same chat, sixty messages in main, the last one very long and not cut', async () => {
@@ -197,7 +197,7 @@ describe('chat.thread (R-19)', () => {
   it('has no accessibility violation, in the normal view and with a failed load', async () => {
     const first = open('/chat/conv-1')
     await title()
-    await within(await main().findByRole('log')).findByText(/明天的预约见下表/)
+    await within(await main().findByRole('log')).findByText(/明天有 4 个预约/)
     expect(await axe(first.container)).toHaveNoViolations()
     first.unmount()
 

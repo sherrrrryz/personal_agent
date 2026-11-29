@@ -140,8 +140,8 @@ const facts: Fact[] = [
         expect(account.feeds.length, account.id).toBeGreaterThan(0)
         for (const id of account.feeds) expect(findModule(at('e1'), id), id).toBeDefined()
       }
-      // From `e2` 微信 also feeds 预约确认 — the module that stops if it is disconnected.
-      expect(at('e2').accounts.find((account) => account.id === 'wechat')?.feeds).toContain(moduleId.confirmations)
+      // From `e2` Google also feeds 预约确认 (by email, D-65) — the module that stops if it is disconnected.
+      expect(at('e2').accounts.find((account) => account.id === 'google')?.feeds).toContain(moduleId.confirmations)
     },
   ],
   [
@@ -621,21 +621,26 @@ const facts: Fact[] = [
   ],
   [
     'B-26 (e1, e2)',
-    '明天有哪些预约？帮我给顾客发确认。 answers in place with tomorrow’s list; the switch creates …sub.confirmations with trigger 每天 19:00, 发确认 (自主), 无回复则提醒我 (待确认); in `e2` its home is rewritten with markers and two no-reply items sit in 通知',
+    '明天有哪些预约？帮我给顾客发确认。 answers in place with tomorrow’s list and drafted emails, sending nothing until she accepts (D-65); the switch creates …sub.confirmations with trigger 每天 19:00, 发确认邮件 (自主), 无回复则提醒我 (待确认); in `e2` its home is rewritten with markers and two no-reply items sit in 通知',
     () => {
       const script = chatScripts.find((each) => each.id === scriptId.confirmations)!
       expect(script).toMatchObject({ scenes: ['e1'], surface: 'in-place', template: 'confirmations', prompt: { 'zh-CN': '明天有哪些预约？帮我给顾客发确认。' } })
       const list = script.attachments!(at('e1'))[0]
       expect(list.kind === 'table' && list.rows.map((row) => row.cells[a.dog])).toEqual(['xueqiu', 'max', 'tudou', 'panghu'])
+      // Drafted, not sent: the reply carries a proposal to send, and its report waits for 接受 (D-65).
+      const send = script.proposal!(at('e1'), {})!
+      expect(send).toMatchObject({ onAccept: { action: 'sendMessages' }, acceptedReply: scriptId.confirmationsSent })
+      expect(send.onAccept.action === 'sendMessages' && send.onAccept.input.messages.map((message) => message.customer['zh-CN'])).toEqual(['孙先生', '何女士', '郑女士', '冯先生'])
 
       const state = at('e2')
       expect(findModule(state, moduleId.confirmations)).toMatchObject({ kind: 'sub', parentId: moduleId.appointments })
       const trigger = versionOf(workflowOf(state, moduleId.confirmations)!).nodes.find((each) => each.kind === 'trigger')!
       expect(trigger).toMatchObject({ trigger: 'schedule', params: { time: '19:00' } })
-      expect([node(state, moduleId.confirmations, '发确认').mode, node(state, moduleId.confirmations, '无回复则提醒我').mode]).toEqual(['autonomous', 'deferred'])
+      expect([node(state, moduleId.confirmations, '发确认邮件').mode, node(state, moduleId.confirmations, '无回复则提醒我').mode]).toEqual(['autonomous', 'deferred'])
       // Rewritten with markers: last night's run reports the three customers it wrote to.
       expect(latestRun(state, moduleId.confirmations)).toMatchObject({ at: '2026-11-03T19:00', changes: { blocks: { customers: { 'confirm-apt-1104-maiya': 'new', 'confirm-apt-1104-naicha': 'new', 'confirm-apt-1104-lucky': 'new' } } } })
-      expect(rows(state, tableId.confirmations).map((row) => row.cells.status)).toEqual(['replied', 'no-reply', 'no-reply'])
+      // The first evening's four emails (sent from the conversation, all confirmed since), then tonight's three.
+      expect(rows(state, tableId.confirmations).map((row) => row.cells.status)).toEqual(['replied', 'replied', 'replied', 'replied', 'replied', 'no-reply', 'no-reply'])
       expect(awaitingCount(state)).toBe(2)
     },
   ],

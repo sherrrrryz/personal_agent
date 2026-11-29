@@ -1,5 +1,5 @@
-import type { ChatContext, ChatScript, MessageAttachment, Snapshot, WorkflowVersion } from '@/runtime/model'
-import { tx } from '@/runtime/text'
+import type { ChatContext, ChatScript, MessageAttachment, OutgoingMessage, Snapshot, WorkflowVersion } from '@/runtime/model'
+import { tx, type Text } from '@/runtime/text'
 import { addDays, datePart } from '@/runtime/time'
 
 import { col, row, wf } from './build'
@@ -20,6 +20,8 @@ export const miscTopic = { id: 'misc', title: tx('其他对话', 'Other conversa
 /** The ids of the scripts, for scene builders and tests. */
 export const scriptId = {
   confirmations: 'tomorrow-confirmations',
+  /** The AI's report once she has approved the drafted confirmations (D-65). */
+  confirmationsSent: 'tomorrow-confirmations-sent',
   hero: 'hero-duration-rule',
   anniversary: 'shop-anniversary',
   review: 'move-weekly-review',
@@ -97,24 +99,69 @@ const durationTopic = {
   moduleIds: [moduleId.appointments],
 }
 
-/** Tomorrow's bookings as a table attached to a reply. */
-function tomorrowsBookings(state: Snapshot): MessageAttachment[] {
+/** Tomorrow's bookings, with the customer each confirmation goes to (the dog's owner). */
+function tomorrowsBookings(state: Snapshot) {
   const appointments = state.memory.find((table) => table.id === tableId.appointments)
-  if (!appointments) return []
+  const dogs = state.memory.find((table) => table.id === tableId.dogs)
+  if (!appointments) return null
   const tomorrow = addDays(datePart(state.storyTime), 1)
+  const c = column.appointments
+  const rows = appointments.rows
+    .filter((each) => String(each.cells[c.start]).startsWith(tomorrow))
+    .sort((a, b) => String(a.cells[c.start]).localeCompare(String(b.cells[c.start])))
+    .map((each) => {
+      const dogId = String(each.cells[c.dog])
+      const owner = dogs?.rows.find((dog) => dog.id === dogId)?.cells[column.dogs.owner]
+      return { booking: each, dogId, customer: (owner ?? tx('', '')) as Text }
+    })
+  return { appointments, rows }
+}
+
+/**
+ * The confirmations the AI drafted, one per booking, as a table attached to
+ * its reply (D-65): to whom, for which dog, when and with whom — what will be
+ * sent once she approves.
+ */
+function draftedConfirmations(state: Snapshot): MessageAttachment[] {
+  const tomorrow = tomorrowsBookings(state)
+  if (!tomorrow) return []
   const c = column.appointments
   const shown = [c.dog, c.start, c.groomer]
   return [
     {
       kind: 'table',
-      name: tx('明天的预约', 'Tomorrow’s bookings'),
-      titleColumn: c.dog,
-      columns: appointments.columns.filter((each) => shown.includes(each.id as (typeof shown)[number])),
-      rows: appointments.rows
-        .filter((each) => String(each.cells[c.start]).startsWith(tomorrow))
-        .map((each) => row(each.id, Object.fromEntries(shown.map((id) => [id, each.cells[id]])))),
+      name: tx('待发送的确认邮件', 'Confirmation emails to send'),
+      titleColumn: 'customer',
+      columns: [
+        col('customer', 'text', '收件人', 'To'),
+        ...tomorrow.appointments.columns.filter((each) => shown.includes(each.id as (typeof shown)[number])),
+      ],
+      rows: tomorrow.rows.map(({ booking, customer }) =>
+        row(booking.id, { customer, ...Object.fromEntries(shown.map((id) => [id, booking.cells[id]])) }),
+      ),
     },
   ]
+}
+
+/** What goes out when she approves: one email per booking tomorrow (D-65). */
+function confirmationEmails(state: Snapshot): OutgoingMessage[] {
+  return (tomorrowsBookings(state)?.rows ?? []).map(({ booking, dogId, customer }) => ({
+    appointmentId: booking.id,
+    dogId,
+    customer,
+    channel: 'mail',
+  }))
+}
+
+/** Where the confirmations conversation is filed (both of its replies). */
+const confirmationsTopic = {
+  id: 'confirmations',
+  title: tx('预约确认', 'Booking confirmations'),
+  summary: tx(
+    '你让 AI 查看第二天的预约并给顾客发确认。AI 先拟好确认邮件，你同意后才发出。这件事之后设成了长期功能「预约确认」，每晚 19:00 自动更新。',
+    'You asked the AI to look up the next day’s bookings and confirm them with the customers. It drafted the confirmation emails and sent them only once you agreed. It later became the standing feature “Booking confirmations”, which updates every evening at 19:00.',
+  ),
+  moduleIds: [moduleId.appointments],
 }
 
 /** Her rule of thumb, restated by the AI as a small table. */
@@ -216,26 +263,51 @@ export const chatScripts: readonly ChatScript[] = [
     scenes: ['e1'],
     prompt: tx('明天有哪些预约？帮我给顾客发确认。', 'What is booked for tomorrow? Send the customers a confirmation for me.'),
     surface: 'in-place',
-    topic: {
-      id: 'confirmations',
-      title: tx('预约确认', 'Booking confirmations'),
-      summary: tx(
-        '你让 AI 查看第二天的预约并给顾客发确认。这件事之后设成了长期功能「预约确认」，每晚 19:00 自动更新。',
-        'You asked the AI to look up the next day’s bookings and confirm them with the customers. It later became the standing feature “Booking confirmations”, which updates every evening at 19:00.',
-      ),
-      moduleIds: [moduleId.appointments],
-    },
+    topic: confirmationsTopic,
     title: tx('明天的预约确认', 'Tomorrow’s confirmations'),
     template: 'confirmations',
-    steps: [
-      tx('查看明天的预约', 'Looking up tomorrow’s bookings'),
-      tx('给每位顾客发确认消息', 'Sending each customer a confirmation'),
-    ],
+    // Sending cannot be undone (D-65): the AI drafts the emails and sends nothing until she approves.
+    steps: [tx('查看明天的预约', 'Looking up tomorrow’s bookings'), tx('拟确认邮件', 'Drafting the confirmation emails')],
     reply: tx(
-      '明天的预约见下表。我已经给每位顾客发了一条确认消息。如果你想每天晚上都这样做，可以把这次对话设为长期。',
-      'Tomorrow’s bookings are in the table below. I have sent each customer a confirmation. If you want this done every evening, keep this conversation as a feature.',
+      '明天有 4 个预约。确认发出去就不能撤回，所以我先拟好了邮件，你看过之后再决定发不发。以孙先生为例（另外三封只换称呼、狗、时间和美容师）：\n\n收件人：孙先生\n主题：明天 10:00 雪球的洗护预约确认\n\n孙先生您好：\n雪球明天（11月3日周二）10:00 到店做洗剪吹，预计 2 小时，由周岚为它服务。\n时间没问题的话，直接回复「确认」就好；需要改时间，回复这封邮件告诉我们。\n—— 周岚宠物美容',
+      'There are 4 bookings tomorrow. A confirmation cannot be taken back once it is sent, so I have drafted the emails first; look them over before you decide. Here is Mr Sun’s (the other three change only the name, the dog, the time and the groomer):\n\nTo: Mr Sun\nSubject: Xueqiu’s grooming tomorrow at 10:00 — please confirm\n\nDear Mr Sun,\nXueqiu is booked for a wash, cut and dry tomorrow (Tue, Nov 3) at 10:00, about 2 hours, with Zhou Lan.\nIf the time suits you, just reply “Confirm”; to change it, reply to this email and let us know.\n— Zhou Lan Pet Grooming',
     ),
-    attachments: tomorrowsBookings,
+    attachments: draftedConfirmations,
+    proposal: (state) => {
+      const messages = confirmationEmails(state)
+      if (messages.length === 0) return null
+      return {
+        moduleId: moduleId.appointments,
+        mode: 'assisted',
+        title: tx('发送确认邮件', 'Send the confirmation emails'),
+        parts: [
+          {
+            id: 'send',
+            text: tx(
+              `给这 ${messages.length} 位顾客发送上面的确认邮件？邮件发出后不能撤回。`,
+              `Send the confirmation emails above to these ${messages.length} customers? Once sent, they cannot be taken back.`,
+            ),
+            state: 'pending',
+          },
+        ],
+        onAccept: { action: 'sendMessages', input: { messages } },
+        acceptedReply: scriptId.confirmationsSent,
+      }
+    },
+  },
+  {
+    id: scriptId.confirmationsSent,
+    scenes: ['e1'],
+    whenAccepted: true,
+    prompt: tx('发送确认邮件', 'Send the confirmation emails'),
+    surface: 'in-place',
+    topic: confirmationsTopic,
+    title: tx('明天的预约确认', 'Tomorrow’s confirmations'),
+    steps: [tx('发送 4 封确认邮件', 'Sending the 4 confirmation emails'), tx('记录发送时间', 'Recording when they were sent')],
+    reply: tx(
+      '已发送 4 封确认邮件：孙先生（雪球）、何女士（Max）、郑女士（土豆）、冯先生（胖虎）。顾客回复确认后，我会把状态改成「已确认」。如果想每天晚上都这样做，可以把这次对话设为长期——以后每晚 19:00 我会给第二天有预约的顾客发确认，两小时内没回复的交给你决定。',
+      'I have sent 4 confirmation emails: Mr Sun (Xueqiu), Ms He (Max), Ms Zheng (Tudou) and Mr Feng (Panghu). When a customer replies to confirm, I will mark it “Confirmed”. If you want this done every evening, keep this conversation as a feature — every evening at 19:00 I will confirm the next day’s bookings, and leave anyone who has not replied within two hours for you to decide.',
+    ),
   },
   {
     id: scriptId.hero,

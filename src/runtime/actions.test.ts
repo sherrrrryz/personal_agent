@@ -176,7 +176,7 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     expect(workflowOf(state, id!)?.versions).toHaveLength(1)
     expect(tableOf(state, tableId.confirmations)?.ownerModuleId).toBe(id)
     expect(tableOf(state, tableId.appointments)?.readers).toContain(id)
-    expect(state.accounts.find((account) => account.id === accountId.wechat)?.feeds).toContain(id)
+    expect(state.accounts.find((account) => account.id === accountId.google)?.feeds).toContain(id)
     expect(state.conversations.find((each) => each.id === conversationId)).toMatchObject({ persistence: 'persistent', subModuleId: id })
 
     // A conversation with no story behind it becomes a stub sub-module under the module given.
@@ -254,7 +254,8 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
 
     // `e2`: a deferred no-reply item, accepted, marks the customer as reminded.
     const evening = runtimeIn('e2')
-    const [first] = evening.getState().proposals
+    // (The first evening's send, approved in the conversation, is already applied — D-65.)
+    const first = evening.getState().proposals.find((proposal) => !proposal.applied)!
     const patched = first.onAccept.action === 'updateMemory' ? first.onAccept.input.patches[0].rowId : ''
     evening.actions.resolveProposalPart({ proposalId: first.id, partId: first.parts[0].id, resolution: 'accepted' })
     expect(rowOf(tableOf(evening.getState(), tableId.confirmations), patched)?.cells.status).toBe('reminded')
@@ -420,13 +421,17 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     const runtime = runtimeIn('s1')
     runtime.actions.disconnectAccount(accountId.wechat)
     expect(runtime.getState().accounts.find((account) => account.id === accountId.wechat)?.status).toBe('disconnected')
-    // The dependent modules' next run fails with `account-missing:<account>`…
-    for (const dependent of [moduleId.messages, moduleId.confirmations]) {
+    // The dependent modules' next run fails with `account-missing:<account>` — 预约确认 sends by email (D-65)…
+    runtime.actions.disconnectAccount(accountId.google)
+    for (const [dependent, account] of [
+      [moduleId.messages, accountId.wechat],
+      [moduleId.confirmations, accountId.google],
+    ]) {
       expect(latestRun(runtime.getState(), dependent)?.result, dependent).toBe('ok')
       await runtime.actions.runModule(dependent)
       const run = latestRun(runtime.getState(), dependent)!
       expect(run.result, dependent).toBe('failed')
-      expect(formatReason(run.reason!), dependent).toBe('account-missing:wechat')
+      expect(formatReason(run.reason!), dependent).toBe(`account-missing:${account}`)
     }
     // …and a module that does not draw on it still runs.
     await runtime.actions.runModule(moduleId.inventory)

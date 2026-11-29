@@ -243,48 +243,55 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     for (const listener of [...listeners]) listener()
   }
 
+  /**
+   * Replays the reply that waits at the end of a conversation as a process
+   * (D-45) — thinking, the script's steps, the text, the table, the proposal —
+   * settling when it is complete, has failed (出错) or keeps streaming (加载中).
+   */
+  function play(conversationId: string, context: SendMessageInput['context']): Promise<void> {
+    // The replay belongs to the scene it began in: after a jump nothing more of it happens.
+    const epoch = state.epoch
+    const alive = () => state.epoch === epoch
+    return (async () => {
+      // Thinking: nothing to show yet.
+      await wait(pace.beat)
+      if (!alive()) return
+      // 状态预览 reaches the reply too: 出错 fails it, 加载中 leaves it streaming.
+      if (state.preview === 'error') {
+        change((draft) => reduce.failReply(draft, conversationId))
+        return
+      }
+      // Working: the script's steps, each running for a beat.
+      while (change((draft) => reduce.stepReply(draft, conversationId))) {
+        await wait(pace.beat)
+        if (!alive()) return
+      }
+      if (state.preview === 'loading') {
+        change((draft) => reduce.streamReply(draft, conversationId, 0.5))
+        return
+      }
+      // Writing: the text has arrived; the list writes it out (at once with reduced motion).
+      change((draft) => reduce.streamReply(draft, conversationId, 1))
+      if (!still()) {
+        await wait(pace.write)
+        if (!alive()) return
+      }
+      // What the text carries comes after it is whole, one thing at a time: the table, then the proposal.
+      await wait(pace.settle)
+      if (!alive()) return
+      if (change((draft) => reduce.attachReply(draft, conversationId))) {
+        await wait(pace.settle)
+        if (!alive()) return
+      }
+      change((draft) => reduce.finishReply(draft, conversationId, context))
+    })()
+  }
+
   const actions: RuntimeActions = {
     sendMessage(input) {
       const begun = change((draft) => reduce.beginMessage(draft, input))
       if (!begun) return null
-      const { conversationId } = begun
-      // The replay belongs to the scene it began in: after a jump nothing more of it happens.
-      const epoch = state.epoch
-      const alive = () => state.epoch === epoch
-      const done = (async () => {
-        // Thinking: nothing to show yet.
-        await wait(pace.beat)
-        if (!alive()) return
-        // 状态预览 reaches the reply too: 出错 fails it, 加载中 leaves it streaming.
-        if (state.preview === 'error') {
-          change((draft) => reduce.failReply(draft, conversationId))
-          return
-        }
-        // Working: the script's steps, each running for a beat.
-        while (change((draft) => reduce.stepReply(draft, conversationId))) {
-          await wait(pace.beat)
-          if (!alive()) return
-        }
-        if (state.preview === 'loading') {
-          change((draft) => reduce.streamReply(draft, conversationId, 0.5))
-          return
-        }
-        // Writing: the text has arrived; the list writes it out (at once with reduced motion).
-        change((draft) => reduce.streamReply(draft, conversationId, 1))
-        if (!still()) {
-          await wait(pace.write)
-          if (!alive()) return
-        }
-        // What the text carries comes after it is whole, one thing at a time: the table, then the proposal.
-        await wait(pace.settle)
-        if (!alive()) return
-        if (change((draft) => reduce.attachReply(draft, conversationId))) {
-          await wait(pace.settle)
-          if (!alive()) return
-        }
-        change((draft) => reduce.finishReply(draft, conversationId, input.context))
-      })()
-      return { ...begun, done }
+      return { ...begun, done: play(begun.conversationId, input.context) }
     },
     createSubModule: (input) => change((draft) => reduce.createSubModule(draft, input)),
     archiveSubModule: (moduleId) => change((draft) => reduce.archiveSubModule(draft, moduleId)),
@@ -294,7 +301,13 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
       if (id) keep(storageKeys.pins, JSON.stringify(state.pins))
       return id
     },
-    resolveProposalPart: (input) => change((draft) => reduce.resolveProposalPart(draft, input)),
+    resolveProposalPart(input) {
+      const created = change((draft) => reduce.resolveProposalPart(draft, input))
+      // Accepted, it may be answered: the AI reports what it did (D-65).
+      const conversationId = change((draft) => reduce.beginAcceptedReply(draft, input.proposalId))
+      if (conversationId) void play(conversationId, {})
+      return created
+    },
     approveWorkflowChange: (input) => change((draft) => reduce.approveWorkflowChange(draft, input)),
     saveNodeParams: (input) => change((draft) => reduce.saveNodeParams(draft, input)),
     async runModule(moduleId) {

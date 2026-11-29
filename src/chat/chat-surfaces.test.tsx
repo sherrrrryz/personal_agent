@@ -9,7 +9,7 @@ import { Sonner, toast } from '@/components/feedback'
 import { Page } from '@/components/layout'
 import { compactQuery } from '@/hooks/use-mobile'
 import { LOCALE_STORAGE_KEY } from '@/i18n'
-import { createRuntime, findModule, resolveModule, RuntimeContext, useRuntimeState, workflowOf, type Runtime, type RuntimeOptions } from '@/runtime'
+import { createRuntime, findModule, resolveModule, tableOf, RuntimeContext, useRuntimeState, workflowOf, type Runtime, type RuntimeOptions } from '@/runtime'
 import { ThreadPage } from '@/screens/chat/ThreadPage'
 import { Shell } from '@/shell'
 import { expandedQuery } from '@/shell/use-media'
@@ -128,7 +128,7 @@ describe('the chat bar and its in-place panel (R-17)', () => {
     const log = within(opened).getByRole('log', { name: '这段对话' })
     expect(within(log).getByText(confirmPrompt)).toBeInTheDocument()
     await waitFor(() => expect(runtime.getState().conversations[0]?.messages.at(-1)?.status).toBe('done'))
-    expect(within(log).getByText(/^明天的预约见下表/)).toBeInTheDocument()
+    expect(within(log).getByText(/^明天有 4 个预约/)).toBeInTheDocument()
 
     // A disclosure, not a dialog: focus stays in the composer, nothing behind is inert.
     expect(composer()).toHaveFocus()
@@ -240,11 +240,12 @@ describe('the chat bar and its in-place panel (R-17)', () => {
     expect(within(log).getByText('正在思考…')).toBeInTheDocument()
     // Then what it does, one step at a time (D-45).
     expect(await within(log).findByText('查看明天的预约')).toBeInTheDocument()
-    expect(await within(log).findByText('给每位顾客发确认消息')).toBeInTheDocument()
+    expect(await within(log).findByText('拟确认邮件')).toBeInTheDocument()
     // Under 加载中 the answer keeps streaming: half of it has arrived and the status stays.
     await waitFor(() => expect(runtime.getState().conversations[0]?.messages.at(-1)?.text['zh-CN']).not.toBe(''))
     const partial = runtime.getState().conversations[0]?.messages.at(-1)?.text['zh-CN'] ?? ''
-    expect(within(log).getByText(partial)).toBeInTheDocument()
+    // (The text has line breaks: matched as the page reads it, its white space collapsed.)
+    expect(within(log).getByText(partial.replace(/\s+/g, ' ').trim())).toBeInTheDocument()
     expect(within(log).getByText('正在回答…')).toBeInTheDocument()
     expect(within(bar()).queryByRole('status', { busy: true })).not.toBeInTheDocument()
   })
@@ -310,7 +311,7 @@ describe('the chat bar and its in-place panel (R-17)', () => {
 })
 
 describe('one-off ↔ persistent (R-18)', () => {
-  it('switch on → confirmation → the sub-module exists, is in the sidebar under its parent, and its workflow opens', async () => {
+  it('switch on → confirmation → the sub-module exists, is in the sidebar under its parent, and its page opens (D-65)', async () => {
     const { router, runtime } = open(`/m/${appointments}`)
     await screen.findByRole('heading', { level: 1, name: '预约' })
     await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
@@ -328,11 +329,45 @@ describe('one-off ↔ persistent (R-18)', () => {
     expect(created).toMatchObject({ kind: 'sub', parentId: appointments })
     expect(created?.archived).toBeFalsy()
     expect(runtime.getState().conversations[0]).toMatchObject({ persistence: 'persistent', subModuleId: confirmations })
-    expect(pathOf(router)).toBe(`/m/${confirmations}/workflow`)
+    expect(pathOf(router)).toBe(`/m/${confirmations}`)
     const parent = within(nav()).getByRole('link', { name: '预约' }).closest('li') as HTMLElement
     expect(within(parent).getByRole('link', { name: '预约确认' })).toBeInTheDocument()
-    // The conversation is the module's now: the panel does not follow her to its workflow.
+    // The conversation is the module's now: the panel does not follow her to its page.
     expect(queryPanel()).not.toBeInTheDocument()
+  })
+
+  it('drafts first, sends only on 接受, reports what it sent, and 预约确认 opens on those emails, each 待确认 (D-65)', async () => {
+    const { router, runtime } = open(`/m/${appointments}`)
+    await screen.findByRole('heading', { level: 1, name: '预约' })
+    await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
+    const log = within(panel()).getByRole('log', { name: '这段对话' })
+    // The draft and who it goes to; nothing is sent yet.
+    expect(await within(log).findByText(/主题：明天 10:00 雪球的洗护预约确认/)).toBeInTheDocument()
+    const drafted = await within(log).findByRole('table', { name: /待发送的确认邮件/ })
+    for (const customer of ['孙先生', '何女士', '郑女士', '冯先生']) expect(within(drafted).getByText(customer)).toBeInTheDocument()
+    const accept = await within(panel()).findByRole('button', { name: /接受/ })
+    expect(runtime.getState().conversations[0].sent).toBeUndefined()
+
+    await userEvent.click(accept)
+    // Sent now, and the AI says so in a reply of its own.
+    expect(runtime.getState().conversations[0].sent?.map((message) => message.dogId)).toEqual(['xueqiu', 'max', 'tudou', 'panghu'])
+    expect(await within(log).findByText(/^已发送 4 封确认邮件/, undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(runtime.getState().conversations[0].messages.map((message) => message.author)).toEqual(['user', 'ai', 'ai'])
+
+    await userEvent.click(within(panel()).getByRole('switch', { name: '设为长期' }))
+    await userEvent.click(within(within(panel()).getByRole('group', { name: '创建子功能' })).getByRole('button', { name: '创建' }))
+    expect(pathOf(router)).toBe(`/m/${confirmations}`)
+    await screen.findByRole('heading', { level: 1, name: '预约确认' })
+    // Its records start from those emails, each awaiting the customer (the page itself: profession.test.tsx).
+    const records = tableOf(runtime.getState(), 'confirmations')?.rows ?? []
+    expect(records.map((row) => [row.cells.dog, row.cells.status])).toEqual([
+      ['xueqiu', 'sent'],
+      ['max', 'sent'],
+      ['tudou', 'sent'],
+      ['panghu', 'sent'],
+    ])
+    // Tonight's emails were tonight's run: the first scheduled one is tomorrow's.
+    expect(findModule(runtime.getState(), confirmations)?.nextRunAt).toBe('2026-11-03T19:00')
   })
 
   it('a name she changes is the sub-module’s name', async () => {

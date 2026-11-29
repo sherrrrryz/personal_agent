@@ -181,7 +181,8 @@ export function createSubModule(draft: Snapshot, input: CreateSubModuleInput): s
   if (existing) {
     existing.archived = false
   } else {
-    const built = template?.build({ moduleId: id, parentId: parent.id, at: draft.storyTime })
+    const sent = conversation?.sent ?? []
+    const built = template?.build({ moduleId: id, parentId: parent.id, at: draft.storyTime, sent })
     const module: Module = {
       id,
       kind: 'sub',
@@ -192,7 +193,10 @@ export function createSubModule(draft: Snapshot, input: CreateSubModuleInput): s
       workflowId: `wf:${id}`,
       memoryTableIds: built?.tables.map((table) => table.id) ?? [],
       aliases: [],
-      ...(template?.nextRunTime ? { nextRunAt: nextAt(draft.storyTime, template.nextRunTime) } : {}),
+      // What the conversation already sent tonight was tonight's run: the first scheduled one is tomorrow's (D-65).
+      ...(template?.nextRunTime
+        ? { nextRunAt: nextAt(sent.length > 0 ? `${datePart(draft.storyTime)}T23:59` : draft.storyTime, template.nextRunTime) }
+        : {}),
       ...(template ? {} : { custom: true }),
     }
     // After the parent's last sub-module, so navigation keeps the family together.
@@ -413,6 +417,12 @@ function runEffect(draft: Snapshot, proposal: Proposal): string | null {
       updateMemory(draft, patches)
       return null
     }
+    case 'sendMessages': {
+      // Sent now, for her: the conversation keeps what went out (D-65).
+      const conversation = proposal.conversationId ? findConversation(draft, proposal.conversationId) : undefined
+      if (conversation) conversation.sent = [...(conversation.sent ?? []), ...effect.input.messages.map((message) => ({ ...message, at: draft.storyTime }))]
+      return null
+    }
     default:
       return null
   }
@@ -441,6 +451,29 @@ export function resolveProposalPart(
     if (workflow?.proposed?.proposalId === proposal.id) delete workflow.proposed
   }
   return proposal.parts.some((each) => each.state === 'accepted') ? runEffect(draft, proposal) : null
+}
+
+/**
+ * An accepted proposal with an `acceptedReply` (D-65): the AI answers again in
+ * its conversation, reporting what it did — a reply with no message of hers
+ * before it, replayed like any other. Returns the conversation, or `null` when
+ * there is nothing to answer (not accepted, no reply named, already answered).
+ */
+export function beginAcceptedReply(draft: Snapshot, proposalId: string): string | null {
+  const proposal = draft.proposals.find((each) => each.id === proposalId)
+  if (!proposal?.applied || !proposal.acceptedReply || !proposal.parts.some((part) => part.state === 'accepted')) return null
+  const conversation = proposal.conversationId ? findConversation(draft, proposal.conversationId) : undefined
+  if (!conversation || conversation.messages.some((message) => message.script === proposal.acceptedReply)) return null
+  conversation.messages.push({
+    id: newId(draft, 'msg'),
+    author: 'ai',
+    text: tx('', ''),
+    at: draft.storyTime,
+    status: 'streaming',
+    phase: 'thinking',
+    script: proposal.acceptedReply,
+  })
+  return conversation.id
 }
 
 // ── Runs ────────────────────────────────────────────────────────────────────
@@ -598,6 +631,7 @@ export function findScript(state: Snapshot, text: string, context: ChatContext, 
     chatScripts.find(
       (script) =>
         script.scenes.includes(state.scene) &&
+        !script.whenAccepted &&
         (script.follows === undefined || script.follows === last) &&
         (same(text, script.prompt['zh-CN']) || same(text, script.prompt.en)) &&
         (script.where?.(state, context) ?? true),
@@ -621,7 +655,7 @@ export function suggestedPrompts(state: Snapshot, context: ChatContext): ChatScr
   return chatScripts
     .filter(
       (script) =>
-        script.follows === undefined && script.scenes.includes(state.scene) && !alreadyBuilt(state, script) && (script.where?.(state, context) ?? true),
+        script.follows === undefined && !script.whenAccepted && script.scenes.includes(state.scene) && !alreadyBuilt(state, script) && (script.where?.(state, context) ?? true),
     )
     .slice(0, 3)
 }

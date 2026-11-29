@@ -5,6 +5,8 @@ import { subModuleTemplates } from '@/fixtures'
 import { useLocale } from '@/i18n'
 import { findModule, findTopic, navigationOf, typed, useActions, useRuntimeState, type Conversation } from '@/runtime'
 
+import { modulePath } from '@/shell'
+
 import { workflowPath } from './paths'
 
 /**
@@ -56,7 +58,9 @@ export function ConversationPersistence({
           // Left as offered, the name stays the story's own in both languages.
           ...(name === defaultName ? {} : { name: typed(name) }),
         })
-        if (created) void navigate(workflowPath(created))
+        // Its workflow, unless the story's template lands on its page — 预约确认 shows what was just sent (D-65).
+        const lands = subModuleTemplates[conversation.template ?? '']?.lands ?? 'workflow'
+        if (created) void navigate(lands === 'page' ? modulePath(created) : workflowPath(created))
       }}
       onArchive={() => {
         if (conversation.subModuleId) actions.archiveSubModule(conversation.subModuleId)

@@ -255,7 +255,17 @@ export type ProposalEffect =
   | { action: 'approveWorkflowChange'; input: { workflowId: string } }
   | { action: 'promoteSubModule'; input: { moduleId: string } }
   | { action: 'updateMemory'; input: { patches: MemoryPatch[] } }
+  | { action: 'sendMessages'; input: { messages: OutgoingMessage[] } }
   | { action: 'none' }
+
+/**
+ * A message the AI sends to a customer for her once she has approved it
+ * (D-65): sending cannot be undone, so it is drafted first and sent only
+ * through an accepted proposal. Kept on the conversation as `SentMessage`.
+ */
+export type OutgoingMessage = { appointmentId: string; dogId: string; customer: Text; channel: 'mail' }
+
+export type SentMessage = OutgoingMessage & { at: string }
 
 export type ProposalPart = { id: string; text: Text; state: ProposalPartState }
 
@@ -278,6 +288,12 @@ export type Proposal = {
   applied?: boolean
   /** The story time at which the last part was decided. 通知 keeps a deferred item until that day is over. */
   decidedAt?: string
+  /**
+   * A chat script whose reply the AI gives in the proposal's conversation
+   * once the proposal is accepted (D-65): it reports what it did. No message
+   * of hers comes before it.
+   */
+  acceptedReply?: string
 }
 
 // ── Conversations and topics ────────────────────────────────────────────────
@@ -324,6 +340,8 @@ export type Conversation = {
   subModuleId?: string
   /** The story template the sub-module is built from when this conversation is made persistent. */
   template?: string
+  /** What the AI sent for her in this conversation, after she approved it (D-65); the sub-module it becomes starts from these. */
+  sent?: SentMessage[]
   title: Text
   startedAt: string
   messages: Message[]
@@ -416,7 +434,13 @@ export type SubModuleTemplate = {
   accounts: string[]
   /** Tables of other modules it reads. */
   reads: string[]
-  build: (context: { moduleId: string; parentId: string; at: string }) => {
+  /**
+   * Where she lands once she has created it from a conversation: its workflow
+   * (the default) or its page (D-65: 预约确认 shows what was just sent).
+   */
+  lands?: 'workflow' | 'page'
+  /** `sent`: what the conversation already sent (D-65) — the first rows of its records; tonight's run is then done. */
+  build: (context: { moduleId: string; parentId: string; at: string; sent: SentMessage[] }) => {
     nodes: WfNode[]
     edges: WfEdge[]
     tables: MemoryTable[]
@@ -440,6 +464,11 @@ export type ChatScript = {
   template?: string
   /** Narrows where it applies — the workflow editor of one module, say. */
   where?: (state: Snapshot, context: ChatContext) => boolean
+  /**
+   * Played only when the proposal of another script names it as its
+   * `acceptedReply` (D-65): never offered, never answers what she types.
+   */
+  whenAccepted?: true
   /**
    * A later turn of a conversation (D-63): answered only as the next message of
    * a conversation whose last reply is this script's; never offered as a
