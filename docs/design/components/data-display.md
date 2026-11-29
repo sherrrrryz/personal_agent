@@ -93,13 +93,17 @@ it a table scrolls and an item's actions move under the text.
 
 ### The list of an `ItemGroup` has no items
 
-**Rule:** import `Item` and `ItemGroup` from this family; never put anything but an `Item` directly inside an `ItemGroup`.
+**Rule:** import `Item` and `ItemGroup` from this family; never put anything but an `Item` — or one `Grid` of `Item`s — directly inside an `ItemGroup`.
 
 The kit's `ItemGroup` is `role="list"`, but its `Item` has no role, so the
 list announces no items (and axe reports the list's children). The wrapper
 puts each `Item` of a group in a `listitem`. A separator, a heading or a
 bare `div` between the items would be a list child that is not an item —
 which is why `ItemSeparator` is not exported; the group's gap separates.
+A `Grid` (D-59) is the one exception: it has no role and no content of its
+own, so its `Item`s — still in the group, still `listitem`s — are the list's
+items. The `listitem` is a flex box, so in a grid each card grows to its
+cell and the cards of a row line up.
 
 ### A link row with a button in it
 

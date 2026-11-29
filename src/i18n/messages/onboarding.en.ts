@@ -34,6 +34,7 @@ const messages = {
   'guide.answer.1': 'Your answer is already written for you. Click here to send it to the AI.',
   'guide.continue': 'Click to continue',
   'guide.next': 'From your answers the AI proposes four features. Click Next to see them.',
+  'guide.finish': 'Connect accounts now or later in Settings. Click Finish to start using your workspace.',
 
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',

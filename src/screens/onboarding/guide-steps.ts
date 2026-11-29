@@ -21,7 +21,7 @@ export type GuideStep = {
 }
 
 // The first 发送 is explained; the three after it only say 点击继续.
-type GuideMessage = 'guide.answer.1' | 'guide.continue' | 'guide.next'
+type GuideMessage = 'guide.answer.1' | 'guide.continue' | 'guide.next' | 'guide.finish'
 
 const send = '[data-guide="send"] button[type="submit"]'
 
@@ -32,6 +32,8 @@ export const guideSteps: GuideStep[] = [
   { id: 'answer-3', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-4', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'next', path: onboardingPaths.profession, target: '[data-guide="profession-next"] button', say: 'guide.next', side: 'right' },
+  // Step 3 (D-59): 完成, which leaves onboarding and ends the tour.
+  { id: 'finish', path: onboardingPaths.accounts, target: '[data-guide="accounts-finish"]', say: 'guide.finish', side: 'right' },
 ]
 
 /**

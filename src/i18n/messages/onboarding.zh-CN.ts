@@ -26,6 +26,7 @@ const messages: Translation<typeof en> = {
   'guide.answer.1': '你的回答已经替你写好了。点这里，把它发给 AI。',
   'guide.continue': '点击继续',
   'guide.next': 'AI 根据你的回答，建议了四个功能。点「下一步」看看。',
+  'guide.finish': '账号可以现在连，也可以之后在「设置」里连。点「完成」，开始使用你的工作台。',
 
   'profession.title': '先聊聊你的工作',
   'profession.description': '四个问题。我会根据你的回答，建议工作台一开始有哪些功能。',
