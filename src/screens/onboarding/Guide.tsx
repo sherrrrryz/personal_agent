@@ -84,7 +84,7 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
  * Mounted above the router's screens (`RootLayout`), so the tour goes on
  * from onboarding's 完成 onto the shell (D-60). There a step blurs what it is
  * not about (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
- * target (a `click` step) responds — no dialog, no menu; and a `hold` step
+ * target (a `click` step), and 返回 in the tip, respond — no dialog, no menu; and a `hold` step
  * keeps the lock on with nothing to click.
  */
 export function GuideProvider({ children }: { children: ReactNode }) {
@@ -166,7 +166,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   return (
     <GuideContext value={guide}>
       {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-      <GuideTip step={step} onContinue={proceed} />
+      <GuideTip step={step} onContinue={proceed} onBack={back} />
       {children}
     </GuideContext>
   )
@@ -241,11 +241,13 @@ export function PointingTip({
 /**
  * The guide's words at the step's target, once it is ready (`PointingTip`).
  * The words reach assistive technology once, through a polite live region.
- * A `continue` step (D-60) adds 继续 under the words, which takes focus when
- * the tip appears and is described by the live region; a `hold` step shows
+ * On the shell (D-60) the tip holds buttons under the words: 返回, which goes
+ * back one step as 返回上一步 does (from the first shell step, to 完成 on
+ * onboarding's step 3), and on a `continue` step 继续, which takes focus when
+ * the tip appears. Both are described by the live region. A `hold` step shows
  * nothing.
  */
-function GuideTip({ step, onContinue }: { step: GuideStep | null; onContinue: () => void }) {
+function GuideTip({ step, onContinue, onBack }: { step: GuideStep | null; onContinue: () => void; onBack: () => void }) {
   const t = useT('onboarding')
   const said = useId()
   // 继续 takes focus once, when its tip appears; a stable callback, so a re-render does not focus it again.
@@ -272,25 +274,34 @@ function GuideTip({ step, onContinue }: { step: GuideStep | null; onContinue: ()
       <p id={said} role="status" className="sr-only">
         {words}
       </p>
-      {step && kind === 'click' && (
+      {step && kind === 'click' && !step.sharp && (
         // Keyed by step: each step's tip is drawn afresh at its own target.
         <PointingTip key={step.id} find={find} side={step.side} data-guide-tip={step.id}>
           {t(step.say)}
         </PointingTip>
       )}
-      {step && kind === 'continue' && (
+      {step?.sharp && kind !== 'hold' && (
         <PointingTip key={step.id} find={find} side={step.side} hidden={false} data-guide-tip={step.id}>
           <div {...guideFree} className="flex flex-col items-start gap-2 py-1">
-            {/* Seen, not read twice: the live region says them, and describes 继续. */}
+            {/* Seen, not read twice: the live region says them, and describes the buttons. */}
             <span aria-hidden="true">{t(step.say)}</span>
             {/*
               The tooltip is drawn in inverted colours, which the outlined button does not follow: on the page's
               own background, in the page's own text colour, it looks as it does anywhere else.
             */}
-            <div className="rounded-lg bg-background text-foreground">
-              <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
-                {t('guide.proceed')}
-              </Button>
+            <div className="flex flex-wrap gap-2">
+              <div className="rounded-lg bg-background text-foreground">
+                <Button size="sm" variant="secondary" aria-describedby={said} onClick={onBack}>
+                  {t('guide.return')}
+                </Button>
+              </div>
+              {kind === 'continue' && (
+                <div className="rounded-lg bg-background text-foreground">
+                  <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
+                    {t('guide.proceed')}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </PointingTip>

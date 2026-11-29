@@ -57,7 +57,7 @@ async function blurred(page: Page): Promise<string[]> {
  * the part it explains sharp and the rest blurred and inert; nothing but 继续 responds; then
  * 功能设置, which opens its window — and the tour holds there, the lock still on.
  */
-async function shellTour(page: Page, words: { proceed: string; settings: string; close: string }, prefix: string): Promise<void> {
+async function shellTour(page: Page, words: { proceed: string; back: string; settings: string; close: string }, prefix: string): Promise<void> {
   await expect(page).toHaveURL(/\/m\/notifications$/)
   const steps: Array<[string, string[]]> = [
     ['shell-base', ['header', 'main', 'chat']],
@@ -83,8 +83,24 @@ async function shellTour(page: Page, words: { proceed: string; settings: string;
       await page.keyboard.press('Escape')
       await expect(page).toHaveURL(/\/m\/notifications$/)
       await expect(tip).toBeVisible()
-      // No 返回上一步 on the shell.
-      await expect(page.locator('[data-guide-free] button')).toHaveCount(1)
+      // No corner 返回上一步 on the shell: 返回 and 继续 in the tip are the only buttons that respond.
+      await expect(page.locator('[data-guide-free] button')).toHaveCount(2)
+      // 返回 (D-60) crosses back to 完成 on step 3, whose click leads on again.
+      await tip.getByRole('button', { name: words.back, exact: true }).click()
+      await expect(page).toHaveURL(/\/onboarding\/accounts$/)
+      await expect(page.locator('[data-guide-tip="finish"]')).toBeVisible()
+      await expect.poll(() => page.locator('[data-guide-blurred]').count()).toBe(0)
+      await page.locator('[data-guide="accounts-finish"]').click()
+      await expect(page).toHaveURL(/\/m\/notifications$/)
+      await expect(proceed).toBeFocused()
+    }
+    if (id === 'shell-chat') {
+      // 返回 plays 我的店 again, with its blur.
+      await tip.getByRole('button', { name: words.back, exact: true }).click()
+      await expect(page.locator('[data-guide-tip="shell-shop"]')).toBeVisible()
+      await expect.poll(() => blurred(page)).toEqual(['header', 'main', 'chat'])
+      await page.locator('[data-guide-tip="shell-shop"]').getByRole('button', { name: words.proceed }).click()
+      await expect(tip).toBeVisible()
     }
     await proceed.click()
     await expect(tip).toBeHidden()
@@ -92,6 +108,7 @@ async function shellTour(page: Page, words: { proceed: string; settings: string;
   // 功能设置: the header sharp, the rest blurred; a click on it opens its window.
   await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'main', 'chat'])
+  await expect(page.locator('[data-guide-tip="shell-settings"]').getByRole('button', { name: words.back, exact: true })).toBeVisible()
   await settle(page)
   await shot(page, `${prefix}-shell-settings`)
   await page.getByRole('button', { name: words.settings, exact: true }).click()
@@ -194,7 +211,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '4-notifications')
 
     // The tour goes on over the shell (D-60).
-    await shellTour(page, { proceed: '继续', settings: '功能设置', close: '关闭' }, '5')
+    await shellTour(page, { proceed: '继续', back: '返回', settings: '功能设置', close: '关闭' }, '5')
 
     // Onboarding is shown once: after a reload `/` goes to 通知.
     await page.goto('/')
@@ -225,7 +242,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     await tipThen('confirm', '[data-guide="modules-confirm"]')
     await tipThen('finish', '[data-guide="accounts-finish"]')
-    await shellTour(page, { proceed: 'Continue', settings: 'Feature settings', close: 'Close' }, 'en-dark')
+    await shellTour(page, { proceed: 'Continue', back: 'Back', settings: 'Feature settings', close: 'Close' }, 'en-dark')
   } finally {
     await context.close()
   }

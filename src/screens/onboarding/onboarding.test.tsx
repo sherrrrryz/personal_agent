@@ -492,6 +492,17 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(router.state.location.pathname).toBe('/m/notifications')
     expect(blurred()).toEqual(['header', 'main', 'chat'])
 
+    // 返回 beside 继续: from the first shell step back across to 完成 on step 3, which leads on again.
+    const back = () => screen.getByRole('button', { name: '返回' })
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    await userEvent.click(back())
+    await heading('连接账号')
+    expect(router.state.location.pathname).toBe('/onboarding/accounts')
+    expect(blurred()).toEqual([])
+    await userEvent.click(screen.getByRole('button', { name: '完成' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
+    await waitFor(() => expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/))
+
     // 我的店, then the chat box (the sidebar and the chat sharp), then 通知's content.
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
@@ -499,6 +510,12 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
     expect(blurred()).toEqual(['header', 'main'])
+    // 返回 plays 我的店 again, its blur restored.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
+    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
     expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
@@ -508,6 +525,12 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
     expect(blurred()).toEqual(['sidebar', 'main', 'chat'])
     expect(screen.queryByRole('button', { name: '继续' })).toBeNull()
+    // 返回 is there too: back to the content, then on again.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
     await userEvent.click(screen.getByRole('button', { name: '功能设置' }))
     const settings = await screen.findByRole('dialog', { name: '功能设置' })
 
@@ -515,6 +538,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // close button and Escape do nothing.
     await waitFor(() => expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat']))
     expect(document.querySelector('[data-guide-tip]')).toBeNull()
+    expect(screen.queryByRole('button', { name: '返回' })).toBeNull()
     await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
     await userEvent.keyboard('{Escape}')
     expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()

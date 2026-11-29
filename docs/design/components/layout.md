@@ -181,16 +181,22 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   `Button`, `secondary`, `sm`, on a `bg-background text-foreground` patch:
   the outlined button takes no text colour of its own and would inherit the
   tooltip's inverted one), which takes focus when the tip appears, is
-  described by the live region and is the only thing that responds. 功能设置
-  is a `click` step: it opens its window. Then a `hold` step: no tip, the
+  described by the live region. Beside it, before it, **返回** (the same
+  button on the same patch; owner: "在继续旁边加一个返回按钮支持返回上一步"):
+  one step back, which plays again with its blur — from the first shell
+  step back across to 完成 on step 3 (`AccountsStep` hands the guide an
+  empty rewinder, so the pending rewind lands there). 返回 and 继续 are the
+  only things that respond. 功能设置 is a `click` step: its tip holds 返回
+  only, and a click on 功能设置 opens its window. Then a `hold` step: no tip, the
   whole shell blurred behind the window, and the lock still on — the
   window's close button and Escape do nothing; the next part of the tour
   replaces this step. On the shell the lock frees only `[data-guide-free]`
-  (继续) — no dialog or menu — and there is no 返回上一步 or ⋯ button. A
+  (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
+  返回上一步 or ⋯ button. A
   shell step drives its page: if she is elsewhere, the tour navigates to
   the step's path. While `main` is inert, its landmark and `h1` are out of
   the accessibility tree — on purpose; the page is checked where `main` is
-  sharp. Words are drafts (`guide.proceed`, `guide.shell.*`).
+  sharp. Words are drafts (`guide.proceed`, `guide.return`, `guide.shell.*`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能
