@@ -253,7 +253,10 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   false`, from the new version on: the conversation stays, but the window
   gets its height back for the canvas being built, and the page its room).
   When a shell step's tip appears its target is scrolled into view, the
-  least that will do (接受 can stand below the fold of the bar's panel). **返回** on these steps puts the story back as it stood when the
+  least that will do (接受 can stand below the fold of the bar's panel).
+  A step marked `celebrate` plays `celebrate()` (`feedback.md`) when its tip
+  first appears — the task its click completed is done; here the new
+  version (D-63 (8)); reached again after 返回, it plays again. **返回** on these steps puts the story back as it stood when the
   step before was ready — its tip up, the AI's answer before it complete —
   (`Runtime.restore`, a device control keeping the `epoch`), so the
   conversation, the proposal and the workflow are as they were; the bar
@@ -271,7 +274,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   replay of a reply) — and **话题** (`topics-topic`) is the conversation's
   topic link, marked `data-guide="thread-topic"` only once nothing is being
   answered; **the summary** (`topics-summary`, `continue`, on the topic
-  page's AI 摘要, `data-guide="topic-summary"` once shown): the AI sums up
+  page's AI 摘要, `data-guide="topic-summary"` once shown, `celebrate`:
+  confetti as the page comes in, the block done): the AI sums up
   what she has talked about here, and 继续对话 takes her back; then the hold
   (`topics-hold`, the topic page, `main` sharp). **Which conversation the
   panel holds follows the step** (`ShellTour.chat`, a script id: the newest

@@ -65,6 +65,11 @@
   --chart-3: var(--primitive-color-warm-600);
   --chart-4: var(--primitive-color-warm-700);
   --chart-5: var(--primitive-color-warm-800);
+  --celebration-1: var(--primitive-color-red-400);
+  --celebration-2: var(--primitive-color-blue-700);
+  --celebration-3: var(--primitive-color-warm-300);
+  --celebration-4: var(--primitive-color-red-600);
+  --celebration-5: var(--primitive-color-warm-600);
   --sidebar: var(--primitive-color-warm-50);
   --sidebar-foreground: var(--primitive-color-warm-950);
   --sidebar-primary: var(--primitive-color-warm-900);
@@ -98,6 +103,8 @@
   --motion-reply-beat: var(--primitive-duration-500);
   --motion-reply-write: var(--primitive-duration-1200);
   --motion-reply-settle: var(--primitive-duration-300);
+  --motion-celebration-burst: var(--primitive-duration-1200);
+  --motion-celebration-stagger: var(--primitive-duration-500);
   --motion-build-step: var(--primitive-duration-1000);
 }
 
@@ -125,6 +132,11 @@
   --chart-3: var(--primitive-color-warm-600);
   --chart-4: var(--primitive-color-warm-700);
   --chart-5: var(--primitive-color-warm-800);
+  --celebration-1: var(--primitive-color-red-400);
+  --celebration-2: var(--primitive-color-blue-700);
+  --celebration-3: var(--primitive-color-warm-300);
+  --celebration-4: var(--primitive-color-red-600);
+  --celebration-5: var(--primitive-color-warm-500);
   --sidebar: var(--primitive-color-warm-900);
   --sidebar-foreground: var(--primitive-color-warm-50);
   --sidebar-primary: var(--primitive-color-blue-700);

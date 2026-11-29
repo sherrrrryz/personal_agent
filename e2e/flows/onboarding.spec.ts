@@ -181,6 +181,8 @@ type ConversationWords = {
   groups: string[]
   /** The topics block (D-64). */
   research: { sentence: string; fullScreen: string; topic: string; tables: [string, string]; summary: string; continue: string }
+  /** The run asks for reduced motion: no confetti. */
+  reducedMotion?: boolean
 }
 
 /**
@@ -261,6 +263,17 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await shot(page, `${prefix}-settings-building`)
   await expect(tip('settings-version')).toBeVisible()
   await expect(view).not.toHaveAttribute('aria-busy', 'true')
+  // The task is done: confetti over everything, decorative, taking no clicks — then gone by itself. Under
+  // reduced motion none at all.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await expect(confetti).toHaveCSS('pointer-events', 'none')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-settings-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
   const added = window.locator('.react-flow__node[data-id="group-by-module"]')
   await expect(added).toContainText(words.step)
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
@@ -365,6 +378,15 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   await expect(page).toHaveURL(/\/topics\/shampoo-research$/)
   const summary = tip('topics-summary')
   await expect(summary).toBeVisible()
+  // The block is done (D-64): confetti as the topic page comes in — none under reduced motion.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-topics-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
   await expect(main).toContainText(words.research.summary)
   await expect(main.getByRole('link', { name: words.research.continue })).toBeVisible()
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
@@ -557,6 +579,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
         summary: 'The AI suggests Rongshu Oat when restocking',
         continue: 'Continue this conversation',
       },
+      reducedMotion: true,
     },
       'en-dark',
     )
