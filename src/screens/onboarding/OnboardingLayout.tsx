@@ -6,6 +6,7 @@ import { useT } from '@/i18n'
 import { shellPanelClass } from '@/shell/panel'
 
 import { AppearanceMenu } from './AppearanceMenu'
+import { GuideBack, GuideProvider } from './Guide'
 import { OnboardingBarContext, OnboardingContext, onboardingSteps, type OnboardingProgress } from './paths'
 import { useOnboardingBars } from './use-onboarding-bars'
 
@@ -24,7 +25,9 @@ import { useOnboardingBars } from './use-onboarding-bars'
  * - a bottom bar floating over the page's end, which the interview fills with
  *   its composer (`useOnboardingBar`);
  * - language and appearance in a floating ⋯ button at the bottom end corner
- *   (`AppearanceMenu`).
+ *   (`AppearanceMenu`), and beside it 返回上一步 while the guided tour runs;
+ * - the guided tour itself (`GuideProvider`, D-57): its tip, and the lock that
+ *   leaves only what it points to clickable.
  *
  * The page keeps the room of both bars as padding and as `scroll-padding`
  * (`useOnboardingBars` measures them), so its first and last content and a
@@ -37,7 +40,11 @@ export function OnboardingLayout() {
   const { pathname } = useLocation()
   const [answered, setAnswered] = useState(0)
   const [said, setSaid] = useState<Record<number, string>>({})
-  const progress = useMemo<OnboardingProgress>(() => ({ answered, setAnswered, said, setSaid }), [answered, said])
+  const [introduced, setIntroduced] = useState(false)
+  const progress = useMemo<OnboardingProgress>(
+    () => ({ answered, setAnswered, said, setSaid, introduced, setIntroduced }),
+    [answered, said, introduced],
+  )
   const [bar, setBar] = useState<HTMLElement | null>(null)
   const page = useOnboardingBars()
 
@@ -52,34 +59,47 @@ export function OnboardingLayout() {
   return (
     <OnboardingContext value={progress}>
       <OnboardingBarContext value={bar}>
-        <div
-          ref={page}
-          className="surface-backdrop h-svh overflow-x-clip overflow-y-auto bg-background scroll-pt-(--onboarding-header-size) scroll-pb-(--onboarding-bar-size)"
-          data-onboarding=""
-        >
-          {/* A transparent row with room around a floating panel, as the shell's bars are (D-50); the room lets clicks through. */}
-          <header className="pointer-events-none fixed inset-x-0 top-0 z-10 p-2" data-onboarding-header="">
-            <div className={`${shellPanelClass} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5`}>
-              <p className="text-sm font-semibold tracking-wider uppercase">{common('app.name')}</p>
-              <Progress value={step} max={total} className="w-44 flex-nowrap items-center gap-2">
-                <ProgressLabel className="shrink-0 text-xs font-normal text-muted-foreground">
-                  {t('step.progress', { step, total })}
-                </ProgressLabel>
-              </Progress>
+        <GuideProvider>
+          <div
+            ref={page}
+            className="surface-backdrop h-svh overflow-x-clip overflow-y-auto bg-background scroll-pt-(--onboarding-header-size) scroll-pb-(--onboarding-bar-size)"
+            data-onboarding=""
+          >
+            {/* A transparent row with room around a floating panel, as the shell's bars are (D-50); the room lets clicks through. */}
+            <header className="pointer-events-none fixed inset-x-0 top-0 z-10 p-2" data-onboarding-header="">
+              <div className={`${shellPanelClass} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5`}>
+                <p className="text-sm font-semibold tracking-wider uppercase">{common('app.name')}</p>
+                <Progress value={step} max={total} className="w-44 flex-nowrap items-center gap-2">
+                  <ProgressLabel className="shrink-0 text-xs font-normal text-muted-foreground">
+                    {t('step.progress', { step, total })}
+                  </ProgressLabel>
+                </Progress>
+              </div>
+            </header>
+            <div className="flex flex-col pt-(--onboarding-header-size) pb-(--onboarding-bar-size)">
+              {/*
+                The AI's portrait (D-54): a square of the spacing scale, centred, empty until the
+                avatar (`src/components/agent-avatar/`) is set into it. Decorative.
+              */}
+              <div aria-hidden="true" className="mx-auto mt-6 size-44 shrink-0" data-agent-avatar-slot="" />
+              <Outlet />
             </div>
-          </header>
-          <div className="flex flex-col pt-(--onboarding-header-size) pb-(--onboarding-bar-size)">
             {/*
-              The AI's portrait (D-54): a square of the spacing scale, centred, empty until the
-              avatar (`src/components/agent-avatar/`) is set into it. Decorative.
+              The bottom bar: a step's composer comes in through a portal; empty, it takes no room. Its
+              room below matches the ⋯ button's (the corner's `p-4`), so the panel's bottom edge lines up
+              with the button's (D-54).
             */}
-            <div aria-hidden="true" className="mx-auto mt-6 size-44 shrink-0" data-agent-avatar-slot="" />
-            <Outlet />
+            <div ref={setBar} className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-2 pt-2 pb-4 empty:hidden" data-onboarding-bar="" />
+            {/*
+              The bottom end corner: 返回上一步 while the tour runs (D-57), then the ⋯ button (D-54), their
+              bottom edges on the composer's. A transparent row with room around them; the room lets clicks through.
+            */}
+            <div className="pointer-events-none fixed end-0 bottom-0 z-20 flex items-end gap-2 p-4" data-onboarding-fab="">
+              <GuideBack />
+              <AppearanceMenu />
+            </div>
           </div>
-          {/* The bottom bar: a step's composer comes in through a portal; empty, it takes no room. */}
-          <div ref={setBar} className="pointer-events-none fixed inset-x-0 bottom-0 z-10 p-2 empty:hidden" data-onboarding-bar="" />
-          <AppearanceMenu />
-        </div>
+        </GuideProvider>
       </OnboardingBarContext>
     </OnboardingContext>
   )

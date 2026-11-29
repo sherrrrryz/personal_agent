@@ -32,11 +32,12 @@ describe('ChatComposer', () => {
     const bar = screen.getByRole('textbox', { name: '问 AI' })
     // The label is text wired to the control; the key hint describes it in every placement.
     expect(screen.getByText('问 AI').tagName).toBe('LABEL')
-    // In the bar the label is not drawn (D-49): the composer hides its own label there, and only there.
+    // In the bar (D-49) and the interview (D-54) the label is not drawn: the composer hides its own label
+    // there; a dedicated chat draws it.
     const hidesLabel = (box: HTMLElement) => box.closest('form')?.className.includes('[&_label]:sr-only')
     expect(hidesLabel(bar)).toBe(true)
     expect(hidesLabel(screen.getByRole('textbox', { name: '回复' }))).toBe(false)
-    expect(hidesLabel(screen.getByRole('textbox', { name: '你的回答' }))).toBe(false)
+    expect(hidesLabel(screen.getByRole('textbox', { name: '你的回答' }))).toBe(true)
     expect(bar).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
     expect(screen.getByRole('textbox', { name: '回复' })).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
     // In the interview too, on the owner's word (D-54): described, not drawn.
@@ -47,8 +48,10 @@ describe('ChatComposer', () => {
     // technology only; only a dedicated chat draws it.
     const hints = screen.getAllByText('按 Enter 发送，按 Shift+Enter 换行。')
     expect(hints.filter((hint) => hint.classList.contains('sr-only'))).toHaveLength(3)
-    // Only the interview drops the field's focus border and ring (D-54).
-    const noBorder = (box: HTMLElement) => box.closest('form')?.className.includes(':focus-visible)]:ring-0')
+    // Only the interview drops the field's own frame — its border, fill and focus ring — so the panel
+    // it floats in is the one layer (D-54).
+    const noBorder = (box: HTMLElement) =>
+      ['[&_[data-slot=input-group]]:border-0', ':focus-visible)]:ring-0'].every((rule) => box.closest('form')?.className.includes(rule))
     expect(noBorder(screen.getByRole('textbox', { name: '你的回答' }))).toBe(true)
     expect(noBorder(bar)).toBe(false)
     expect(noBorder(screen.getByRole('textbox', { name: '回复' }))).toBe(false)

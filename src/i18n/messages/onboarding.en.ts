@@ -10,6 +10,31 @@ const messages = {
   'action.cancel': 'Cancel',
   'action.cancel.note': 'Return to settings without another interview.',
 
+  // The welcome before the first run: who she is, what the AI does, how the guided tour works, and
+  // that nothing here is a real AI.
+  'intro.title': 'Welcome to Personal Agent',
+  'intro.description': 'A prototype of how a shop manager runs the shop with an AI assistant. Before you start, meet your role.',
+  'intro.points': 'Before you start',
+  'intro.role.title': 'You manage a pet-grooming shop',
+  'intro.role.body':
+    'You are Zhou Lan. With two groomers you take bookings, groom dogs and sell shampoo and dog food. The rota, restocking and replying to customers are all on you.',
+  'intro.agent.title': 'You want an AI agent to run the whole shop',
+  'intro.agent.body':
+    'Start by telling it about your work. It builds what you need: the screens you work in — Appointments, Clients and pets, Products and stock, Shifts — and the workflows that run on their own, such as confirming bookings every evening and flagging low stock.',
+  'intro.tour.title': 'Follow the guide first, then explore',
+  'intro.tour.body':
+    'Next, a guide shows you what to click, one step at a time. While it runs, only the button it points to can be clicked; everything else waits. When the guide ends, the whole prototype is yours to explore.',
+  'intro.prototype.title': 'A prototype — no AI is connected',
+  'intro.prototype.body':
+    'Every AI reply, the shop’s data and each flow are written in advance, only to show the design. Your answers type themselves into the box; you just press send.',
+  'intro.start': 'Start',
+
+  // The guided tour (D-57): 返回上一步, and what the guide says at each step.
+  'guide.back': 'Back a step',
+  'guide.answer.1': 'Your answer is already written for you. Click here to send it to the AI.',
+  'guide.continue': 'Click to continue',
+  'guide.next': 'From your answers the AI proposes four features. Click Next to see them.',
+
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',
   'profession.description': 'Four questions. From your answers I propose the features your workspace starts with.',

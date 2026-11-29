@@ -12,14 +12,15 @@ export type ChatComposerProps = {
   /**
    * Where it stands. `bar`: the shell's chat bar — as low as it gets, the key
    * hint kept for assistive technology only. `thread`: a dedicated chat.
-   * `onboarding`: the interview — room for a longer answer, the key hint kept
-   * for assistive technology only and no focus border around the field (D-54).
+   * `onboarding`: the interview — the kit's own height, the label and the
+   * key hint kept for assistive technology only, and no frame of its own: the
+   * panel it floats in is the one layer around it (D-54).
    */
   placement?: ChatComposerPlacement
   /**
    * The label; it names the text control. Default: the placement's own. Visible
-   * in `thread` and `onboarding`; in `bar` it is kept for assistive technology
-   * only (D-49) — there the placeholder says what the control is for.
+   * in `thread`; in `bar` (D-49) and `onboarding` (D-54) it is kept for
+   * assistive technology only.
    */
   label?: string
   /** Shown while nothing is typed. Never the label; keep it shorter than the narrowest line. */
@@ -39,22 +40,25 @@ export type ChatComposerProps = {
 }
 
 // The kit's text control grows with what is typed (`field-sizing: content`).
-// Here it starts one line high in the bar and in a thread, and in every
+// Here it starts one line high in the bar and in a thread, at the kit's own
+// height in the onboarding interview, and in every
 // placement stops at six lines — the kit sets the text smaller from `md` up,
 // hence two maxima (six lines and the control's padding) — then scrolls inside.
 // Reached through the wrapper because `Textarea` takes no class.
 const sixLines = '[&_textarea]:max-h-40 md:[&_textarea]:max-h-34'
 // In the bar the label is not drawn (D-49): it stays the control's name, out of
 // sight. Reached through the wrapper because `Field` always draws its label.
-// In the onboarding interview the field draws no focus border or ring when its text has focus
-// (D-54, owner: "聊天框选中后的边框不好看，不要"): the caret says where she types. Reached through
-// the wrapper because `InputGroup` takes no class; more specific than the kit's own `has-[…]` rule.
-const noFocusBorder =
-  '[&_[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible)]:border-input [&_[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible)]:ring-0'
+// In the onboarding interview the composer is one layer (owner: "去掉你的回答，整个聊天框只用一层包住"):
+// the floating panel around it is the only frame, so the field draws no border, no fill of its own
+// and no focus ring — the caret says where she types (D-54) — and its label is not drawn, as in the
+// bar. Reached through the wrapper because `InputGroup` takes no class; the ring rule is more specific
+// than the kit's own `has-[…]` rule.
+const oneLayer =
+  '[&_label]:sr-only [&_[data-slot=input-group]]:border-0 dark:[&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible)]:ring-0'
 const sizeClass: Record<ChatComposerPlacement, string> = {
   bar: `${sixLines} [&_textarea]:min-h-8 [&_label]:sr-only`,
   thread: `${sixLines} [&_textarea]:min-h-8`,
-  onboarding: `${sixLines} [&_textarea]:min-h-24 ${noFocusBorder}`,
+  onboarding: `${sixLines} ${oneLayer}`,
 }
 
 // Where the key hint (Enter sends, Shift+Enter a new line) is drawn under the field. Elsewhere it is

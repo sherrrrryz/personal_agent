@@ -57,6 +57,7 @@ platform/version it was observed.>
 | Cells that should line up across columns are staggered | [§2](#2-layout-and-reflow) |
 | A line of a kit part ends in an ellipsis although our class says it may wrap | [§5](#5-ui-kit) |
 | A test of the built CSS says a utility has no rule, and the rule is there | [§6](#6-token-pipeline) |
+| A page title has a grey box round it after a dialog closes or the screen changes | [§5](#5-ui-kit) |
 
 ## 1. Text scaling
 
@@ -209,6 +210,18 @@ stylesheet — and a test that looks for `truncate` in a conversation fails.
 `text-clip wrap-anywhere` removes it. Met on the kit's `TraceTitle` (the
 steps of a reply). Observed with `cn` 0.5.2, task 1, K1; detail:
 `components/chat.md` § Pitfalls.
+
+### A page title has a grey box round it after a dialog closes or the screen changes
+
+**Rule:** an element that only receives focus from code (`tabindex="-1"`: a screen's `h1`, the shell's `main`) draws no ring — `src/index.css` § base sets `outline-none` on exactly those two.
+
+`usePageHeading` moves focus to the new screen's `h1`, and a kit `Dialog`
+hands focus back on closing to whatever held it before — the `h1` again.
+Chrome then counts the focus as `:focus-visible` and draws its own `outline:
+auto` (in the kit's `outline-ring/50` colour) round the heading: a grey box
+that looks like a field. A ring there means nothing — the heading is not in the
+tab order and takes no key. Seen on the onboarding interview after the welcome
+(D-56) closed, Chrome, task 5.
 
 ## 6. Token pipeline
 

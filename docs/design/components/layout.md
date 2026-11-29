@@ -118,11 +118,43 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
 - **The bottom bar** (`[data-onboarding-bar]`): an empty transparent row
   (`empty:hidden`, so it takes no room) that a step fills through a portal
   (`useOnboardingBar` in `paths.ts`); the interview puts its composer there,
-  in a floating panel as wide as `Page`'s `prose` measure. There is no 继续
+  in a floating panel as wide as `Page`'s `prose` measure, with slight padding
+  of its own (`p-1`) — it is the composer's only frame. The row's room below
+  (`pb-4`) matches the ⋯ button's, so the panel's bottom edge lines up with
+  the button's. There is no 继续
   under the conversation: the AI's closing summary carries 下一步 in its
   message (`renderAttachment`), once the summary is whole.
+- **The welcome** (`IntroDialog`, D-56): a `Dialog` (`size: roomy`) over
+  step 1 at the start of a first run — not on re-entry from settings, not
+  under a forced state preview, and not again after she has closed it (上一步
+  included; a reload shows it again). Four points as `Item`s with an icon:
+  her role, the AI agent, the guided tour (only what it points to can be
+  clicked; free to explore after), and that no AI is connected. It opens
+  with focus on itself (`focus: dialog`), so 开始体验 shows no ring until
+  she presses Tab. 开始体验, the
+  close button, Escape and a press outside all close it; her first scripted
+  answer starts typing only then.
+- **The guided tour** (`GuideProvider` in `Guide.tsx`, steps in
+  `guide-steps.ts`, D-57): starts when the welcome closes. Each step names a
+  target (a selector the screen marks with `data-guide` only once it is
+  ready — 发送 once her answer is written out) and the guide's words. The
+  words stand on the kit's `Tooltip`, held open, whose arrow points at the
+  target: the tooltip hangs on a transparent stand-in laid over the target
+  and followed every frame, so the target itself is untouched; no tip while
+  the target is disabled or busy (a reply arriving). The words are also said
+  in a polite live region. **The lock:** while the tour runs, every pointer
+  event and key on the page is stopped in the capture phase unless it falls
+  on the step's target, on `[data-guide-free]` (返回上一步, the ⋯ button) or
+  in an open menu (the ⋯ menu); Tab still moves focus and the page still
+  scrolls. A click on the target goes through and moves the tour on.
+  **返回上一步** (`GuideBack`): while the tour runs, frosted like the ⋯
+  button and beside it; one step back, which the screen plays again (it
+  hands the guide how to put itself back: `onRewind`); from the first step,
+  back to the welcome. So far the tour covers the interview: the four 发送
+  and 下一步; after 下一步 it ends.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
-  frosted, at the bottom end corner; a `DropdownMenu` of 语言 and 外观. At
+  frosted, at the bottom end corner (with 返回上一步 before it in one row,
+  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
   1024 px it stays clear of the bottom panel (which is `prose` wide and
   centred).
 

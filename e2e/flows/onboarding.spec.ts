@@ -36,12 +36,27 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
   try {
     // Step 1: `/` opens the interview.
     await expect(page).toHaveURL(/\/onboarding\/profession$/)
+    // The welcome first (D-56): her role, the AI, the guided tour, no AI connected. 开始体验 closes it.
+    const welcome = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
+    await expect(welcome).toBeVisible()
+    await clean(page, 'welcome')
+    await shot(page, '0-welcome')
+    await welcome.getByRole('button', { name: '开始体验' }).click()
+    await expect(welcome).toBeHidden()
     await expect(page.getByRole('heading', { level: 1, name: '先聊聊你的工作' })).toBeVisible()
+    // The guided tour (D-57): its tip points at 发送 once the answer is written out; 返回上一步 beside ⋯.
+    await expect(page.locator('[data-guide-tip="answer-1"]')).toBeVisible()
+    await expect(page.getByRole('button', { name: '返回上一步' })).toBeVisible()
+    await shot(page, '0-guide')
     await expect(page.getByText('第 1 步，共 3 步')).toBeVisible()
     await clean(page, 'step 1')
     // Each scripted answer types itself into the composer (D-48); she sends it.
-    for (const answer of answers) {
+    // The tip explains the first 发送; on the three after it, it says only 点击继续.
+    for (const [index, answer] of answers.entries()) {
       await expect(page.getByRole('textbox', { name: '你的回答' })).toHaveValue(answer)
+      const tip = page.locator(`[data-guide-tip="answer-${index + 1}"]`)
+      if (index > 0) await expect(tip).toHaveText('点击继续')
+      else await expect(tip).not.toHaveText('点击继续')
       await page.getByRole('button', { name: '发送', exact: true }).click()
     }
     await expect(page.getByText('我建议从四个功能开始：预约、顾客与宠物、商品与库存、排班。')).toBeVisible()

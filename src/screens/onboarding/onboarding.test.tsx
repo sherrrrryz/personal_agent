@@ -58,6 +58,13 @@ const nextButton = () => {
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 const rows = () => within(screen.getByRole('list', { name: '职业功能' })).getAllByRole('listitem')
 
+/** The welcome over a first run's step 1 (D-56): she reads it and presses 开始体验. */
+async function closeWelcome() {
+  const welcome = await screen.findByRole('dialog', { name: '欢迎体验 Personal Agent' })
+  await userEvent.click(within(welcome).getByRole('button', { name: '开始体验' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
+
 /** Her scripted answer types itself into the composer (D-48); she sends it. Reduced motion puts it there at once. */
 async function sendScripted(answer: string) {
   await waitFor(() => expect(screen.getByRole('textbox', { name: '你的回答' })).toHaveValue(answer))
@@ -80,7 +87,21 @@ describe('onboarding, the first run (B-14)', () => {
     const storage = memoryStorage()
     const { router, runtime, container } = open('/', { storage })
 
-    // Step 1: `/` opens the interview; the first question is already there.
+    // Step 1: `/` opens the interview under the welcome (D-56): her role, the AI, the guided tour, and
+    // that no AI is connected. Nothing types itself into the composer while it is open.
+    const welcome = await screen.findByRole('dialog', { name: '欢迎体验 Personal Agent' })
+    expect(within(welcome).getAllByRole('listitem').map((point) => point.querySelector('[data-slot=item-title]')?.textContent)).toEqual([
+      '你是一家宠物美容店的店长',
+      '你需要一个 AI 助手来打理整个店',
+      '先跟着引导走，之后自由探索',
+      '这是一个原型，没有接入 AI',
+    ])
+    expect(within(welcome).getByText(/引导期间只有它指向的按钮可以点/)).toBeInTheDocument()
+    expect(within(welcome).getByText(/引导结束后，整个原型随你探索/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    expect(screen.getByRole('textbox', { name: '你的回答', hidden: true })).toHaveValue('')
+    await closeWelcome()
+
     await heading('先聊聊你的工作')
     expect(router.state.location.pathname).toBe('/onboarding/profession')
     expect(screen.getByText('第 1 步，共 3 步')).toBeInTheDocument()
@@ -269,6 +290,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
   it('the ⋯ button at the corner holds language and appearance (D-54); the language switches the step in place', async () => {
     const { router } = open('/onboarding/profession')
+    await closeWelcome()
     await heading('先聊聊你的工作')
     // Neither is in the top bar any more.
     expect(screen.queryByRole('combobox', { name: '语言' })).toBeNull()
@@ -283,8 +305,41 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(router.state.location.pathname).toBe('/onboarding/profession')
   })
 
+  it('the guided tour (D-57): only 发送, 返回上一步 and the ⋯ button respond; 返回上一步 plays the step again', async () => {
+    setMediaQuery('(prefers-reduced-motion: reduce)', true)
+    open('/onboarding/profession')
+    // No 返回上一步 before the tour starts.
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    await closeWelcome()
+    const box = () => screen.getByRole('textbox', { name: '你的回答' })
+    await waitFor(() => expect(box()).toHaveValue(answers[0]))
+
+    // The lock: typing into the field does nothing — only the target, 返回上一步 and the ⋯ button respond.
+    await userEvent.type(box(), '好')
+    expect(box()).toHaveValue(answers[0])
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+
+    // 发送 is the target: it goes through, and the tour moves on to the next answer.
+    await userEvent.click(screen.getByRole('button', { name: '发送' }))
+    await waitFor(() => expect(box()).toHaveValue(answers[1]))
+    expect(screen.getByText(answers[0])).toBeInTheDocument()
+
+    // 返回上一步: the first answer is unsent and types itself in again.
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await waitFor(() => expect(box()).toHaveValue(answers[0]))
+    expect(within(screen.getByRole('log', { name: '职业访谈' })).queryByText(answers[0])).toBeNull()
+
+    // From the first step, back to the welcome.
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    expect(await screen.findByRole('dialog', { name: '欢迎体验 Personal Agent' })).toBeInTheDocument()
+  })
+
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {
     const { container, router } = open('/onboarding/profession')
+    await closeWelcome()
     await heading('先聊聊你的工作')
     const page = container.querySelector('[data-onboarding]')!
     expect(page).toHaveClass('surface-backdrop')
@@ -298,6 +353,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(within(bar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['发送'])
     expect(within(bar).getByRole('textbox', { name: '你的回答' })).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
     expect(within(bar).getByText('按 Enter 发送，按 Shift+Enter 换行。')).toHaveClass('sr-only')
+    // The label 你的回答 names the field but is not drawn; the panel is the composer's one layer (D-54).
+    expect(within(bar).getByText('你的回答').closest('form')).toHaveClass('[&_label]:sr-only')
 
     // Step 2 has no composer: the bottom bar is empty (and hidden, so it takes no room); the slot is still there.
     await act(() => router.navigate('/onboarding/modules'))

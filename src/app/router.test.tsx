@@ -57,7 +57,9 @@ describe('the router host', () => {
   // `/` is the start redirect (`src/screens/root/`): the profession interview until onboarding is done.
   it('opens the first onboarding step at / while onboarding is not done', async () => {
     const { router } = open('/')
-    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    // It opens under the welcome (D-56), which hides the page behind it from assistive technology.
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, hidden: true })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/onboarding/profession')
   })
 

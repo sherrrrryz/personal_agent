@@ -43,6 +43,9 @@ export type OnboardingProgress = {
   /** Her own words where she typed instead of using the suggestion, by question. */
   said: Record<number, string>
   setSaid: (said: Record<number, string>) => void
+  /** She has closed the welcome (D-56): it is not shown again in this first run, 上一步 included. */
+  introduced: boolean
+  setIntroduced: (introduced: boolean) => void
 }
 
 export const OnboardingContext = createContext<OnboardingProgress | null>(null)

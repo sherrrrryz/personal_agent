@@ -81,6 +81,17 @@
   }
 
   /*
+   * Where focus lands, not a control. A screen's `h1` and the shell's `main`
+   * take focus from code (`usePageHeading`; a dialog hands it back to them on
+   * closing) but are not in the tab order and do nothing with a key, so they
+   * draw no ring — the browser's own showed as a grey box round the title.
+   */
+  h1[tabindex='-1'],
+  main[tabindex='-1'] {
+    @apply outline-none;
+  }
+
+  /*
    * Reduced motion. The kit animates dialogs, sheets and menus
    * unconditionally and is not edited for it, so the preference is honoured
    * here for everything. In a layer and important: that beats every utility.

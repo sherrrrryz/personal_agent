@@ -8,6 +8,25 @@ const messages: Translation<typeof en> = {
   'action.cancel': '取消',
   'action.cancel.note': '不重新访谈，回到设置。',
 
+  'intro.title': '欢迎体验 Personal Agent',
+  'intro.description': '这是一个原型，演示一位店长怎样用 AI 助手打理自己的店。开始之前，先认识一下你的角色。',
+  'intro.points': '开始之前',
+  'intro.role.title': '你是一家宠物美容店的店长',
+  'intro.role.body': '你叫周岚，和两位美容师一起接预约、给狗做美容，也卖香波和狗粮。排班、补货、回复顾客，都是你的事。',
+  'intro.agent.title': '你需要一个 AI 助手来打理整个店',
+  'intro.agent.body':
+    '先和它聊聊你的工作。它会按你的需要，搭好你要用的界面——预约、顾客与宠物、商品与库存、排班——以及每天自动运行的工作流，比如每晚确认预约、库存低了提醒补货。',
+  'intro.tour.title': '先跟着引导走，之后自由探索',
+  'intro.tour.body': '接下来会有引导，一步步告诉你点哪里。引导期间只有它指向的按钮可以点，其他内容暂时不能点。引导结束后，整个原型随你探索。',
+  'intro.prototype.title': '这是一个原型，没有接入 AI',
+  'intro.prototype.body': 'AI 的每句回复、店里的数据和每个流程都是预先写好的，只用来展示设计。你的回答会自动打在输入框里，点发送就好。',
+  'intro.start': '开始体验',
+
+  'guide.back': '返回上一步',
+  'guide.answer.1': '你的回答已经替你写好了。点这里，把它发给 AI。',
+  'guide.continue': '点击继续',
+  'guide.next': 'AI 根据你的回答，建议了四个功能。点「下一步」看看。',
+
   'profession.title': '先聊聊你的工作',
   'profession.description': '四个问题。我会根据你的回答，建议工作台一开始有哪些功能。',
   'profession.log': '职业访谈',

@@ -140,7 +140,7 @@ describe('Dialog', () => {
     await waitFor(() => expect(trigger).toHaveFocus())
   })
 
-  it('default is frosted (D-47); wide is solid — the kit’s opaque background, no frost — and still scrolls inside (D-52)', async () => {
+  it('default is frosted (D-47); wide is solid — the kit’s opaque background, no frost — and still scrolls inside (D-52); roomy is frosted and wider (D-56)', async () => {
     const { rerender } = render(
       <App>
         <Dialog open title="连接你的日历" />
@@ -155,6 +155,29 @@ describe('Dialog', () => {
     const wide = await screen.findByRole('dialog', { name: '功能设置' })
     expect(wide).not.toHaveClass('surface-frosted')
     expect(wide).toHaveClass('bg-popover', 'max-h-11/12', 'overflow-y-auto')
+    // Roomy (D-56): frosted like the default, wider, with the kit's inset and gaps doubled.
+    rerender(
+      <App>
+        <Dialog open size="roomy" title="欢迎体验" />
+      </App>,
+    )
+    const roomy = await screen.findByRole('dialog', { name: '欢迎体验' })
+    expect(roomy).toHaveClass('surface-frosted', 'overflow-y-auto', 'sm:max-w-xl', 'gap-6')
+    expect(roomy).not.toHaveClass('sm:max-w-sm')
+    expect(roomy.querySelector('[data-slot=dialog-header]')).toHaveClass('px-4', 'pt-4')
+  })
+
+  it('focus: dialog — focus lands on the dialog, not on a control; Tab then reaches the first control (D-56)', async () => {
+    const user = userEvent.setup()
+    render(
+      <App>
+        <Dialog open focus="dialog" title="欢迎体验" footer={<Button>开始体验</Button>} />
+      </App>,
+    )
+    const dialog = await screen.findByRole('dialog', { name: '欢迎体验' })
+    await waitFor(() => expect(dialog).toHaveFocus())
+    await user.tab()
+    expect(within(dialog).getByRole('button', { name: '开始体验' })).toHaveFocus()
   })
 })
 
