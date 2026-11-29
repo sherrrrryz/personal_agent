@@ -141,7 +141,7 @@ describe('the chat bar and its in-place panel (R-17)', () => {
 
     // The row under the conversation: the switch, the dedicated chat, close.
     expect(within(opened).getByRole('switch', { name: '设为长期' })).not.toBeChecked()
-    expect(within(opened).getByRole('button', { name: '在专门对话中打开' })).toBeInTheDocument()
+    expect(within(opened).getByRole('button', { name: '全屏' })).toBeInTheDocument()
     expect(within(opened).getByRole('button', { name: '关闭' })).toBeInTheDocument()
     // The answered message has left the composer, and its prompt is not offered again.
     await waitFor(() => expect(composer()).toHaveValue(''))
@@ -153,7 +153,7 @@ describe('the chat bar and its in-place panel (R-17)', () => {
     await screen.findByRole('heading', { level: 1, name: '预约' })
     await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
     await waitFor(() => expect(composer()).toHaveValue(''))
-    await userEvent.click(within(panel()).getByRole('button', { name: '在专门对话中打开' }).parentElement as HTMLElement)
+    await userEvent.click(within(panel()).getByRole('button', { name: '全屏' }).parentElement as HTMLElement)
 
     within(panel()).getByRole('switch', { name: '设为长期' }).focus()
     await userEvent.keyboard('{Escape}')
@@ -292,7 +292,7 @@ describe('the chat bar and its in-place panel (R-17)', () => {
     const region = screen.getByRole('region', { name: 'Chat with the AI' })
     await userEvent.click(within(region).getByRole('button', { name: /^What is booked for tomorrow/ }))
     const opened = within(region).getByRole('group', { name: /^About: / })
-    expect(within(opened).getByRole('button', { name: 'Open in a dedicated chat' })).toBeInTheDocument()
+    expect(within(opened).getByRole('button', { name: 'Full screen' })).toBeInTheDocument()
     await userEvent.click(within(opened).getByRole('button', { name: 'Close' }))
     expect(await screen.findByText('Filed under the topic “Booking confirmations”')).toBeInTheDocument()
   })
@@ -601,7 +601,7 @@ describe('the bar in the shell (R-20)', () => {
     const order = [
       panel(),
       within(panel()).getByRole('switch', { name: '设为长期' }),
-      within(panel()).getByRole('button', { name: '在专门对话中打开' }),
+      within(panel()).getByRole('button', { name: '全屏' }),
       within(panel()).getByRole('button', { name: '关闭' }),
       composer(),
     ].map(at)

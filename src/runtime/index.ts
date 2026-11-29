@@ -22,7 +22,7 @@ export type { AnswerOf, ResourceAnswer, ResourceData, ResourceKind, ResourceRef,
 export { RuntimeContext, useActions, useResource, useRunState, useRuntime, useRuntimeState } from './hooks'
 export * from './model'
 export type { ModuleDefinition, PageContext } from './module-definition'
-export { chatScript, findScript, suggestedPrompts } from './reduce'
+export { chatScript, findScript, followUpDue, suggestedPrompts } from './reduce'
 export type { SendMessageInput } from './reduce'
 export * from './selectors'
 export {

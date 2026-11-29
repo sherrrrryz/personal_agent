@@ -10,6 +10,10 @@ export const motion = {
     write: 1200,
     settle: 300,
   },
+  celebration: {
+    burst: 1200,
+    stagger: 500,
+  },
   build: {
     step: 1000,
   },

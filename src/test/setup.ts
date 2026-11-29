@@ -33,6 +33,8 @@ if (typeof window !== 'undefined') {
   element.hasPointerCapture ??= () => false
   element.setPointerCapture ??= () => {}
   element.releasePointerCapture ??= () => {}
+  // jsdom has no canvas: it draws nothing (a celebration, D-63, then does nothing) instead of logging "not implemented".
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
 }
 
 afterEach(() => {

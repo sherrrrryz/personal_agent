@@ -42,6 +42,10 @@ const messages: Translation<typeof en> = {
   'guide.settings.version': '流程更新为第 2 版：多了一步「按功能分组」。旧版本在「历史」里。',
   'guide.settings.close': '关闭窗口，看看新的通知页面',
   'guide.notifications.new': '这是新的通知界面。以前：所有事混在一张「重要的事」列表里。现在：按来自的功能分组，每组写出条数，事情多的组在前；待你确认的事仍单独放在最上面。',
+  'guide.topics.send': 'AI 还能帮你做调研。我们已经替你写好了一句话，点「发送」交给 AI。',
+  'guide.topics.fullScreen': '这次调研的内容比较多。点「全屏」，在完整的对话页里看 AI 一步步调研。',
+  'guide.topics.topic': '调研完成了。每段对话都会归到一个话题下，点「话题：低敏香波调研」看看。',
+  'guide.topics.summary': 'AI 会根据你在这个话题下聊过的内容，把核心要点总结在这里。想接着聊，点下面对话旁的「继续对话」，就能回到原来的对话继续。',
 
   'profession.title': '先聊聊你的工作',
   'profession.description': '四个问题。我会根据你的回答，建议工作台一开始有哪些功能。',

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/components/actions'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/containers'
+import { celebrate } from '@/components/feedback'
 import { useT } from '@/i18n'
 import { useRuntime, type RuntimeState } from '@/runtime'
 import { ShellTourContext, type ShellTour } from '@/shell'
@@ -13,6 +14,7 @@ import {
   GuideContext,
   guideFree,
   guideSteps,
+  stepPath,
   useGuide,
   type Guide,
   type GuideRegion,
@@ -131,32 +133,47 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   // a step begins as the click before it acts, with the AI's reply still on its way.
   const runtime = useRuntime()
   const began = useRef(new Map<number, RuntimeState>())
+  const celebrated = useRef(new Set<number>())
   const onReady = useCallback(() => {
-    if (index === null || guideSteps[index]?.sharp === undefined) return
+    if (index === null) return
+    // A big task of the tour is done (D-63): confetti, once the step after its click is ready — once per
+    // time the step is reached (返回 and the click again celebrate again).
+    if (guideSteps[index]?.celebrate && !celebrated.current.has(index)) {
+      celebrated.current.add(index)
+      celebrate()
+    }
+    if (guideSteps[index]?.sharp === undefined) return
     if (!began.current.has(index)) began.current.set(index, runtime.getState())
     bringIntoView(guideSteps[index])
   }, [index, runtime])
   useEffect(() => {
-    if (index === null) began.current.clear()
+    if (index !== null) return
+    began.current.clear()
+    celebrated.current.clear()
   }, [index])
 
   const back = useCallback(() => {
     if (index === null) return
     const to: GuideRewindTo = index === 0 ? 'welcome' : guideSteps[index - 1].id
     const earlier = began.current.get(index - 1)
+    // Reached again, the step celebrates again.
+    celebrated.current.delete(index)
     if (earlier && guideSteps[index].sharp !== undefined) {
       // Forget this step's start: it begins afresh when it is reached again.
       began.current.delete(index)
       runtime.restore(earlier)
     }
-    const path = guideSteps[Math.max(0, index - 1)].path
+    const before = guideSteps[Math.max(0, index - 1)]
+    // Read after the restore: the step before may happen on a page the story makes (D-64).
+    const path = stepPath(before, runtime.getState())
     // Before the first step there is the welcome: the tour waits until she closes it again.
     setIndex(index === 0 ? null : index - 1)
     if (path === pathname) {
       rewinder.current?.(to)
       return
     }
-    pending.current = to
+    // A screen of onboarding plays its step again when it mounts; the shell's parts follow the step itself.
+    if (before.sharp === undefined) pending.current = to
     navigate(path)
   }, [index, navigate, pathname, runtime])
 
@@ -172,15 +189,22 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
   // What the step asks of the shell's own parts (D-63).
   const shellTour = useMemo<ShellTour | null>(
-    () => (step?.sharp === undefined ? null : { settings: step.settings, type: step.type, panel: step.panel }),
+    () => (step?.sharp === undefined ? null : { settings: step.settings, type: step.type, panel: step.panel, chat: step.chat }),
     [step],
   )
 
-  // A step on the shell drives the page it happens on: she cannot follow a link herself (D-60).
-  const away = step?.sharp !== undefined && step.path !== pathname ? step.path : null
+  // A step on the shell drives the page it happens on: she cannot follow a link herself (D-60). As the
+  // step begins — not on every change of address: a click that is the step's target may itself leave the
+  // page (全屏, 话题; D-64), and the step after it, which happens there, begins only after the click.
+  const here = useRef(pathname)
   useEffect(() => {
-    if (away) navigate(away)
-  }, [away, navigate])
+    here.current = pathname
+  }, [pathname])
+  useEffect(() => {
+    if (step?.sharp === undefined) return
+    const path = stepPath(step, runtime.getState())
+    if (path !== here.current) navigate(path)
+  }, [step, navigate, runtime])
   useGuideBlur(step?.sharp)
   const proceed = useCallback(() => setIndex((at) => (at === null ? null : at + 1)), [])
 

@@ -205,4 +205,21 @@ describe('chat.thread (R-19)', () => {
     await main().findByText('无法载入这段对话')
     expect(await axe(second.container)).toHaveNoViolations()
   })
+
+  it('D-64: opening a two-part reply plays its second part here — the research, then 话题 is ready for the tour', async () => {
+    const { runtime, router } = open('/topics/none', { scene: 'e1' })
+    const sent = runtime.actions.sendMessage({ text: '帮我调研现在市场上最流行的低敏香波', context: { moduleId: 'notifications' } })!
+    await act(() => sent.done)
+    await act(() => router.navigate(`/chat/${sent.conversationId}`))
+    expect(await screen.findByRole('heading', { level: 1, name: '低敏香波市场调研' })).toBeInTheDocument()
+    const log = within(await main().findByRole('log'))
+    expect(await log.findByText(/调研完成/)).toBeInTheDocument()
+    expect(await log.findByRole('table', { name: /热门低敏香波对比/ })).toBeInTheDocument()
+    expect(log.getByRole('table', { name: /^给店里的建议/ })).toBeInTheDocument()
+    const topic = main().getByRole('link', { name: '话题：低敏香波调研' })
+    await waitFor(() => expect(topic).toHaveAttribute('data-guide', 'thread-topic'))
+    // Played once: opening it again starts nothing more.
+    const turns = runtime.getState().conversations.find((each) => each.id === sent.conversationId)!.messages.length
+    expect(turns).toBe(3)
+  })
 })

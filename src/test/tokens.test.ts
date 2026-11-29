@@ -113,7 +113,8 @@ const FROSTED = ['surface-frosted', 'surface-frosted-shadow']
 /** … the three stops of the onboarding backdrop gradient (D-54) … */
 const BACKDROP = ['backdrop-from', 'backdrop-via', 'backdrop-to']
 /** … and today's row in a schedule (D-65). */
-const OURS = [...FROSTED, 'canvas', ...BACKDROP, 'today']
+const CELEBRATION = ['celebration-1', 'celebration-2', 'celebration-3', 'celebration-4', 'celebration-5']
+const OURS = [...FROSTED, 'canvas', ...BACKDROP, 'today', ...CELEBRATION]
 
 /** The roles `docs/design/TOKENS.md` § Changed from stock lists: the owner's colour changes (D-43). */
 function changedRoles(): Set<string> {
@@ -128,7 +129,7 @@ describe('stock theme (D-43)', () => {
     expect(roles('dark').sort()).toEqual(roles('light').sort())
   })
 
-  it('has every shadcn/ui role, and beside them only ours: the frosted surface (D-47), the canvas (D-50), the backdrop (D-54), today (D-65)', () => {
+  it('has every shadcn/ui role, and beside them only ours: the frosted surface (D-47), the canvas (D-50), the backdrop (D-54), today (D-65), the celebration (D-63)', () => {
     expect(roles('light').sort()).toEqual([...Object.keys(STOCK), ...OURS].map((role) => `color.${role}`).sort())
   })
 

@@ -98,8 +98,9 @@ export type ChatMessageListProps<Attachment = unknown> = {
   errorTitle?: ReactNode
   error?: ReactNode
   /**
-   * Keeps the newest exchange in view: a new turn of hers goes to the top of
-   * the list's viewport and the answer arrives under it (the kit's
+   * Keeps the newest exchange in view: a new turn of hers — or an AI turn
+   * right after another, a two-part reply's second part (D-64) — goes to the
+   * top of the list's viewport and the answer arrives under it (the kit's
    * `scrollAnchor`), so an answer is read from its first line. Default: on,
    * off when `readOnly`. It only ever moves the list's own viewport: a
    * surface that gives the list no limited height — the page scrolls
@@ -194,8 +195,6 @@ export function ChatMessageList<Attachment = unknown>({
                 {messages.map((message, index) => {
                   const status = message.status ?? 'done'
                   const mine = message.author === 'user'
-                  // A reply with no message of hers before it — what the AI did once she accepted (D-65) — starts a turn too.
-                  const opensTurn = mine || messages[index - 1]?.author === 'ai'
                   const phase = status === 'streaming' ? (message.phase ?? (message.text === '' ? 'thinking' : 'writing')) : null
                   const steps = mine ? [] : (message.steps ?? [])
                   const sent = message.at ? new Date(message.at) : null
@@ -203,10 +202,11 @@ export function ChatMessageList<Attachment = unknown>({
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
-                      // A new turn of hers is where the newest exchange starts — only where the list
-                      // follows: the kit makes room under an anchored turn, and in a box with no
+                      // A new turn of hers is where the newest exchange starts — and so is a turn of the
+                      // AI's that follows its own (a two-part reply's second part, D-64; the report after 接受, D-65). Only where the
+                      // list follows: the kit makes room under an anchored turn, and in a box with no
                       // limit that room would grow without end (§ Pitfalls).
-                      scrollAnchor={opensTurn && follow}
+                      scrollAnchor={(mine || messages[index - 1]?.author === 'ai') && follow}
                       data-author={message.author}
                       data-status={status}
                       data-phase={phase ?? undefined}

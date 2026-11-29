@@ -4,6 +4,7 @@ import { addDays, datePart } from '@/runtime/time'
 
 import { col, row, wf } from './build'
 import { column, moduleId, nodeId, tableId } from './keys'
+import { researchFollowUp, researchTopic } from './research'
 import { breedTypes } from './vocabulary'
 
 // The scripted chat (spec part 2 § Fake workflow runtime, "Scripted chat").
@@ -29,6 +30,7 @@ export const scriptId = {
   groupNotices: 'group-notices',
   groupNoticesByModule: 'group-notices-by-module',
   groupNoticesOrder: 'group-notices-order',
+  research: 'shampoo-research',
 } as const
 
 /** 通知's workflow and the version in force, if it is there. */
@@ -257,6 +259,23 @@ export const chatScripts: readonly ChatScript[] = [
         },
       }
     },
+  },
+  {
+    // The guided tour's research (D-64): typed into the bar by the tour, never offered. The panel gets a
+    // short answer; the research itself plays when the conversation is opened full screen (`followUp`).
+    id: scriptId.research,
+    scenes: ['e1'],
+    offered: false,
+    prompt: tx('帮我调研现在市场上最流行的低敏香波', 'Research the most popular hypoallergenic shampoos on the market right now'),
+    surface: 'in-place',
+    topic: researchTopic,
+    title: tx('低敏香波市场调研', 'Hypoallergenic shampoo market research'),
+    steps: [tx('确定这次调研要查的内容', 'Working out what this research has to cover')],
+    reply: tx(
+      '好的。这次调研要查几个平台的销量，读买家评价，再比较成分和价格，内容会比较多。我在全屏的对话里一步步做给你看。',
+      'Sure. This research means checking sales on several platforms, reading buyer reviews and comparing ingredients and prices, so there will be a lot to show. I will take you through it step by step in the full-screen conversation.',
+    ),
+    followUp: researchFollowUp,
   },
   {
     id: scriptId.confirmations,

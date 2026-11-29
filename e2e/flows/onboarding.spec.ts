@@ -6,8 +6,9 @@
 // the page's content, each with 返回 and 继续, then 功能设置; in its window (D-63)
 // the workflow (its canvas panning and zooming under the lock), the conversation
 // in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
-// and the new 通知 page — 返回 at every step — and the tour holds there with
-// the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// and the new 通知 page; then topics (D-64): the research typed into the bar and
+// sent, opened 全屏, played in the dedicated chat, 话题 and the topic page's
+// summary — 返回 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -178,6 +179,10 @@ type ConversationWords = {
   building: string
   step: string
   groups: string[]
+  /** The topics block (D-64). */
+  research: { sentence: string; fullScreen: string; topic: string; tables: [string, string]; summary: string; continue: string }
+  /** The run asks for reduced motion: no confetti. */
+  reducedMotion?: boolean
 }
 
 /**
@@ -258,6 +263,17 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await shot(page, `${prefix}-settings-building`)
   await expect(tip('settings-version')).toBeVisible()
   await expect(view).not.toHaveAttribute('aria-busy', 'true')
+  // The task is done: confetti over everything, decorative, taking no clicks — then gone by itself. Under
+  // reduced motion none at all.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await expect(confetti).toHaveCSS('pointer-events', 'none')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-settings-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
   const added = window.locator('.react-flow__node[data-id="group-by-module"]')
   await expect(added).toContainText(words.step)
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
@@ -291,15 +307,106 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await expect(tip('settings-close')).toBeVisible()
   await window.locator('[data-slot="dialog-close"]').click()
   await fresh.getByRole('button', { name: words.proceed }).click()
+  await topicsResearch(page, words, prefix)
+}
 
-  // The tour holds (D-63): no tip, the page in view, the lock on.
+/**
+ * The topics block (D-64): the research types itself into the bar and is sent; its short answer is opened
+ * 全屏; the research plays in the dedicated chat; 话题 opens its topic page, whose summary the last tip
+ * explains; then the hold. 返回 from each step plays the one before again, across the three addresses.
+ */
+async function topicsResearch(page: Page, words: ConversationWords, prefix: string): Promise<void> {
+  const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
+  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  const bar = page.locator('[data-shell-bar]')
+  const field = bar.getByRole('textbox')
+  const panel = bar.locator('[data-chat-panel]')
+  const send = bar.locator('button[type="submit"]')
+  const fullScreen = panel.getByRole('button', { name: words.research.fullScreen, exact: true })
+  const main = page.locator('main#main')
+  const topicLink = main.getByRole('link', { name: words.research.topic })
+
+  // 发送: the sentence typed in for her, the bar sharp, the panel closed.
+  await expect(tip('topics-send')).toBeVisible()
+  await expect(field).toHaveValue(words.research.sentence)
+  await expect(panel).toHaveCount(0)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main'])
+  await settle(page)
+  await shot(page, `${prefix}-topics-send`)
+  // 返回: the new 通知 page again; on again.
+  await back('topics-send')
+  await expect(tip('notifications-new')).toBeVisible()
+  await expect(field).toHaveValue('')
+  await tip('notifications-new').getByRole('button', { name: words.proceed }).click()
+  await expect(field).toHaveValue(words.research.sentence)
+  await send.click()
+
+  // 全屏, once the short answer is whole.
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await expect(fullScreen).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-topics-full-screen`)
+  await back('topics-full-screen')
+  await expect(tip('topics-send')).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await expect(field).toHaveValue(words.research.sentence)
+  await send.click()
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await fullScreen.click()
+
+  // The dedicated chat: the research plays, the page sharp and no tip; then 话题.
+  await expect(page).toHaveURL(/\/chat\/[^/]+$/)
+  const thread = page.url()
+  await expect(main.locator('[data-phase="working"]')).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+  await shot(page, `${prefix}-topics-researching`)
+  await expect(tip('topics-topic')).toBeVisible({ timeout: 20_000 })
+  for (const name of words.research.tables) await expect(main.getByRole('table', { name: new RegExp(`^${name}`) })).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-topics-topic`)
+  // 返回: 通知 with the panel and 全屏, the research not begun; 全屏 plays it again.
+  await back('topics-topic')
+  await expect(page).toHaveURL(/\/m\/notifications$/)
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await fullScreen.click()
+  await expect(tip('topics-topic')).toBeVisible({ timeout: 20_000 })
+  expect(page.url()).toBe(thread)
+  await topicLink.click()
+
+  // The topic page: the AI's summary, the way back into the conversation; the tip with 返回 and 继续.
+  await expect(page).toHaveURL(/\/topics\/shampoo-research$/)
+  const summary = tip('topics-summary')
+  await expect(summary).toBeVisible()
+  // The block is done (D-64): confetti as the topic page comes in — none under reduced motion.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-topics-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
+  await expect(main).toContainText(words.research.summary)
+  await expect(main.getByRole('link', { name: words.research.continue })).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await settle(page)
+  await shot(page, `${prefix}-topics-summary`)
+  await back('topics-summary')
+  await expect(page).toHaveURL(thread)
+  await expect(tip('topics-topic')).toBeVisible()
+  await topicLink.click()
+  await expect(summary).toBeVisible()
+  await summary.getByRole('button', { name: words.proceed }).click()
+
+  // The tour holds (D-64): no tip, the topic page in view, the lock on — 继续对话 leads nowhere.
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
   const url = page.url()
-  await groups.first().getByRole('link').first().click()
+  await main.getByRole('link', { name: words.research.continue }).click()
   expect(page.url()).toBe(url)
   await settle(page)
-  await shot(page, `${prefix}-notifications-hold`)
+  await shot(page, `${prefix}-topics-hold`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
@@ -407,6 +514,14 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       building: '正在生成新的流程…',
       step: '按功能分组',
       groups: ['预约（3）', '商品与库存（2）', '顾客与宠物（1）', '排班（1）', '邮件（1）'],
+      research: {
+        sentence: '帮我调研现在市场上最流行的低敏香波',
+        fullScreen: '全屏',
+        topic: '话题：低敏香波调研',
+        tables: ['热门低敏香波对比', '给店里的建议'],
+        summary: 'AI 建议补货时优先考虑「绒舒燕麦低敏香波」',
+        continue: '继续对话',
+      },
     },
       '5',
     )
@@ -456,6 +571,15 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       building: 'Building the new process…',
       step: 'Group by feature',
       groups: ['Appointments (3)', 'Products and stock (2)', 'Clients and pets (1)', 'Shifts (1)', 'Mail (1)'],
+      research: {
+        sentence: 'Research the most popular hypoallergenic shampoos on the market right now',
+        fullScreen: 'Full screen',
+        topic: 'Topic: Hypoallergenic shampoo research',
+        tables: ['Popular hypoallergenic shampoos compared', 'Suggestions for the shop'],
+        summary: 'The AI suggests Rongshu Oat when restocking',
+        continue: 'Continue this conversation',
+      },
+      reducedMotion: true,
     },
       'en-dark',
     )
