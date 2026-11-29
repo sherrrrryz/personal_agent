@@ -288,6 +288,7 @@ function InPlacePanel({
   const t = useT('chat')
   const { locale } = useLocale()
   const headingId = useId()
+  const tour = useShellTour()
   const scroller = useRef<HTMLDivElement>(null)
   // A measured limit, not a design value: it follows whatever block size the shell has in this window.
   const maxBlockSize = usePanelLimit(scroller)
@@ -328,7 +329,13 @@ function InPlacePanel({
       </div>
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-64">
-          <ConversationPersistence conversation={conversation} screenModuleId={screenModuleId} />
+          {/* A step of the tour sets the switch as it needs it, so 返回 finds it so (D-65): a new step, a new switch. */}
+          <ConversationPersistence
+            key={tour?.persistence ?? 'hers'}
+            conversation={conversation}
+            screenModuleId={screenModuleId}
+            defaultConfirming={tour?.persistence === 'confirming'}
+          />
         </div>
         <div className="flex flex-wrap gap-2">
           {/* 全屏 (D-64): the same conversation in its dedicated chat; was 在专门对话中打开. */}

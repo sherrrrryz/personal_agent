@@ -207,7 +207,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only things that respond. 功能设置 is a `click` step: its tip holds 返回
   only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
-  the lock still on — since D-64 on the topic page (`topics-hold`); the next part of the tour replaces that step. On the
+  the lock still on — since D-65 on 预约确认's page (`confirmations-hold`); the next part of the tour replaces that step. On the
   steps whose tip is on the window's workflow canvas, the canvas still
   answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
@@ -285,6 +285,27 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   the story put back; the dedicated chat does not play the research again
   when the story is put back under it (only on opening, or when the first
   part finishes while she is there). Words are drafts (`guide.topics.*`).
+  Since D-65 the 预约 block replaces its hold.
+- **The 预约 block** (D-65; owner: "在话题引导完成后，要引导用户点击预约板块，点击后显示一个引导气泡解释预约板块的内容，点击完气泡上的继续后，引导用户点击明天有哪些预约？帮我给顾客发确认。…引导用户确认后，再引导用户点击设为长期，引导用户点击创建。然后此时自动跳到预约确认栏（不跳到工作流）。…这里也需要一个引导气泡来解释新增的模块。"):
+  after the topic page's summary, seven steps and a hold: **预约**
+  (`appointments-nav`, the sidebar sharp; its link in 我的店); **the page**
+  (`appointments-page`, `continue`, on 按美容师排的预约, `main` sharp): the
+  week by groomer, the portraits, today tinted; **the suggestion**
+  (`appointments-suggest`, the bar sharp, `chat: null`) 明天有哪些预约？帮我给顾客发确认。,
+  which the AI answers with drafted emails and sends nothing (`chat.md` §
+  The replay of a reply); **接受** (`appointments-accept`, on the pending
+  part `send` of 发送确认邮件): sending cannot be taken back; the AI then
+  reports what it sent in a reply of its own; **设为长期**
+  (`appointments-persist`, the switch in the panel, once it is settled
+  again) and **创建** (`appointments-create`, in its confirmation) — each
+  sets the switch as it needs it (`ShellTour.persistence`: `one-off`, or
+  `confirming` with the name and the parent filled in; the bar remounts the
+  switch with it), so 返回 finds it shut or open as it was; 创建 lands on
+  **预约确认's page** (`confirmations-page`, `continue`, `celebrate`:
+  confetti, the block done; on 已发送的确认邮件, `main` sharp): the emails just
+  sent, each 待确认; then the hold (`confirmations-hold`). 返回 from the page
+  goes back to 预约 with the confirmation open and nothing created. Words
+  are drafts (`guide.appointments.*`, `guide.confirmations.page`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能

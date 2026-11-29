@@ -24,6 +24,11 @@ export type PersistenceSwitchProps = {
   /** The sub-module the conversation became — named in the description and in the question asked before archiving. */
   moduleName?: string
   disabled?: boolean
+  /**
+   * Starts with the confirmation open, as if she had just turned the switch on — for a surface that puts
+   * the switch back as it was (the guided tour's 返回, D-65). Read when the switch mounts.
+   */
+  defaultConfirming?: boolean
 }
 
 /**
@@ -40,12 +45,13 @@ export function PersistenceSwitch({
   onArchive,
   moduleName,
   disabled = false,
+  defaultConfirming = false,
 }: PersistenceSwitchProps) {
   const t = useT('chat-components')
   const common = useT('common')
   const headingId = useId()
   const root = useRef<HTMLDivElement>(null)
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState(defaultConfirming && !persistent)
   const [asking, setAsking] = useState(false)
   const [name, setName] = useState(defaultName)
   const [parentId, setParentId] = useState(defaultParent ?? parents[0]?.value ?? '')

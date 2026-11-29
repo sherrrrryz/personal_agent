@@ -436,7 +436,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
   })
 
-  it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, the research filed under a topic (D-64), and it holds there', async () => {
+  it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, the research filed under a topic (D-64), 预约 and the confirmations it sends on 接受 (D-65), and it holds there', async () => {
     const { router, runtime } = open('/onboarding/profession')
     await closeWelcome()
     await interview()
@@ -689,14 +689,77 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent(/把核心要点总结在这里/))
     await userEvent.click(proceed())
 
-    // The tour holds on the topic page: no tip, the page sharp, the lock on — 继续对话 leads nowhere.
+    // 预约 (D-65): from the topic page, 预约 in the sidebar; the rest locked — 继续对话 leads nowhere.
+    await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
+    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    await userEvent.click(screen.getByRole('link', { name: /继续对话/ }))
+    expect(router.state.location.pathname).toBe('/topics/shampoo-research')
+    // 返回: the topic page's summary again.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/把核心要点总结在这里/))
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
+    await userEvent.click(document.querySelector<HTMLElement>('[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]')!)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
+
+    // The 预约 page explained, with 继续; then the suggestion, the bar sharp.
+    await waitFor(() => expect(live()).toHaveTextContent(/未来 7 天的预约按美容师排开/))
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/点击这条建议/))
+    expect(blurred()).toEqual(['sidebar', 'header', 'main'])
+    const suggestion = () => within(bar).getByRole('button', { name: '明天有哪些预约？帮我给顾客发确认。' })
+    const confirmations = () => runtime.getState().conversations.filter((conversation) => conversation.topicId === 'confirmations')
+    await userEvent.click(suggestion())
+    // Drafted, not sent: 接受 is what sends.
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「接受」，AI 才会发送/))
+    expect(within(bar).getByRole('group', { name: '关于：预约' })).toHaveTextContent(/主题：明天 10:00 雪球的洗护预约确认/)
+    expect(confirmations()[0].sent).toBeUndefined()
+    // 返回: the suggestion again, and no conversation yet.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/点击这条建议/))
+    expect(confirmations()).toEqual([])
+    await userEvent.click(suggestion())
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「接受」，AI 才会发送/))
+    await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
+
+    // Sent: the AI says so; then 设为长期.
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「设为长期」/))
+    expect(confirmations()[0].sent).toHaveLength(4)
+    expect(within(bar).getByRole('group', { name: '关于：预约' })).toHaveTextContent(/已发送 4 封确认邮件/)
+    await userEvent.click(within(bar).getByRole('switch', { name: '设为长期' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    // 返回: the switch is shut again, and 设为长期 plays again.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「设为长期」/))
+    expect(within(bar).queryByRole('button', { name: '创建' })).toBeNull()
+    await userEvent.click(within(bar).getByRole('switch', { name: '设为长期' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    await userEvent.click(within(bar).getByRole('button', { name: '创建' }))
+
+    // 预约确认's page, not its workflow: the emails just sent, each 待确认, and the tip on them.
+    const confirmationsPath = '/m/profession.appointments.sub.confirmations'
+    await waitFor(() => expect(router.state.location.pathname).toBe(confirmationsPath))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(within(screen.getByRole('main')).getAllByText('待确认').length).toBeGreaterThanOrEqual(4)
+    // 返回: back on 预约 with the confirmation open, nothing created yet; 创建 again.
+    await userEvent.click(back())
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
+    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    expect(runtime.getState().modules.some((module) => module.id === 'profession.appointments.sub.confirmations')).toBe(false)
+    await userEvent.click(within(bar).getByRole('button', { name: '创建' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
+    await userEvent.click(proceed())
+
+    // The tour holds on 预约确认: no tip, the page sharp, the lock on — its links lead nowhere.
     await waitFor(() => expect(document.querySelector('[data-guide-tip]')).toBeNull())
     expect(live()).toHaveTextContent('')
     expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
-    await userEvent.click(screen.getByRole('link', { name: /继续对话/ }))
-    expect(router.state.location.pathname).toBe('/topics/shampoo-research')
+    await userEvent.click(screen.getByRole('link', { name: '打开流程' }))
+    expect(router.state.location.pathname).toBe(confirmationsPath)
     // The whole walk, with version 2 built twice on the canvas's own pace.
-  }, 60_000)
+  }, 90_000)
 
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {
     const { container, router } = open('/onboarding/profession')

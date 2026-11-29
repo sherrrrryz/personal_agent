@@ -46,6 +46,13 @@ const messages: Translation<typeof en> = {
   'guide.topics.fullScreen': '这次调研的内容比较多。点「全屏」，在完整的对话页里看 AI 一步步调研。',
   'guide.topics.topic': '调研完成了。每段对话都会归到一个话题下，点「话题：低敏香波调研」看看。',
   'guide.topics.summary': 'AI 会根据你在这个话题下聊过的内容，把核心要点总结在这里。想接着聊，点下面对话旁的「继续对话」，就能回到原来的对话继续。',
+  'guide.appointments.nav': '接下来看看「预约」。点击侧边栏里的「预约」。',
+  'guide.appointments.page': '这是「预约」：未来 7 天的预约按美容师排开，每只狗都有自己的头像，今天这一行标成了淡黄色。上方「概况」是今天的预约数、待确认和空档；点开任一预约可以看详情。',
+  'guide.appointments.suggest': '试试让 AI 帮你做事。点击这条建议，问问明天的预约，并让它给顾客发确认。',
+  'guide.appointments.accept': '确认发出后不能撤回，所以 AI 先拟好邮件、等你同意。看过收件人和内容后，点击「接受」，AI 才会发送。',
+  'guide.appointments.persist': '这件事每天晚上都要做。点击「设为长期」，把这次对话变成一个长期功能。',
+  'guide.appointments.create': '名称和所属功能已经填好：「预约确认」，属于「预约」。点击「创建」。',
+  'guide.confirmations.page': '这是新建的「预约确认」。刚发出的 4 封确认邮件都在这里：还没回复的标着「待确认」，顾客确认后会变成「已确认」。以后每晚 19:00 它会自动给第二天有预约的顾客发确认，两小时没回复的会交给你决定。',
 
   'profession.title': '先聊聊你的工作',
   'profession.description': '四个问题。我会根据你的回答，建议工作台一开始有哪些功能。',

@@ -26,6 +26,11 @@ export type ShellTour = {
    * starts a conversation of its own. `undefined`: the panel is hers.
    */
   chat?: string | null
+  /**
+   * The 设为长期 switch in the panel (D-65): `one-off`, its confirmation shut; `confirming`, open with the
+   * name and the parent filled in — so a step played again by 返回 finds it as it was. `undefined`: hers.
+   */
+  persistence?: 'one-off' | 'confirming'
 }
 
 export const ShellTourContext = createContext<ShellTour | null>(null)

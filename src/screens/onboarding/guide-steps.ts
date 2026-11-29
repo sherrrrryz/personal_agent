@@ -1,9 +1,11 @@
 import { createContext, useContext } from 'react'
 
 import { threadPath, topicPath } from '@/chat/paths'
+import { blockKey, moduleId } from '@/fixtures/keys'
 import { researchTopic } from '@/fixtures/research'
 import { scriptId } from '@/fixtures/scripts'
 import { conversationWithScript, type RuntimeState } from '@/runtime'
+import { modulePath } from '@/shell'
 
 import { afterOnboarding, onboardingPaths } from './paths'
 
@@ -58,6 +60,8 @@ export type GuideStep = {
    * conversation), or `null`, the panel closed so the step's prompt starts one of its own (`ShellTour.chat`).
    */
   chat?: string | null
+  /** On the shell (D-65): the 设为长期 switch in the bar's panel, its confirmation shut or open (`ShellTour.persistence`). */
+  persistence?: 'one-off' | 'confirming'
   /**
    * The step comes right after a big task of the tour is done (D-63; owner: "这三个大任务每个大任务完成成功后都需要有一个撒花庆祝动效，就放在用户点击动作之后"):
    * when its tip first appears — what the click before it started has finished — confetti (`celebrate`).
@@ -96,6 +100,13 @@ type GuideMessage =
   | 'guide.topics.fullScreen'
   | 'guide.topics.topic'
   | 'guide.topics.summary'
+  | 'guide.appointments.nav'
+  | 'guide.appointments.page'
+  | 'guide.appointments.suggest'
+  | 'guide.appointments.accept'
+  | 'guide.appointments.persist'
+  | 'guide.appointments.create'
+  | 'guide.confirmations.page'
 
 const send = '[data-guide="send"] button[type="submit"]'
 // The dedicated chat of the research the tour starts (D-64); before it exists, the page the tour asked from.
@@ -106,6 +117,11 @@ const researchThread = (state: RuntimeState) => {
 // 功能设置's window (D-52) and its workflow canvas.
 const settingsCanvas = '[data-slot="module-settings"] [data-slot="workflow-canvas-view"]'
 const canvasOpen = { press: settingsCanvas, use: '[data-slot="module-settings"] [data-slot="workflow-canvas-zoom"]' }
+// 预约 and the 预约确认 it grows (D-65).
+const appointmentsPage = modulePath(moduleId.appointments)
+const confirmationsPage = modulePath(moduleId.confirmations)
+// The persistence switch in the bar's panel, once the reply on show is whole.
+const persistence = '[data-shell-bar] [data-chat-panel][data-settled] [data-slot="persistence-switch"]'
 // The chat bar's 发送, once her words have typed themselves in (D-63).
 const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
 
@@ -122,7 +138,10 @@ const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
  * with 发送, 接受 — the new version on the canvas, 关闭, and the new 通知 page.
  * Then topics (D-64): a research typed into the bar and sent, its answer
  * opened 全屏, the research played in the dedicated chat, its 话题 link, and
- * the topic page's summary; there the tour holds, the lock still on.
+ * the topic page's summary. Then 预约 (D-65): its page explained, the
+ * suggestion that asks for tomorrow's confirmations, 接受 on the drafted
+ * emails, 设为长期 and 创建 once the AI has said what it sent, and the new
+ * 预约确认 page; there the tour holds, the lock still on.
  */
 export const guideSteps: GuideStep[] = [
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
@@ -233,9 +252,80 @@ export const guideSteps: GuideStep[] = [
     side: 'bottom',
     sharp: ['main'],
   },
-  // The tour pauses with the lock on, the topic page in view: what she may do next is the owner's to say
-  // (D-60, D-63, D-64). The next part of the tour replaces this step.
-  { id: 'topics-hold', path: topicPath(researchTopic.id), kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'] },
+  // 预约 (D-65): from the topic page to 预约 in the sidebar's 我的店.
+  {
+    id: 'appointments-nav',
+    path: topicPath(researchTopic.id),
+    target: `[data-guide="sidebar-shop"] a[href="${appointmentsPage}"]`,
+    say: 'guide.appointments.nav',
+    side: 'right',
+    sharp: ['sidebar'],
+  },
+  // What the page is: the week by groomer, each dog's portrait, today tinted (D-65 (1)–(3)).
+  {
+    id: 'appointments-page',
+    path: appointmentsPage,
+    kind: 'continue',
+    target: `[data-module-frame="${moduleId.appointments}"] [data-block-key="${blockKey.appointments.schedule}"]`,
+    say: 'guide.appointments.page',
+    side: 'top',
+    sharp: ['main'],
+  },
+  // The suggestion starts a conversation of its own (the panel closed): the AI drafts, sends nothing yet.
+  {
+    id: 'appointments-suggest',
+    path: appointmentsPage,
+    target: `[data-shell-bar] [data-suggestion="${scriptId.confirmations}"]`,
+    say: 'guide.appointments.suggest',
+    side: 'top',
+    sharp: ['chat'],
+    chat: null,
+  },
+  // Sending cannot be taken back: only 接受 on the drafted emails sends them.
+  {
+    id: 'appointments-accept',
+    path: appointmentsPage,
+    chat: scriptId.confirmations,
+    target: '[data-shell-bar] [data-chat-panel] [data-part="send"][data-state="pending"] button',
+    say: 'guide.appointments.accept',
+    side: 'top',
+    sharp: ['chat'],
+  },
+  // Once the AI has said what it sent (the panel settled again): 设为长期, then 创建 in its confirmation.
+  {
+    id: 'appointments-persist',
+    path: appointmentsPage,
+    chat: scriptId.confirmations,
+    target: `${persistence}[data-state="one-off"] [role="switch"]`,
+    say: 'guide.appointments.persist',
+    side: 'top',
+    sharp: ['chat'],
+    persistence: 'one-off',
+  },
+  {
+    id: 'appointments-create',
+    path: appointmentsPage,
+    chat: scriptId.confirmations,
+    target: `${persistence}[data-state="confirming"] button[type="submit"]`,
+    say: 'guide.appointments.create',
+    side: 'top',
+    sharp: ['chat'],
+    persistence: 'confirming',
+  },
+  // 创建 lands on 预约确认's page (D-65 (7)): confetti, and what the new feature holds.
+  {
+    id: 'confirmations-page',
+    path: confirmationsPage,
+    kind: 'continue',
+    celebrate: true,
+    target: `[data-module-frame="${moduleId.confirmations}"] [data-block-key="customers"]`,
+    say: 'guide.confirmations.page',
+    side: 'bottom',
+    sharp: ['main'],
+  },
+  // The tour pauses with the lock on, 预约确认 in view: what she may do next is the owner's to say
+  // (D-60, D-63, D-64, D-65). The next part of the tour replaces this step.
+  { id: 'confirmations-hold', path: confirmationsPage, kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'] },
 ]
 
 /**

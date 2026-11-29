@@ -189,7 +189,10 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
   // What the step asks of the shell's own parts (D-63).
   const shellTour = useMemo<ShellTour | null>(
-    () => (step?.sharp === undefined ? null : { settings: step.settings, type: step.type, panel: step.panel, chat: step.chat }),
+    () =>
+      step?.sharp === undefined
+        ? null
+        : { settings: step.settings, type: step.type, panel: step.panel, chat: step.chat, persistence: step.persistence },
     [step],
   )
 

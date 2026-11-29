@@ -18,10 +18,13 @@ import { workflowPath } from './paths'
 export function ConversationPersistence({
   conversation,
   screenModuleId,
+  defaultConfirming,
 }: {
   conversation: Conversation
   /** The module whose screen the switch is on: the parent the confirmation is prefilled with. */
   screenModuleId?: string
+  /** `PersistenceSwitch`'s: the confirmation open from the start (the guided tour, D-65). */
+  defaultConfirming?: boolean
 }) {
   const { locale } = useLocale()
   const state = useRuntimeState()
@@ -51,6 +54,7 @@ export function ConversationPersistence({
       parents={parents}
       defaultParent={defaultParent}
       moduleName={subModule?.name[locale]}
+      defaultConfirming={defaultConfirming}
       onCreate={({ name, parentId }) => {
         const created = actions.createSubModule({
           parentId,
