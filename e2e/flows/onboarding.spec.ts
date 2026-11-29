@@ -157,20 +157,19 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '1-profession')
     await page.getByRole('log', { name: '职业访谈' }).getByRole('button', { name: '下一步' }).click()
 
-    // Step 2: the four proposed modules; the guided tour goes on (D-58).
+    // Step 2: the four proposed modules; the tour's one tip here is on 确认并生成 (D-58).
     await expect(page.getByRole('heading', { level: 1, name: '你的功能' })).toBeFocused()
     const rows = page.getByRole('list', { name: '职业功能' }).getByRole('listitem')
     await expect(rows).toHaveCount(4)
     for (const [index, name] of proposed.entries()) await expect(rows.nth(index)).toContainText(name)
 
-    // 移除 on the first row: refused, and the toast says why; the row stays.
-    await expect(page.locator('[data-guide-tip="remove"]')).toBeVisible()
+    await expect(page.locator('[data-guide-tip="confirm"]')).toBeVisible()
+    // Not led to, but free under the lock: 移除 is refused, and the toast says why; the row stays.
     await page.getByRole('button', { name: '移除「预约」' }).click()
     await expect(page.getByText('「预约」不能移除，移除会影响后续流程。')).toBeVisible()
     await expect(rows).toHaveCount(4)
 
     // 添加功能: a demonstration — a bubble beside the dialog says so, and saving adds nothing.
-    await expect(page.locator('[data-guide-tip="add"]')).toBeVisible()
     await page.getByRole('button', { name: '添加功能' }).click()
     const add = page.getByRole('dialog', { name: '添加功能' })
     await expect(page.locator('[data-module-note]')).toHaveText('这里只是一个小展示：你填写的内容不会添加新的功能。')
@@ -237,9 +236,6 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await expect(welcome).toBeHidden()
     for (const id of ['answer-1', 'answer-2', 'answer-3', 'answer-4']) await tipThen(id, '[data-guide="send"] button[type="submit"]')
     await tipThen('next', '[data-guide="profession-next"] button')
-    await tipThen('remove', '[data-guide="module-remove"]')
-    await tipThen('add', '[data-guide="module-add"]')
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     await tipThen('confirm', '[data-guide="modules-confirm"]')
     await tipThen('finish', '[data-guide="accounts-finish"]')
     await shellTour(page, { proceed: 'Continue', back: 'Back', settings: 'Feature settings', close: 'Close' }, 'en-dark')

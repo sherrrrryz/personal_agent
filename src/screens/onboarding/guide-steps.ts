@@ -40,8 +40,6 @@ type GuideMessage =
   | 'guide.answer.1'
   | 'guide.continue'
   | 'guide.next'
-  | 'guide.remove'
-  | 'guide.add'
   | 'guide.confirm'
   | 'guide.finish'
   | 'guide.shell.base'
@@ -54,10 +52,11 @@ const send = '[data-guide="send"] button[type="submit"]'
 
 /**
  * The tour, in order. It is built a part at a time: so far, the interview
- * (step 1, D-57) and the module set (step 2, D-58) — 移除 on one row (refused:
- * the set cannot shrink), 添加功能 (a demo: its dialog adds nothing), then
- * 确认并生成, which leaves the page; and step 3 (D-59): 完成, which leaves
- * onboarding. 重命名 is not in it. Then the main page, 通知 (D-60): the
+ * (step 1, D-57) and the module set (step 2, D-58): one tip, on 确认并生成,
+ * which leaves the page — 移除 and 添加功能 are not led to; they are free
+ * under the lock and answer only when she tries them herself (`ModuleSet`
+ * `demo`); 重命名 stays locked. Then step 3 (D-59): 完成, which leaves
+ * onboarding. Then the main page, 通知 (D-60): the
  * sidebar's 基础, its 我的店, the chat bar, the page's content, each with 继续;
  * then 功能设置 in the header — and the tour holds there, the lock still on.
  */
@@ -67,8 +66,6 @@ export const guideSteps: GuideStep[] = [
   { id: 'answer-3', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-4', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'next', path: onboardingPaths.profession, target: '[data-guide="profession-next"] button', say: 'guide.next', side: 'right' },
-  { id: 'remove', path: onboardingPaths.modules, target: '[data-guide="module-remove"]', say: 'guide.remove', side: 'top' },
-  { id: 'add', path: onboardingPaths.modules, target: '[data-guide="module-add"]', say: 'guide.add', side: 'right' },
   { id: 'confirm', path: onboardingPaths.modules, target: '[data-guide="modules-confirm"]', say: 'guide.confirm', side: 'right' },
   // Step 3 (D-59): 完成, which leaves onboarding for 通知. The tip stands below, where it covers nothing.
   { id: 'finish', path: onboardingPaths.accounts, target: '[data-guide="accounts-finish"]', say: 'guide.finish', side: 'bottom' },
@@ -112,7 +109,10 @@ export type Guide = {
   onRewind: (rewind: ((to: GuideRewindTo) => void) | null) => void
 }
 
-/** Marks what stays usable while the tour runs: 返回上一步 and the ⋯ button; on the shell, 继续 (D-60). */
+/**
+ * Marks what stays usable while the tour runs: 返回上一步 and the ⋯ button; on
+ * step 2 of a first run, 移除 and 添加功能 (D-58); on the shell, 继续 (D-60).
+ */
 export const guideFree = { 'data-guide-free': '' } as const
 
 export const GuideContext = createContext<Guide | null>(null)
