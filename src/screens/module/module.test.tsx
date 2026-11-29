@@ -188,10 +188,11 @@ describe('/m/<ia-id> (R-16)', () => {
     expect(frame()).toHaveAttribute('data-view', 'workflow')
     expect(h1()).toHaveTextContent('流程编辑')
     expect(within(main()).getByText('流程视图的内容')).toBeInTheDocument()
-    // 功能设置 is in the header (D-50); its 流程 part links to this view, which is current (D-52).
+    // 功能设置 is in the header (D-50); it has its 流程 part and no 整页打开 (D-52, D-61).
     await userEvent.click(screen.getByRole('button', { name: '功能设置' }))
     const settings = await screen.findByRole('dialog', { name: '功能设置' })
-    expect(within(settings).getByRole('link', { name: '整页打开「流程」' })).toHaveAttribute('aria-current', 'page')
+    expect(within(settings).getByRole('heading', { level: 3, name: '流程' })).toBeInTheDocument()
+    expect(within(settings).queryByRole('link', { name: /整页打开/ })).toBeNull()
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     // The bar is a row of the layout after `main`, never inside or over it.
@@ -346,8 +347,8 @@ describe('/dev/frame (R-15)', () => {
     await userEvent.click(within(slot).getByRole('button', { name: '功能设置' }))
     const settings = await screen.findByRole('dialog', { name: '功能设置' })
     expect(settings).toHaveTextContent('框架演示')
-    const full = ['流程', '资料'].map((part) => within(settings).getByRole('link', { name: `整页打开「${part}」` }).getAttribute('href'))
-    expect(full).toEqual(['/dev/frame/workflow', '/dev/frame/memory'])
+    expect(within(settings).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['流程', '资料'])
+    expect(within(settings).queryByRole('link', { name: /整页打开/ })).toBeNull()
   })
 
   it('lists the demo for the matrix, usual scene first, with every forced state', () => {

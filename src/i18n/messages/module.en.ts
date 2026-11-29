@@ -19,8 +19,6 @@ const messages = {
   'settings.open': 'Feature settings',
   'settings.title': 'Feature settings',
   'settings.description': 'When {module} updated, its process and its records.',
-  'settings.full': 'Open as a page',
-  'settings.full.name': 'Open {part} as a page',
 
   'failure.title': 'The last update failed',
   'failure.account-expired': 'The connection to {account} has expired, so this update could read nothing from it.',

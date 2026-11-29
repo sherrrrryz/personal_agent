@@ -33,18 +33,23 @@ export function MemoryView() {
  * view puts it in `main`; 功能设置 puts it in its 资料 part (D-52,
  * `./settings-panel.tsx`), a level deeper in the outline.
  */
-export function MemoryPanel({ module, level = 2 }: { module: Module; level?: SectionLevel }) {
+export function MemoryPanel({ module, level = 2, inWindow = false }: { module: Module; level?: SectionLevel; inWindow?: boolean }) {
   const [attempt, setAttempt] = useState(0)
   // Another module, or another try after a failure, reads afresh.
-  return <Memory key={`${module.id}:${attempt}`} module={module} level={level} onRetry={() => setAttempt((count) => count + 1)} />
+  return <Memory key={`${module.id}:${attempt}`} module={module} level={level} inWindow={inWindow} onRetry={() => setAttempt((count) => count + 1)} />
 }
 
-/** 功能设置's 资料 part (D-52): its own sections sit under the part's `h3`. */
+/**
+ * 功能设置's 资料 part (D-52): its own sections sit under the part's `h3`.
+ * D-61: the table's name is not drawn twice around it — a module with one
+ * table shows no tab for it, and no table draws its caption (both still name
+ * it for assistive technology: the caption stays, read but not drawn).
+ */
 export function MemorySettingsPanel({ module }: SettingsPanelProps) {
-  return <MemoryPanel module={module} level={4} />
+  return <MemoryPanel module={module} level={4} inWindow />
 }
 
-function Memory({ module, level, onRetry }: { module: Module; level: SectionLevel; onRetry: () => void }) {
+function Memory({ module, level, inWindow, onRetry }: { module: Module; level: SectionLevel; inWindow: boolean; onRetry: () => void }) {
   const t = useT('memory')
   const { locale } = useLocale()
   const state = useRuntimeState()
@@ -72,25 +77,29 @@ function Memory({ module, level, onRetry }: { module: Module; level: SectionLeve
       onRetry={onRetry}
     >
       <Stack gap="lg">
-        <Tabs
-          aria-label={t('tabs.label')}
-          tabs={tables.map((table) => ({
-            value: table.id,
-            label: table.name[locale],
-            content: <MemoryTableBody table={memoryTableView(table, { view, state, locale })} />,
-          }))}
-        />
+        {inWindow && tables.length === 1 ? (
+          <MemoryTableBody table={memoryTableView(tables[0], { view, state, locale })} captionHidden />
+        ) : (
+          <Tabs
+            aria-label={t('tabs.label')}
+            tabs={tables.map((table) => ({
+              value: table.id,
+              label: table.name[locale],
+              content: <MemoryTableBody table={memoryTableView(table, { view, state, locale })} captionHidden={inWindow} />,
+            }))}
+          />
+        )}
         <Readers tables={tables} state={state} level={level} />
       </Stack>
     </DataState>
   )
 }
 
-function MemoryTableBody({ table }: { table: MemoryTableView }) {
+function MemoryTableBody({ table, captionHidden = false }: { table: MemoryTableView; captionHidden?: boolean }) {
   const t = useT('memory')
   if (table.rows.length === 0) return <p className="text-sm text-muted-foreground">{t('table.empty')}</p>
   return (
-    <Table caption={table.name} data-memory-table={table.id}>
+    <Table caption={table.name} captionHidden={captionHidden} data-memory-table={table.id}>
       <TableHeader>
         <TableRow>
           {table.columns.map((each) => (

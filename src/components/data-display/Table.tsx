@@ -19,6 +19,12 @@ const alignClass = { start: 'text-start', end: 'text-end' } as const
 export type TableProps = Bare<ComponentProps<'table'>> & {
   /** What the table holds. Shown under it; also the name of its scrolling region. */
   caption: ReactNode
+  /**
+   * Keeps the caption for assistive technology — it still names the table and
+   * its region — without drawing it. Only where the table's name is already
+   * plain from what stands around it (功能设置's 资料, D-61).
+   */
+  captionHidden?: boolean
 }
 
 /**
@@ -27,7 +33,7 @@ export type TableProps = Bare<ComponentProps<'table'>> & {
  * the arrow keys. The kit's own scroller, which has no name and no focus, is
  * switched off.
  */
-export function Table({ caption, children, ...rest }: TableProps) {
+export function Table({ caption, captionHidden = false, children, ...rest }: TableProps) {
   const captionId = useId()
   return (
     <div
@@ -38,7 +44,9 @@ export function Table({ caption, children, ...rest }: TableProps) {
       className={`overflow-x-auto rounded-md *:overflow-visible ${focusRing}`}
     >
       <KitTable {...rest}>
-        <TableCaption id={captionId}>{caption}</TableCaption>
+        <TableCaption id={captionId} className={captionHidden ? 'sr-only' : undefined}>
+          {caption}
+        </TableCaption>
         {children}
       </KitTable>
     </div>
