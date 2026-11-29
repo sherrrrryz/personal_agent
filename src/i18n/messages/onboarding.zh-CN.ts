@@ -35,6 +35,13 @@ const messages: Translation<typeof en> = {
   'guide.shell.chat': '这是对话框，每个页面底部都有。想问什么、想让 AI 做什么，直接打字告诉它：它会就在当前页面回答，或为这件事开一个新的对话。想改功能和流程，也跟它说就行。',
   'guide.shell.notifications': '这里是「通知」。AI 把各个功能里最重要的事汇总到这一页：它准备好、等你点头的提议，和它为你排出的重要事项。接受或拒绝，在这里就能完成。',
   'guide.shell.settings': '顶部的标题栏告诉你现在在哪一页。点「功能设置」，看看这个功能多久更新一次、背后的流程和它用到的资料。',
+  'guide.settings.workflow': '这是「通知」的流程：任一功能更新时，它读取所有功能的内容，挑出最重要的，排成你在通知页面看到的卡片。想改它，直接在下面和 AI 说。',
+  'guide.settings.suggest': '试试让 AI 把同类型的通知放在一起。',
+  'guide.settings.send': '点击发送',
+  'guide.settings.accept': '点击接受，保存新的流程',
+  'guide.settings.version': '流程更新为第 2 版：多了一步「按功能分组」。旧版本在「历史」里。',
+  'guide.settings.close': '关闭窗口，看看新的通知页面',
+  'guide.notifications.new': '这是新的通知界面。以前：所有事混在一张「重要的事」列表里。现在：按来自的功能分组，每组写出条数，事情多的组在前；待你确认的事仍单独放在最上面。',
 
   'profession.title': '先聊聊你的工作',
   'profession.description': '四个问题。我会根据你的回答，建议工作台一开始有哪些功能。',

@@ -7,6 +7,7 @@ import { behaviourModes, type BehaviourMode } from '@/lib/vocab'
 import {
   createRuntime,
   effectiveMode,
+  suggestedPrompts,
   findModule,
   formatReason,
   isCapped,
@@ -19,7 +20,6 @@ import {
   runtimeActionNames,
   sceneRefs,
   subModulesOf,
-  suggestedPrompts,
   tableOf,
   tx,
   versionOf,
@@ -629,6 +629,74 @@ describe('runtime actions (R-01)', () => {
     runtime.restart()
     expect(runtime.getState()).toMatchObject({ scene: 'e1', onboarded: false, pins: {}, preview: 'normal' })
     expect([...storage.items.keys()]).toEqual(['pa.theme'])
+  })
+})
+
+describe('the conversation that groups 通知 (D-63)', () => {
+  const onNotices = { moduleId: moduleId.notifications, view: 'page', window: 'settings' } as const
+  const notices = (runtime: Runtime) => runtime.getState().workflows.find((workflow) => workflow.moduleId === moduleId.notifications)!
+
+  it('is offered in 功能设置 on 通知 in the first evening only, and her later turns never as suggestions', () => {
+    const state = runtimeIn('e1').getState()
+    const offered = (context: Parameters<typeof suggestedPrompts>[1]) => suggestedPrompts(state, context).map((script) => script.id)
+    expect(offered(onNotices)[0]).toBe(scriptId.groupNotices)
+    expect(offered({ moduleId: moduleId.notifications, view: 'page' })).not.toContain(scriptId.groupNotices)
+    expect(offered({ ...onNotices, moduleId: moduleId.appointments })).not.toContain(scriptId.groupNotices)
+    expect(suggestedPrompts(runtimeIn('s0').getState(), onNotices).map((script) => script.id)).not.toContain(scriptId.groupNotices)
+    for (const later of [scriptId.groupNoticesByModule, scriptId.groupNoticesOrder]) expect(offered(onNotices)).not.toContain(later)
+  })
+
+  it('a later turn is answered only after the turn before it, in the same conversation', async () => {
+    const runtime = runtimeIn('e1')
+    const early = runtime.actions.sendMessage({ text: prompt(scriptId.groupNoticesByModule), context: onNotices })!
+    await early.done
+    expect(runtime.getState().conversations.at(-1)!.messages.at(-1)!.text).toEqual(cannedReply)
+    const first = runtime.actions.sendMessage({ text: prompt(scriptId.groupNotices), context: onNotices })!
+    await first.done
+    await runtime.actions.sendMessage({ text: prompt(scriptId.groupNoticesByModule), conversationId: first.conversationId, context: onNotices })!.done
+    const conversation = runtime.getState().conversations.find((each) => each.id === first.conversationId)!
+    expect(conversation.messages.map((message) => message.script ?? null)).toEqual([null, scriptId.groupNotices, null, scriptId.groupNoticesByModule])
+  })
+
+  it('three turns, then the change waits as a draft; 接受 saves version 2 with its steps, its reason and the step 按功能分组', async () => {
+    const runtime = runtimeIn('e1')
+    const before = versionOf(notices(runtime))
+    let conversationId: string | undefined
+    for (const id of [scriptId.groupNotices, scriptId.groupNoticesByModule, scriptId.groupNoticesOrder]) {
+      const sent = runtime.actions.sendMessage({ text: prompt(id), conversationId, context: onNotices })!
+      conversationId = sent.conversationId
+      await sent.done
+    }
+    const proposal = runtime.getState().proposals.at(-1)!
+    expect(proposal).toMatchObject({ moduleId: moduleId.notifications, conversationId, onAccept: { action: 'approveWorkflowChange' } })
+    expect(notices(runtime).proposed?.proposalId).toBe(proposal.id)
+    expect(notices(runtime).current).toBe(1)
+
+    runtime.actions.resolveProposalPart({ proposalId: proposal.id, partId: 'group', resolution: 'accepted' })
+    const workflow = notices(runtime)
+    const after = versionOf(workflow)
+    expect(workflow.current).toBe(2)
+    expect(workflow.proposed).toBeUndefined()
+    expect(after).toMatchObject({ author: 'ai', reason: tx('AI 按你的要求把重要的事按功能分组', 'The AI grouped the important items by feature at your request') })
+    expect(after.steps).toHaveLength(3)
+    expect(after.nodes.map((node) => node.id)).toEqual([...before.nodes.map((node) => node.id)].toSpliced(before.nodes.findIndex((node) => node.id === nodeId.rank) + 1, 0, nodeId.groupByModule))
+    expect(after.nodes.find((node) => node.id === nodeId.important)?.label['zh-CN']).toBe('重要的事（按功能分组）')
+    const edges = after.edges.map((edge) => `${edge.from}>${edge.to}`)
+    expect(edges).toContain(`${nodeId.rank}>${nodeId.groupByModule}`)
+    expect(edges).toContain(`${nodeId.groupByModule}>${nodeId.important}`)
+    expect(edges).not.toContain(`${nodeId.rank}>${nodeId.important}`)
+    // Once it groups, the suggestion is not offered again.
+    expect(suggestedPrompts(runtime.getState(), onNotices).map((script) => script.id)).not.toContain(scriptId.groupNotices)
+  })
+
+  it('restore puts back an earlier state and keeps the epoch: what is open stays open', async () => {
+    const runtime = runtimeIn('e1')
+    const earlier = runtime.getState()
+    await runtime.actions.sendMessage({ text: prompt(scriptId.groupNotices), context: onNotices })!.done
+    runtime.actions.jumpToScene('e1')
+    const epoch = runtime.getState().epoch
+    runtime.restore(earlier)
+    expect(runtime.getState()).toEqual({ ...earlier, epoch })
   })
 })
 

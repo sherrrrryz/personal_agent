@@ -49,6 +49,15 @@ const messages = {
     'This is Notifications. The AI gathers the most important things from every feature on this page: proposals it has prepared that wait for your yes, and the items it ranked as important. Accept or decline them right here.',
   'guide.shell.settings':
     'The bar at the top shows which page you are on. Click Feature settings to see how often this feature updates, the workflow behind it and the data it uses.',
+  'guide.settings.workflow':
+    'This is the Notifications process: whenever a feature updates, it reads every feature’s content, picks what matters most and lays it out as the cards of the Notifications page. To change it, just tell the AI below.',
+  'guide.settings.suggest': 'Try asking the AI to put notifications of the same kind together.',
+  'guide.settings.send': 'Click Send',
+  'guide.settings.accept': 'Click Accept to save the new process',
+  'guide.settings.version': 'The process is now version 2, with one more step: Group by feature. The old version is under History.',
+  'guide.settings.close': 'Close the window to see the new Notifications page',
+  'guide.notifications.new':
+    'This is the new Notifications page. Before: everything in one Important list. Now: grouped by the feature it comes from, with a count each and the fuller groups first; what waits for your decision still stands on its own at the top.',
 
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',

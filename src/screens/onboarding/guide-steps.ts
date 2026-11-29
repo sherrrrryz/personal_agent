@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react'
 
+import { scriptId } from '@/fixtures/scripts'
+
 import { afterOnboarding, onboardingPaths } from './paths'
 
 /**
@@ -36,6 +38,15 @@ export type GuideStep = {
    * the workflow canvas pans, and no node opens. `use`: everything goes through, as on 继续.
    */
   open?: { press?: string; use?: string }
+  /**
+   * On the shell (D-63): 功能设置's window held open (`true`) or shut (`false`) for the step, so a step
+   * played again by 返回 finds it as it was. Unset: the window is hers (no step leaves it so yet).
+   */
+  settings?: boolean
+  /** On the shell (D-63): a chat script whose words the chat bar types into its field for her, once the answer before has arrived. */
+  type?: string
+  /** On the shell (D-63): `false` folds the chat bar's in-place panel away, so the window's canvas and the page have room. */
+  panel?: boolean
 }
 
 /** A part of the shell the tour can leave sharp or blur (D-60). */
@@ -53,8 +64,20 @@ type GuideMessage =
   | 'guide.shell.chat'
   | 'guide.shell.notifications'
   | 'guide.shell.settings'
+  | 'guide.settings.workflow'
+  | 'guide.settings.suggest'
+  | 'guide.settings.send'
+  | 'guide.settings.accept'
+  | 'guide.settings.version'
+  | 'guide.settings.close'
+  | 'guide.notifications.new'
 
 const send = '[data-guide="send"] button[type="submit"]'
+// 功能设置's window (D-52) and its workflow canvas.
+const settingsCanvas = '[data-slot="module-settings"] [data-slot="workflow-canvas-view"]'
+const canvasOpen = { press: settingsCanvas, use: '[data-slot="module-settings"] [data-slot="workflow-canvas-zoom"]' }
+// The chat bar's 发送, once her words have typed themselves in (D-63).
+const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
 
 /**
  * The tour, in order. It is built a part at a time: so far, the interview
@@ -64,7 +87,10 @@ const send = '[data-guide="send"] button[type="submit"]'
  * `demo`); 重命名 stays locked. Then step 3 (D-59): 完成, which leaves
  * onboarding. Then the main page, 通知 (D-60): the
  * sidebar's 基础, its 我的店, the chat bar, the page's content, each with 继续;
- * then 功能设置 in the header — and the tour holds there, the lock still on.
+ * then 功能设置 in the header. In its window (D-63): the workflow, then a
+ * conversation in the chat bar that changes it — the suggestion, two answers
+ * with 发送, 接受 — the new version on the canvas, 关闭, and the new 通知 page;
+ * there the tour holds, the lock still on.
  */
 export const guideSteps: GuideStep[] = [
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
@@ -89,23 +115,62 @@ export const guideSteps: GuideStep[] = [
     side: 'bottom',
     sharp: ['main'],
   },
-  { id: 'shell-settings', path: afterOnboarding, target: '[data-guide="module-settings"]', say: 'guide.shell.settings', side: 'bottom', sharp: ['header'] },
-  // 功能设置's window is open. The tour pauses with the lock on, the whole shell blurred behind the window:
-  // what she may do next is the owner's to say (D-60). The next part of the tour replaces this step.
-  // Only the window's workflow canvas answers: a drag pans it, and its 放大 · 缩小 · 适应画面 zoom (D-60 as amended).
+  { id: 'shell-settings', path: afterOnboarding, target: '[data-guide="module-settings"]', say: 'guide.shell.settings', side: 'bottom', sharp: ['header'], settings: false },
+  // 功能设置's window is open (D-63): what its workflow is, and that she changes it by talking to the AI.
+  // The whole shell is blurred behind the window; its canvas pans by drag and zooms (D-60 as amended).
+  { id: 'settings-workflow', path: afterOnboarding, kind: 'continue', target: settingsCanvas, say: 'guide.settings.workflow', side: 'top', sharp: [], open: canvasOpen, settings: true },
+  // The chat bar is sharp from here to 接受: the suggestion, then her two answers, typed in for her, each with 发送.
   {
-    id: 'shell-hold',
+    id: 'settings-suggest',
     path: afterOnboarding,
-    kind: 'hold',
-    target: '',
-    say: 'guide.continue',
-    side: 'bottom',
-    sharp: [],
-    open: {
-      press: '[data-slot="module-settings"] [data-slot="workflow-canvas-view"]',
-      use: '[data-slot="module-settings"] [data-slot="workflow-canvas-zoom"]',
-    },
+    target: `[data-shell-bar] [data-suggestion="${scriptId.groupNotices}"]`,
+    say: 'guide.settings.suggest',
+    side: 'top',
+    sharp: ['chat'],
+    settings: true,
   },
+  { id: 'settings-send-1', path: afterOnboarding, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
+  { id: 'settings-send-2', path: afterOnboarding, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
+  // 接受 on the change the AI proposes, in the bar's panel: the canvas then builds version 2 (D-63).
+  {
+    id: 'settings-accept',
+    path: afterOnboarding,
+    target: '[data-shell-bar] [data-chat-panel] [data-part="group"][data-state="pending"] button',
+    say: 'guide.settings.accept',
+    side: 'top',
+    sharp: ['chat'],
+    settings: true,
+  },
+  // Once the canvas has built it (the view is busy until then): the new version.
+  // From here the bar's panel is folded away: the window gets its height back for the canvas, then the page.
+  {
+    id: 'settings-version',
+    path: afterOnboarding,
+    kind: 'continue',
+    target: settingsCanvas,
+    say: 'guide.settings.version',
+    side: 'top',
+    sharp: [],
+    open: canvasOpen,
+    settings: true,
+    panel: false,
+  },
+  { id: 'settings-close', path: afterOnboarding, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true, panel: false },
+  // The new 通知 page, grouped: the tip on its first group says how it differs from the old one.
+  {
+    id: 'notifications-new',
+    path: afterOnboarding,
+    kind: 'continue',
+    target: '[data-module-frame="notifications"] [data-block-key^="important-"]',
+    say: 'guide.notifications.new',
+    side: 'bottom',
+    sharp: ['main'],
+    settings: false,
+    panel: false,
+  },
+  // The tour pauses with the lock on, the new page in view: what she may do next is the owner's to say
+  // (D-60, D-63). The next part of the tour replaces this step.
+  { id: 'notifications-hold', path: afterOnboarding, kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'], settings: false, panel: false },
 ]
 
 /**

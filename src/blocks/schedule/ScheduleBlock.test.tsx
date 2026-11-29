@@ -181,6 +181,43 @@ describe('block.schedule', () => {
     }
   })
 
+  it.each(localesUnderTest)('%s: today is named and its row is tinted; the header row has its own ground (D-65)', (locale) => {
+    const demo = scheduleBlock.demo(locale)
+    const props = { ...demo.long, range: { ...demo.long.range, today: '2026-11-03' } }
+    const { container } = renderBlock(locale, <ScheduleBlock props={props} changes={{}} state="ready" />)
+    const tuesday = formatDate(locale, toDate('2026-11-03'), { weekday: 'short', month: 'short', day: 'numeric' })
+    const dayColumn = container.querySelector<HTMLElement>('[data-slot="schedule-days"]')!
+    // The word, not the colour alone: the date column says 今天 after the date …
+    const todayCell = dayColumn.querySelector<HTMLElement>('[data-day="2026-11-03"]')!
+    expect(todayCell).toHaveTextContent(`${tuesday}${translate(locale, 'data-blocks', 'schedule.today')}`)
+    // … and assistive technology hears it in every cell's name.
+    expect(screen.getAllByText(translate(locale, 'data-blocks', 'schedule.day.today', { date: tuesday }))).toHaveLength(3)
+    // Every cell of the row, and only of that row, is on the today ground.
+    const tinted = Array.from(container.querySelectorAll('[data-day]')).filter((cell) => cell.className.includes('bg-today'))
+    expect(tinted).toHaveLength(4)
+    expect(tinted.every((cell) => cell.getAttribute('data-day') === '2026-11-03' && cell.hasAttribute('data-today'))).toBe(true)
+    // The names heading the columns (and the date column's corner) share the header ground.
+    for (const column of container.querySelectorAll('[data-resource], [data-slot="schedule-days"]')) {
+      expect(column.firstElementChild?.className).toContain('bg-muted')
+    }
+  })
+
+  it('without today in the range no row is tinted or named', () => {
+    const { container } = renderBlock('zh-CN', <ScheduleBlock props={scheduleBlock.demo('zh-CN').long} changes={{}} state="ready" />)
+    expect(container.querySelector('[data-today]')).toBeNull()
+    expect(container.querySelector('.bg-today')).toBeNull()
+  })
+
+  it('a slot’s portrait stands in its title, decorative', () => {
+    const demo = scheduleBlock.demo('zh-CN')
+    const props = { ...demo.props, slots: demo.props.slots.map((slot, index) => (index === 0 ? { ...slot, avatar: '/pets/doudou.svg' } : slot)) }
+    const { container } = renderBlock('zh-CN', <ScheduleBlock props={props} changes={{}} state="ready" />)
+    const avatars = container.querySelectorAll('[data-slot="avatar"]')
+    expect(avatars).toHaveLength(1)
+    expect(avatars[0].closest('[data-slot="item-title"]')).not.toBeNull()
+    expect(avatars[0].className).toContain('size-5')
+  })
+
   it('a slot outside the range or of an unknown resource is not drawn', () => {
     const demo = scheduleBlock.demo('en')
     const stray = [

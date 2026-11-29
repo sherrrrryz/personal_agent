@@ -436,8 +436,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
   })
 
-  it('the guided tour over the shell (D-60): 基础, 我的店, the chat box, 通知 with 继续, then 功能设置, and it holds there', async () => {
-    const { router } = open('/onboarding/profession')
+  it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, and it holds there', async () => {
+    const { router, runtime } = open('/onboarding/profession')
     await closeWelcome()
     await interview()
     await userEvent.click(nextButton()!)
@@ -462,7 +462,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
       Object.entries(regions)
         .filter(([, find]) => find()?.hasAttribute('data-guide-blurred'))
         .map(([region]) => region)
-    const live = () => screen.getAllByRole('status').find((region) => region.textContent?.startsWith('这是侧边栏') || region.textContent?.startsWith('「我的店」') || region.textContent?.startsWith('这是对话框') || region.textContent?.startsWith('这里是「通知」') || region.textContent?.startsWith('顶部'))
+    // The guide's own live region: what the tip says.
+    const live = () => document.querySelector<HTMLElement>('[data-guide-said]')
     const proceed = () => screen.getByRole('button', { name: '继续' })
 
     // 基础: the sidebar sharp, the rest blurred; 继续 has the focus and the guide's words as its description.
@@ -517,11 +518,11 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(screen.getByRole('button', { name: '功能设置' }))
     const settings = await screen.findByRole('dialog', { name: '功能设置' })
 
-    // The tour holds: no tip, the whole shell blurred behind the window, and the lock on — the window's
-    // close button and Escape do nothing.
+    // In the window (D-63) the tip is on its workflow, with 返回 and 继续; the whole shell is blurred behind
+    // the window, and the lock is on — the window's close button and Escape do nothing.
     await waitFor(() => expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat']))
-    expect(document.querySelector('[data-guide-tip]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '返回' })).toBeNull()
+    await waitFor(() => expect(live()).toHaveTextContent(/这是「通知」的流程/))
+    expect(proceed()).toBeInTheDocument()
     await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
     await userEvent.keyboard('{Escape}')
     expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
@@ -558,7 +559,75 @@ describe('onboarding, re-entry from settings (B-15)', () => {
       'zoom click',
       'page click',
     ])
-  })
+
+    // 继续 (D-63): the suggestion in the chat bar, which is sharp now; the rest stays blurred.
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent('试试让 AI 把同类型的通知放在一起。'))
+    expect(blurred()).toEqual(['sidebar', 'header', 'main'])
+    const bar = document.querySelector<HTMLElement>('[data-shell-bar]')!
+    const field = within(bar).getByRole('textbox')
+    const send = () => within(bar).getByRole('button', { name: '发送' })
+    await userEvent.click(within(bar).getByRole('button', { name: '把同类型通知放在一起' }))
+    // Once the AI has asked, her answer types itself in, and the tip points at 发送.
+    await waitFor(() => expect(field).toHaveValue('对，按功能分。'))
+    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    // 返回: the suggestion again — no conversation, the field empty.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent('试试让 AI'))
+    expect(field).toHaveValue('')
+    expect(runtime.getState().conversations.filter((conversation) => conversation.topicId === 'notice-groups')).toEqual([])
+    await userEvent.click(within(bar).getByRole('button', { name: '把同类型通知放在一起' }))
+    await waitFor(() => expect(field).toHaveValue('对，按功能分。'))
+    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    await userEvent.click(send())
+    await waitFor(() => expect(field).toHaveValue('就这样排，待我确认的单独放最上面。'))
+    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    await userEvent.click(send())
+    // The AI says what it will change and proposes it; 接受 builds version 2 on the canvas.
+    await waitFor(() => expect(live()).toHaveTextContent('点击接受，保存新的流程'))
+    const notices = () => runtime.getState().workflows.find((workflow) => workflow.moduleId === 'notifications')!
+    expect(notices().proposed).toBeDefined()
+    await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
+    expect(notices().current).toBe(2)
+    // Busy while it builds: no tip until it is done.
+    await waitFor(() => expect(settings.querySelector('[data-slot="workflow-canvas-view"]')).toHaveAttribute('aria-busy', 'true'))
+    expect(document.querySelector('[data-guide-tip]')).toBeNull()
+    await waitFor(() => expect(live()).toHaveTextContent(/流程更新为第 2 版/), { timeout: 6000 })
+    expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat'])
+    // 返回: version 1 again, the change waiting for 接受.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent('点击接受'))
+    expect(notices().current).toBe(1)
+    await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/流程更新为第 2 版/), { timeout: 6000 })
+    await userEvent.click(proceed())
+
+    // 关闭, then the new 通知 page, grouped by feature; the tip compares it with the old one.
+    await waitFor(() => expect(live()).toHaveTextContent('关闭窗口，看看新的通知页面'))
+    await userEvent.click(within(screen.getByRole('dialog', { name: '功能设置' })).getByRole('button', { name: '关闭' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
+    expect(screen.queryByRole('dialog', { name: '功能设置' })).toBeNull()
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect([...document.querySelectorAll('main [data-block-key^="important-"]')].map((block) => block.getAttribute('data-block-key'))).toEqual([
+      'important-profession.appointments',
+      'important-profession.inventory',
+      'important-profession.clients',
+      'important-profession.shifts',
+      'important-mail',
+    ])
+    // 返回 opens the window again on 关闭.
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent('关闭窗口'))
+    expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('dialog', { name: '功能设置' })).getByRole('button', { name: '关闭' }))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
+    await userEvent.click(proceed())
+    // The tour holds: no tip, the page sharp, the lock on.
+    await waitFor(() => expect(document.querySelector('[data-guide-tip]')).toBeNull())
+    expect(live()).toHaveTextContent('')
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    // The whole walk, with version 2 built twice on the canvas's own pace.
+  }, 40_000)
 
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {
     const { container, router } = open('/onboarding/profession')

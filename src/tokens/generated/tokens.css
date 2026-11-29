@@ -18,6 +18,8 @@
   --primitive-color-peach-950: oklch(0.215 0.024 52);
   --primitive-color-lilac-50: oklch(0.962 0.02 300);
   --primitive-color-lilac-950: oklch(0.2 0.028 295);
+  --primitive-color-yellow-50: oklch(0.976 0.04 95);
+  --primitive-color-yellow-950: oklch(0.255 0.04 90);
   --primitive-color-white-alpha-10: oklch(1 0 0 / 0.1);
   --primitive-color-white-alpha-15: oklch(1 0 0 / 0.15);
   --primitive-color-warm-alpha-0-70: oklch(0.995 0.004 85 / 0.7);
@@ -36,6 +38,7 @@
   --primitive-duration-120: 120ms;
   --primitive-duration-300: 300ms;
   --primitive-duration-500: 500ms;
+  --primitive-duration-1000: 1000ms;
   --primitive-duration-1200: 1200ms;
 
   /* semantic — light (default) */
@@ -71,6 +74,7 @@
   --sidebar-border: var(--primitive-color-warm-200);
   --sidebar-ring: var(--primitive-color-warm-400);
   --canvas: var(--primitive-color-warm-100);
+  --today: var(--primitive-color-yellow-50);
   --backdrop-from: var(--primitive-color-peach-50);
   --backdrop-via: var(--primitive-color-warm-50);
   --backdrop-to: var(--primitive-color-lilac-50);
@@ -94,6 +98,7 @@
   --motion-reply-beat: var(--primitive-duration-500);
   --motion-reply-write: var(--primitive-duration-1200);
   --motion-reply-settle: var(--primitive-duration-300);
+  --motion-build-step: var(--primitive-duration-1000);
 }
 
 .dark {
@@ -129,6 +134,7 @@
   --sidebar-border: var(--primitive-color-white-alpha-10);
   --sidebar-ring: var(--primitive-color-warm-500);
   --canvas: var(--primitive-color-warm-950);
+  --today: var(--primitive-color-yellow-950);
   --backdrop-from: var(--primitive-color-peach-950);
   --backdrop-via: var(--primitive-color-warm-950);
   --backdrop-to: var(--primitive-color-lilac-950);

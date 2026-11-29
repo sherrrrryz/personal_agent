@@ -308,6 +308,39 @@ the bar to the bar, and move Tab from the bar's last control into the dialog
 (`tabIntoWindow`, which counts the parked controls). Observed with
 `@base-ui/react` 1.9.0. Task 5, D-62.
 
+### The matrix says a chat answer is cut off by its bubble by 1–2 px, and nothing looks cut
+
+**Rule:** text drawn with `whitespace-pre-wrap` inside a box that hides its overflow gets `overflow-visible` on the text's own element (`textClass` in `ChatMessageList`).
+
+Under `pre-wrap` the space at the end of a wrapped line is kept and hangs past
+the line box. When the line breaks right at the edge of the kit bubble
+(`BubbleContent`, `overflow-hidden`), that space reaches past the bubble's
+padding edge and the matrix's clip check counts it as text cut off sideways —
+an invisible space, but a real failure of the check. Letting the paragraph's
+overflow show changes nothing visible. Seen on the English answer of D-63's
+conversation at 1440 px, task 5.
+
+### A guide tip on the chat bar beside 功能设置 is drawn under the bar
+
+**Rule:** the kit tooltip's positioner that holds a guide tip stands over the raised chat bar (`src/index.css`, `:has(> [data-guide-tip])` → `z-70`).
+
+Beside 功能设置 the chat bar's row rises over the kit's overlays (`z-60`,
+D-62); a tooltip's positioner is `z-50`, so a tip on the bar's suggestion,
+发送 or 接受 was painted under the bar — only a sliver at the window's edge
+showed. Seen building D-63's tour, task 5.
+
+### 返回 in the guided tour plays a step again with the AI's reply stuck at 正在思考…
+
+**Rule:** the state 返回 puts back is taken when the step's tip appears — its target ready — never when the step begins (`onReady` in `GuideProvider`).
+
+A `click` step begins as the click before it acts: right after 发送 the
+runtime holds her message and a reply still `thinking`, whose replay runs on
+timers outside the state. Restoring that snapshot later brings back a reply
+nobody will finish. When the tip appears the reply before it is complete.
+Likewise the bar drops words it typed for a step she went back from, or the
+field keeps them and hides the suggestions (they show only while it is
+empty). Seen building D-63's tour, task 5.
+
 ## 6. Token pipeline
 
 ### A test of the built CSS says a utility has no rule, and the rule is there

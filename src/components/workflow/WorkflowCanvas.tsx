@@ -8,7 +8,7 @@ import {
   type NodeProps,
   type OnNodesChange,
 } from '@xyflow/react'
-import { MaximizeIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
+import { CheckIcon, MaximizeIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 // The library's own stylesheet, from the package (D-16) — then ours, which only points its variables at tokens.
@@ -17,6 +17,8 @@ import './flow.css'
 
 import { Button } from '@/components/actions'
 import { focusRing } from '@/components/actions/focus-ring'
+import { Skeleton, Spinner } from '@/components/feedback'
+import { Trace, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace'
 import { useT } from '@/i18n'
 import { behaviourMode, changeKind } from '@/lib/vocab'
 
@@ -25,7 +27,16 @@ import { diffChange, type WorkflowDiff } from './node-kinds'
 import { WorkflowHandle } from './WorkflowHandle'
 import { WorkflowNode, type WorkflowNodeProps } from './WorkflowNode'
 
-export type WorkflowCanvasNode = Omit<WorkflowNodeProps, 'selected' | 'action' | 'connectsId'> & { id: string }
+export type WorkflowCanvasNode = Omit<WorkflowNodeProps, 'selected' | 'action' | 'connectsId'> & {
+  id: string
+  /** While the canvas is `building`: a node not drawn yet — a grey block where it will stand (D-63). */
+  placeholder?: boolean
+  /** Just drawn: it fades in (not with reduced motion). */
+  fresh?: boolean
+}
+
+/** The AI is building a new version on the canvas (D-63): what it does, in order, and which step it is on. */
+export type WorkflowCanvasBuilding = { title: string; steps: readonly string[]; at: number }
 export type WorkflowCanvasEdge = { id: string; from: string; to: string; diff?: WorkflowDiff }
 
 export type WorkflowCanvasProps = {
@@ -45,17 +56,23 @@ export type WorkflowCanvasProps = {
   revealId?: string | null
   /** A node was pressed, or Enter or Space was pressed on it. */
   onOpenNode?: (id: string) => void
+  /**
+   * The AI is building the version shown (D-63): the flow is dimmed and busy,
+   * and a panel over it lists the steps — done ones ticked, the current one
+   * running — until the editor clears it.
+   */
+  building?: WorkflowCanvasBuilding | null
 }
 
 type FlowNode = Node<WorkflowCanvasNode & { connectsId: string }, 'workflow'>
 
 /** The library's node wrapper around ours: the two connection points and the card, at the node width. */
 function CanvasNode({ data, selected }: NodeProps<FlowNode>) {
-  const { id: _id, ...node } = data
+  const { id: _id, placeholder, fresh, ...node } = data
   return (
-    <div className="w-56">
+    <div className={`w-56 ${fresh ? 'motion-safe:animate-in motion-safe:fade-in' : ''}`}>
       <WorkflowHandle type="target" />
-      <WorkflowNode {...node} selected={selected} />
+      {placeholder ? <Skeleton className="h-24 w-full rounded-xl" data-slot="workflow-node-placeholder" /> : <WorkflowNode {...node} selected={selected} />}
       <WorkflowHandle type="source" />
     </div>
   )
@@ -85,7 +102,7 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
   )
 }
 
-function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = null, onOpenNode }: WorkflowCanvasProps) {
+function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = null, onOpenNode, building = null }: WorkflowCanvasProps) {
   const t = useT('workflow')
   const common = useT('common')
   const flowId = useId()
@@ -123,6 +140,10 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [layoutKey],
   )
+  // While a new node is being measured the others keep where they were: the flow is not hidden again
+  // between two layouts (D-63, a version drawn as it is built). The library keeps an unmeasured node hidden.
+  const [placed, setPlaced] = useState<typeof positions>(null)
+  if (positions && positions !== placed) setPlaced(positions)
 
   // In a comparison the node's name ends with what happened to it, and a marked connector carries the same word.
   const diffWord = useCallback((diff: WorkflowDiff | undefined) => (diff && diff !== 'none' ? common(changeKind[diffChange[diff]].labelKey) : null), [common])
@@ -142,7 +163,7 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
         return {
           id: node.id,
           type: 'workflow' as const,
-          position: positions?.[node.id] ?? origin,
+          position: positions?.[node.id] ?? placed?.[node.id] ?? origin,
           measured: sizes[node.id],
           data: { ...node, connectsId },
           selected: node.id === selectedId,
@@ -159,7 +180,7 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
           },
         }
       }),
-    [nodes, positions, sizes, selectedId, flowId, t, common, withDiff],
+    [nodes, positions, placed, sizes, selectedId, flowId, t, common, withDiff],
   )
 
   const flowEdges = useMemo<Edge[]>(
@@ -202,9 +223,10 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
       {/* The box the flow pans inside (spec part 3 § Responsive): what is panned out of it is cut off by design. */}
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the keys belong to the focusable nodes inside */}
       <div
-        className={`relative h-120 max-h-dvh min-w-0 rounded-xl border ${positions === null ? 'invisible' : ''}`}
+        className={`relative h-120 max-h-dvh min-w-0 rounded-xl border ${positions === null && placed === null ? 'invisible' : ''}`}
         data-slot="workflow-canvas-view"
         data-matrix-allow="clip"
+        aria-busy={building ? true : undefined}
         onKeyDown={onKeyDown}
       >
         <div ref={probe} aria-hidden="true" className="invisible absolute size-8" />
@@ -238,7 +260,9 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
             'node.a11yDescription.keyboardDisabled': t('canvas.nodeHint'),
             'handle.ariaLabel': t('canvas.handle'),
           }}
+          className={building ? 'opacity-50' : undefined}
         />
+        {building && <BuildingSteps building={building} />}
       </div>
       <div role="group" aria-label={t('canvas.zoom.label')} className="flex flex-wrap gap-2" data-slot="workflow-canvas-zoom">
         <Button variant="secondary" size="sm" onClick={() => void flow.zoomIn()}>
@@ -257,6 +281,43 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
     </section>
   )
 }
+
+/**
+ * What the AI does while it builds a version on the canvas (D-63): a panel at the top of the view —
+ * the kit's `Trace`, as a reply's steps are shown (D-45): a running line with its spinner, then each
+ * step, ticked once done, the current one running. A polite status: each step is read as it starts.
+ */
+function BuildingSteps({ building }: { building: WorkflowCanvasBuilding }) {
+  return (
+    <div
+      role="status"
+      className="absolute inset-x-0 top-0 m-3 flex max-w-sm flex-col gap-2 rounded-lg border bg-popover p-3 text-popover-foreground shadow-sm"
+      data-slot="workflow-canvas-building"
+    >
+      <Trace>
+        <TraceLine status="running">
+          <TraceIcon>
+            <Spinner role={undefined} aria-hidden="true" />
+          </TraceIcon>
+          <TraceTitle className={traceTitleClass}>{building.title}</TraceTitle>
+        </TraceLine>
+        {building.steps.slice(0, building.at + 1).map((step, index) => {
+          const running = index === building.at
+          return (
+            // The steps have no identity but their order, which is fixed.
+            <TraceLine key={index} status={running ? 'running' : undefined}>
+              <TraceIcon>{running ? <Spinner role={undefined} aria-hidden="true" /> : <CheckIcon aria-hidden="true" />}</TraceIcon>
+              <TraceTitle className={traceTitleClass}>{step}</TraceTitle>
+            </TraceLine>
+          )
+        })}
+      </Trace>
+    </div>
+  )
+}
+
+// The kit's `TraceTitle` cuts a long line with an ellipsis; ours wrap instead (hard rule 11: no clipped text).
+const traceTitleClass = 'text-clip wrap-anywhere'
 
 // Zoom factors, not sizes: how far the view may be scaled. Fitting shows the whole flow and never enlarges it
 // past its own size; a workflow too long to read at that scale is zoomed and panned, or read in 步骤列表.

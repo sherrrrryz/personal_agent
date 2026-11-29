@@ -6,6 +6,14 @@ import { createContext, use, useEffect } from 'react'
  */
 export const ShellChatBarWindowContext = createContext<(() => () => void) | null>(null)
 
+/** Whether such a window is open now: the chat bar offers what fits beside 功能设置 (D-63). Held by the shell. */
+export const ShellBesideWindowContext = createContext(false)
+
+/** Whether a window that keeps the chat bar in use (功能设置) is open: for the bar. */
+export function useBesideWindow(): boolean {
+  return use(ShellBesideWindowContext)
+}
+
 /**
  * For a window over the page that leaves the chat bar in view and in use
  * (功能设置, D-62: owner, "在功能设置页面，也需要支持用户与ai沟通，主页面上的聊天框要一直显示").

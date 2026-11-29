@@ -97,7 +97,7 @@ const definition: ModuleDefinition = {
       title: t('calendar.week'),
       span: 'full',
       props: {
-        range: { kind: 'week', start, days: DAYS },
+        range: { kind: 'week', start, days: DAYS, today },
         resources: [
           { id: own, label: t('calendar.resource.own') },
           { id: bookings, label: t('calendar.resource.bookings') },

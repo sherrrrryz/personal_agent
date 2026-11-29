@@ -95,6 +95,12 @@ export type BlockEntryProps = {
   href?: string
   /** A picture of what the item is — a pet's portrait (D-50). Decorative: the title names the item. */
   avatar?: string
+  /**
+   * Where the picture stands: `media` (default) beside the whole entry, at the
+   * kit's `lg` size; `title` before the title, as tall as its text (D-65: a
+   * schedule's slots).
+   */
+  avatarAt?: 'media' | 'title'
   /** What the last run did to this item. */
   change?: ChangeKind
   onAction?: (actionId: string, itemId: string) => void
@@ -106,9 +112,12 @@ export type BlockEntryProps = {
  * a letter — a heading that holds the avatar is read as text (the shell's
  * page title), and a letter there would be read with it.
  */
-export function BlockAvatar({ src, size }: { src: string; size?: 'default' | 'lg' }) {
+export function BlockAvatar({ src, size }: { src: string; size?: 'default' | 'lg' | 'text' }) {
+  // `text`: as tall as a line of the entry's title (`size-5` is the line of
+  // `text-sm`), so the portrait reads as part of the name (D-65); the kit's
+  // smallest size is taller than the line.
   return (
-    <Avatar size={size}>
+    <Avatar size={size === 'text' ? 'default' : size} className={size === 'text' ? textAvatarClass : undefined}>
       <AvatarImage src={src} alt="" />
       <AvatarFallback>
         <PawPrint aria-hidden="true" />
@@ -123,11 +132,14 @@ export function BlockAvatar({ src, size }: { src: string; size?: 'default' | 'lg
  * the link; with actions the row is plain, its title is the link and the
  * actions are buttons, under the text while the container is narrow.
  */
-export function BlockEntry({ id, title, lead, meta, badges = [], actions = [], href, avatar, change, onAction }: BlockEntryProps) {
+// The portrait at the height of the title's line; its paw shrinks with it.
+const textAvatarClass = 'size-5 [&_svg]:size-3'
+
+export function BlockEntry({ id, title, lead, meta, badges = [], actions = [], href, avatar, avatarAt = 'media', change, onAction }: BlockEntryProps) {
   const rowIsLink = href !== undefined && actions.length === 0
   return (
     <Item variant="outline" size="sm" render={rowIsLink ? <Link to={href} /> : undefined} data-item={id}>
-      {avatar !== undefined && (
+      {avatar !== undefined && avatarAt === 'media' && (
         <ItemMedia>
           <BlockAvatar src={avatar} size="lg" />
         </ItemMedia>
@@ -135,6 +147,7 @@ export function BlockEntry({ id, title, lead, meta, badges = [], actions = [], h
       <ItemContent>
         {lead !== undefined && <p className="text-sm text-muted-foreground">{lead}</p>}
         <ItemTitle>
+          {avatar !== undefined && avatarAt === 'title' && <BlockAvatar src={avatar} size="text" />}
           {href !== undefined && !rowIsLink ? <BlockItemLink href={href}>{title}</BlockItemLink> : title}
           {change && <ChangeMarker kind={change} />}
           <BlockBadges badges={badges} />

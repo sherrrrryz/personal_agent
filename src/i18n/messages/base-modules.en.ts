@@ -10,6 +10,7 @@ const messages = {
   'notifications.summary.awaiting': 'Waiting for you',
   'notifications.summary.today': 'New today',
   'notifications.important': 'Important',
+  'notifications.group': '{module} ({count})',
   'notifications.empty.section': 'Nothing to handle',
   'notifications.empty.title': 'Nothing needs you right now',
   'notifications.empty.body': 'When a feature has something for you to decide or to look at, it appears here.',

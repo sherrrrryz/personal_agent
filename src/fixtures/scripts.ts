@@ -1,8 +1,8 @@
-import type { ChatScript, MessageAttachment, Snapshot } from '@/runtime/model'
+import type { ChatContext, ChatScript, MessageAttachment, Snapshot, WorkflowVersion } from '@/runtime/model'
 import { tx } from '@/runtime/text'
 import { addDays, datePart } from '@/runtime/time'
 
-import { col, row } from './build'
+import { col, row, wf } from './build'
 import { column, moduleId, nodeId, tableId } from './keys'
 import { researchFollowUp, researchTopic } from './research'
 import { breedTypes } from './vocabulary'
@@ -24,8 +24,69 @@ export const scriptId = {
   hero: 'hero-duration-rule',
   anniversary: 'shop-anniversary',
   review: 'move-weekly-review',
+  /** The guided tour's conversation in 功能设置 (D-63): her ask, then her two answers. */
+  groupNotices: 'group-notices',
+  groupNoticesByModule: 'group-notices-by-module',
+  groupNoticesOrder: 'group-notices-order',
   research: 'shampoo-research',
 } as const
+
+/** 通知's workflow and the version in force, if it is there. */
+function noticesWorkflow(state: Snapshot) {
+  const workflow = state.workflows.find((each) => each.moduleId === moduleId.notifications)
+  const version = workflow?.versions.find((each) => each.n === workflow.current)
+  return workflow && version ? { workflow, version } : null
+}
+
+/** 通知's page groups 重要的事 by feature once its workflow has the step (D-63). */
+export function groupsByModule(version: Pick<WorkflowVersion, 'nodes'>): boolean {
+  return version.nodes.some((node) => node.id === nodeId.groupByModule)
+}
+
+/** The conversation is about 通知, asked with 功能设置 open — and its workflow does not group yet. */
+const inNoticeSettings = (state: Snapshot, context: ChatContext) => {
+  const notices = noticesWorkflow(state)
+  return context.moduleId === moduleId.notifications && context.window === 'settings' && notices !== null && !groupsByModule(notices.version)
+}
+
+/** Where the conversation is filed (D-63). */
+const noticeGroupsTopic = {
+  id: 'notice-groups',
+  title: tx('通知分组', 'Grouping notifications'),
+  summary: tx(
+    '你让 AI 把同类型的通知放在一起。AI 确认了按来自的功能分组、事情多的组在前、待你确认的仍放最上面，然后给「通知」的流程加了一步「按功能分组」。',
+    'You asked the AI to put notifications of one kind together. It checked that they group by the feature they come from, fuller groups first, with what waits for you still on top, then added the step “Group by feature” to the Notifications process.',
+  ),
+  moduleIds: [moduleId.notifications],
+}
+
+/** The version the conversation proposes: 按功能分组 after 挑出最重要的, and 重要的事 fed by it, grouped (D-63). */
+function groupedNotices(version: WorkflowVersion) {
+  const nodes = structuredClone(version.nodes)
+  const at = nodes.findIndex((node) => node.id === nodeId.rank)
+  nodes.splice(
+    at + 1,
+    0,
+    wf.step(nodeId.groupByModule, tx('按功能分组', 'Group by feature'), {
+      detail: tx(
+        '按来自的功能分组，每组写出条数；事情多的组在前，组内最新的在上。',
+        'Groups items by the feature they come from, with a count each; fuller groups first, newest first within a group.',
+      ),
+    }),
+  )
+  const important = nodes.find((node) => node.id === nodeId.important)
+  if (important) {
+    important.label = tx('重要的事（按功能分组）', 'Important (by feature)')
+    if (important.emits) important.emits.title = important.label
+  }
+  const edges = version.edges
+    .filter((edge) => !(edge.from === nodeId.rank && edge.to === nodeId.important))
+    .concat(
+      { id: `${nodeId.rank}>${nodeId.groupByModule}`, from: nodeId.rank, to: nodeId.groupByModule },
+      { id: `${nodeId.groupByModule}>${nodeId.important}`, from: nodeId.groupByModule, to: nodeId.important },
+    )
+  return { nodes, edges }
+}
 
 /** The topic the AI files the hero conversation under (stage 5 of the hero flow). */
 const durationTopic = {
@@ -72,6 +133,86 @@ function ruleTable(): MessageAttachment[] {
 }
 
 export const chatScripts: readonly ChatScript[] = [
+  // The guided tour's conversation (D-63), offered in 功能设置 on 通知: three turns, the AI making sure
+  // what she means before it changes anything, then the change as a proposal she approves.
+  {
+    id: scriptId.groupNotices,
+    scenes: ['e1'],
+    prompt: tx('把同类型通知放在一起', 'Put notifications of the same kind together'),
+    surface: 'in-place',
+    topic: noticeGroupsTopic,
+    title: tx('把同类型通知放在一起', 'Notifications of one kind together'),
+    where: inNoticeSettings,
+    steps: [
+      tx('读取「通知」流程的当前版本', 'Reading the current version of the Notifications process'),
+      tx('查看现在的 8 条重要的事', 'Looking at the 8 important items there are now'),
+    ],
+    reply: tx(
+      '可以。先确认一下“同类型”指什么：现在的 8 条重要的事分别来自 预约（3 条）、商品与库存（2 条）、顾客与宠物、排班、邮件（各 1 条）。你是想按它们来自的功能分组吗？',
+      'Sure. First, what does “of the same kind” mean? The 8 important items now come from Appointments (3), Products and stock (2), and Clients and pets, Shifts and Mail (1 each). Do you want them grouped by the feature they come from?',
+    ),
+  },
+  {
+    id: scriptId.groupNoticesByModule,
+    scenes: ['e1'],
+    follows: scriptId.groupNotices,
+    prompt: tx('对，按功能分。', 'Yes, by feature.'),
+    surface: 'in-place',
+    topic: noticeGroupsTopic,
+    title: tx('把同类型通知放在一起', 'Notifications of one kind together'),
+    steps: [tx('比较各组的条数和时间', 'Comparing the groups by count and time')],
+    reply: tx(
+      '好。几组之间怎么排？我建议事情多的组放前面，组里最新的在上面。还有，待你确认的事要不要单独放在最上面，不放进分组里？',
+      'Good. How should the groups be ordered? I suggest the fuller groups first, newest first within each. And should what waits for your decision stay on its own at the top, outside the groups?',
+    ),
+  },
+  {
+    id: scriptId.groupNoticesOrder,
+    scenes: ['e1'],
+    follows: scriptId.groupNoticesByModule,
+    prompt: tx('就这样排，待我确认的单独放最上面。', 'Order them like that, and keep what waits for me on its own at the top.'),
+    surface: 'in-place',
+    topic: noticeGroupsTopic,
+    title: tx('把同类型通知放在一起', 'Notifications of one kind together'),
+    steps: [tx('整理要改的步骤', 'Working out the steps to change')],
+    reply: tx(
+      '明白了，我会这样改「通知」的流程：在「挑出最重要的」之后加一步「按功能分组」；「重要的事」改成按功能分好的几组，每组写出条数，事情多的组在前，组里最新的在上；「待你确认」照旧单独放在最上面。你确认后，流程保存为第 2 版，通知页面随之更新。',
+      'Understood. I will change the Notifications process like this: after “Pick what matters most”, a new step “Group by feature”; “Important” becomes groups by feature, each with its count, fuller groups first, newest first within a group; “Waiting for you” stays on its own at the top. Once you confirm, the process is saved as version 2 and the Notifications page follows.',
+    ),
+    proposal: (state) => {
+      const notices = noticesWorkflow(state)
+      if (!notices) return null
+      return {
+        moduleId: moduleId.notifications,
+        mode: 'assisted',
+        title: tx('修改「通知」的流程', 'Change the Notifications process'),
+        parts: [
+          {
+            id: 'group',
+            text: tx('加一步「按功能分组」，把重要的事按功能分组显示？', 'Add the step “Group by feature” and show the important items grouped by feature?'),
+            state: 'pending',
+          },
+        ],
+        onAccept: { action: 'approveWorkflowChange', input: { workflowId: notices.workflow.id } },
+      }
+    },
+    workflowChange: (state) => {
+      const notices = noticesWorkflow(state)
+      if (!notices) return null
+      return {
+        workflowId: notices.workflow.id,
+        draft: {
+          reason: tx('AI 按你的要求把重要的事按功能分组', 'The AI grouped the important items by feature at your request'),
+          ...groupedNotices(notices.version),
+          steps: [
+            tx('加入步骤「按功能分组」', 'Adding the step “Group by feature”'),
+            tx('把「重要的事」接到新步骤后面', 'Connecting “Important” after the new step'),
+            tx('保存为第 2 版', 'Saving it as version 2'),
+          ],
+        },
+      }
+    },
+  },
   {
     // The guided tour's research (D-64): typed into the bar by the tour, never offered. The panel gets a
     // short answer; the research itself plays when the conversation is opened full screen (`followUp`).

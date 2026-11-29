@@ -47,6 +47,16 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
   (`{ id, page(view, preview, { locale }), onAction? }` — `src/runtime/module-definition.ts`).
   It is found by glob (`src/module/definitions.ts`); by id, then by alias, so a
   promoted sub-module keeps its page.
+- **A page can follow its workflow.** `page()` reads the whole state, the
+  workflow's version in force included: 通知 (`src/modules/notifications/module.ts`)
+  groups 重要的事 into one `block.list` per feature (titled 预约（3）…, fuller
+  groups first, a tie to the newest item, newest first within; keys
+  `important-<module>`; no source badge on an item — the heading names it)
+  once its workflow has the step 按功能分组 (D-63, `groupsByModule`); 概况 and
+  待你确认 stay above the groups.
+- **功能设置 can be held by the guided tour** (D-63): while a tour step on the
+  shell says so (`useShellTour().settings`), the window is open or shut as
+  the step needs, and her own choice is reset to it.
 - **No `module.ts` → the stub pattern:** the frame, the run state the runtime
   has (尚未运行 for a module she just added) and one `block.empty` whose next
   step is the module's workflow.

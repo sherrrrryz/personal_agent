@@ -3,8 +3,11 @@
 // interview, the proposed modules (移除 refused, 添加功能 a demo that adds
 // nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
 // where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
-// the page's content, each with 返回 and 继续, then 功能设置 — and holds there
-// with the lock on, only the window's workflow canvas panning and zooming; after a reload `/` no longer shows onboarding and the tour is gone.
+// the page's content, each with 返回 and 继续, then 功能设置; in its window (D-63)
+// the workflow (its canvas panning and zooming under the lock), the conversation
+// in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
+// and the new 通知 page — 返回 at every step — and the tour holds there with
+// the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -61,7 +64,7 @@ async function blurred(page: Page): Promise<string[]> {
  */
 async function shellTour(
   page: Page,
-  words: { proceed: string; back: string; settings: string; close: string; zoomIn: string; zoomOut: string; fit: string },
+  words: ConversationWords & { close: string; zoomIn: string; zoomOut: string; fit: string },
   prefix: string,
 ): Promise<void> {
   await expect(page).toHaveURL(/\/m\/notifications$/)
@@ -120,14 +123,16 @@ async function shellTour(
   await page.getByRole('button', { name: words.settings, exact: true }).click()
   const window = page.getByRole('dialog', { name: words.settings })
   await expect(window).toBeVisible()
-  // The tour holds (D-60): no tip, the shell blurred behind the window, and the lock on — the window's own
-  // close button and Escape do nothing until the owner says what comes next.
-  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+  // The tour goes on in the window (D-63): first what its workflow is — the shell blurred behind it,
+  // the lock on: the window's own close button and Escape do nothing.
+  const first = page.locator('[data-guide-tip="settings-workflow"]')
+  await expect(first).toBeVisible()
+  await expect(first.getByRole('button', { name: words.proceed })).toBeFocused()
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
   await window.getByRole('button', { name: words.close }).click()
   await page.keyboard.press('Escape')
   await expect(window).toBeVisible()
-  // Under the held lock the window's workflow canvas still pans and zooms (D-60 as amended, 2026-11-29) …
+  // Under the lock the window's workflow canvas still pans and zooms (D-60 as amended, 2026-11-29) …
   await panAndZoom(page, window, words)
   // A drag let go outside the canvas ends there: the lock lets its release through, so the view stops following the pointer.
   const start = await barePoint(window)
@@ -149,10 +154,157 @@ async function shellTour(
   expect(page.url()).toBe(url)
   await expect(page.getByRole('dialog')).toHaveCount(1)
   await settle(page)
-  await shot(page, `${prefix}-shell-hold`)
+  await shot(page, `${prefix}-settings-workflow`)
+  // 返回 shuts the window: 功能设置 plays again.
+  await first.getByRole('button', { name: words.back, exact: true }).click()
+  await expect(window).toBeHidden()
+  await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
+  await page.getByRole('button', { name: words.settings, exact: true }).click()
+  await expect(window).toBeVisible()
+  await first.getByRole('button', { name: words.proceed }).click()
+  await settingsConversation(page, words, prefix)
+}
+
+/** What the steps after 功能设置 say and show (D-63), in one language. */
+type ConversationWords = {
+  proceed: string
+  back: string
+  settings: string
+  chip: string
+  answers: [string, string]
+  asks: [string, string]
+  change: string
+  accept: string
+  building: string
+  step: string
+  groups: string[]
+}
+
+/**
+ * The conversation in 功能设置 (D-63): the suggestion, two answers typed in for her with 发送, 接受 on
+ * the change; the canvas builds version 2; 关闭; the new 通知 page, grouped; then the hold. 返回 from
+ * each step plays the one before again, the conversation and the workflow as they were then.
+ */
+async function settingsConversation(page: Page, words: ConversationWords, prefix: string): Promise<void> {
+  const window = page.getByRole('dialog', { name: words.settings })
+  const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
+  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  const bar = page.locator('[data-shell-bar]')
+  const field = bar.getByRole('textbox')
+  const panel = bar.locator('[data-chat-panel]')
+  const send = bar.locator('button[type="submit"]')
+
+  // The suggestion: the chat bar sharp, the rest blurred.
+  await expect(tip('settings-suggest')).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main'])
+  const chip = bar.locator('[data-suggestion="group-notices"]')
+  await expect(chip).toHaveText(words.chip)
+  await settle(page)
+  await shot(page, `${prefix}-settings-suggest`)
+  await chip.click()
+
+  // The AI asks what "the same kind" means; her answer types itself in, and the tip points at 发送.
+  await expect(tip('settings-send-1')).toBeVisible()
+  await expect(field).toHaveValue(words.answers[0])
+  await expect(panel).toContainText(words.asks[0])
+  await settle(page)
+  await shot(page, `${prefix}-settings-send-1`)
+  // 返回: the suggestion again, nothing asked yet.
+  await back('settings-send-1')
+  await expect(tip('settings-suggest')).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await expect(field).toHaveValue('')
+  await chip.click()
+  await expect(tip('settings-send-1')).toBeVisible()
+  await expect(field).toHaveValue(words.answers[0])
+  await send.click()
+
+  // How the groups are ordered, and where 待你确认 goes; her second answer.
+  await expect(tip('settings-send-2')).toBeVisible()
+  await expect(field).toHaveValue(words.answers[1])
+  await expect(panel).toContainText(words.asks[1])
+  await back('settings-send-2')
+  await expect(tip('settings-send-1')).toBeVisible()
+  await expect(field).toHaveValue(words.answers[0])
+  await expect(panel).not.toContainText(words.asks[1])
+  await send.click()
+  await expect(tip('settings-send-2')).toBeVisible()
+  await expect(field).toHaveValue(words.answers[1])
+  await send.click()
+
+  // The AI says what it will change and proposes it: 接受.
+  await expect(tip('settings-accept')).toBeVisible()
+  await expect(panel).toContainText(words.change)
+  // 接受 is brought into view in the panel's conversation: what is at its middle is the button itself.
+  const accept = panel.getByRole('button', { name: words.accept, exact: true })
+  await expect
+    .poll(() =>
+      accept.evaluate((button) => {
+        const box = button.getBoundingClientRect()
+        return button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      }),
+    )
+    .toBe(true)
+  await settle(page)
+  await shot(page, `${prefix}-settings-accept`)
+  await panel.getByRole('button', { name: words.accept, exact: true }).click()
+
+  // The canvas builds version 2, step by step, busy until it is done; then the tip.
+  const view = window.locator('[data-slot="workflow-canvas-view"]')
+  await expect(view).toHaveAttribute('aria-busy', 'true')
+  await expect(window.locator('[data-slot="workflow-canvas-building"]')).toContainText(words.building)
+  // The middle of the build: the new version drawn, the step it adds a grey block.
+  await expect(window.locator('[data-slot="workflow-node-placeholder"]')).toBeVisible()
+  await shot(page, `${prefix}-settings-building`)
+  await expect(tip('settings-version')).toBeVisible()
+  await expect(view).not.toHaveAttribute('aria-busy', 'true')
+  const added = window.locator('.react-flow__node[data-id="group-by-module"]')
+  await expect(added).toContainText(words.step)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  await settle(page)
+  await shot(page, `${prefix}-settings-version`)
+  // 返回: version 1 again, the proposal waiting for 接受.
+  await back('settings-version')
+  await expect(tip('settings-accept')).toBeVisible()
+  await expect(added).toHaveCount(0)
+  await panel.getByRole('button', { name: words.accept, exact: true }).click()
+  await expect(tip('settings-version')).toBeVisible()
+  await expect(added).toBeVisible()
+  await tip('settings-version').getByRole('button', { name: words.proceed }).click()
+
+  // 关闭 the window, and the new 通知 page.
+  await expect(tip('settings-close')).toBeVisible()
+  await window.locator('[data-slot="dialog-close"]').click()
+  await expect(window).toBeHidden()
+  const fresh = tip('notifications-new')
+  await expect(fresh).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  const groups = page.locator('main [data-block-key^="important-"]')
+  await expect(groups).toHaveCount(words.groups.length)
+  for (const [index, title] of words.groups.entries()) await expect(groups.nth(index).getByRole('heading').first()).toHaveText(title)
+  await expect(page.locator('main [data-block-key="important"]')).toHaveCount(0)
+  await clean(page, 'notifications-new')
+  await shot(page, `${prefix}-notifications-new`)
+  // 返回 opens the window again on 关闭.
+  await back('notifications-new')
+  await expect(window).toBeVisible()
+  await expect(tip('settings-close')).toBeVisible()
+  await window.locator('[data-slot="dialog-close"]').click()
+  await fresh.getByRole('button', { name: words.proceed }).click()
+
+  // The tour holds (D-63): no tip, the page in view, the lock on.
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  const url = page.url()
+  await groups.first().getByRole('link').first().click()
+  expect(page.url()).toBe(url)
+  await settle(page)
+  await shot(page, `${prefix}-notifications-hold`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
+  // The whole first run, the conversation in 功能设置 and version 2 built twice (D-63).
+  test.setTimeout(300_000)
   const { context, page } = await openCell(browser, { width: 1440 }, '/')
   try {
     // Step 1: `/` opens the interview.
@@ -237,7 +389,27 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '4-notifications')
 
     // The tour goes on over the shell (D-60).
-    await shellTour(page, { proceed: '继续', back: '返回', settings: '功能设置', close: '关闭', zoomIn: '放大', zoomOut: '缩小', fit: '适应画面' }, '5')
+    await shellTour(
+      page,
+      {
+      proceed: '继续',
+      back: '返回',
+      settings: '功能设置',
+      close: '关闭',
+      zoomIn: '放大',
+      zoomOut: '缩小',
+      fit: '适应画面',
+      chip: '把同类型通知放在一起',
+      answers: ['对，按功能分。', '就这样排，待我确认的单独放最上面。'],
+      asks: ['你是想按它们来自的功能分组吗？', '几组之间怎么排？'],
+      change: '修改「通知」的流程',
+      accept: '接受',
+      building: '正在生成新的流程…',
+      step: '按功能分组',
+      groups: ['预约（3）', '商品与库存（2）', '顾客与宠物（1）', '排班（1）', '邮件（1）'],
+    },
+      '5',
+    )
 
     // Onboarding is shown once: after a reload `/` goes to 通知.
     await page.goto('/')
@@ -252,6 +424,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
 
 // At 1440: at 1024 the English 返回上一步 (Back a step) covers 发送 on step 1 — a defect of D-57's corner, listed, not this flow's.
 test('onboarding — w1440-100-dark-en: the tour over the shell in English and dark, with reduced motion (D-60)', async ({ browser }) => {
+  test.setTimeout(300_000)
   const { context, page } = await openCell(browser, { width: 1440, theme: 'dark', locale: 'en' }, '/', { reducedMotion: true })
   const tipThen = async (id: string, target: string) => {
     await expect(page.locator(`[data-guide-tip="${id}"]`)).toBeVisible()
@@ -265,7 +438,27 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await tipThen('next', '[data-guide="profession-next"] button')
     await tipThen('confirm', '[data-guide="modules-confirm"]')
     await tipThen('finish', '[data-guide="accounts-finish"]')
-    await shellTour(page, { proceed: 'Continue', back: 'Back', settings: 'Feature settings', close: 'Close', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to view' }, 'en-dark')
+    await shellTour(
+      page,
+      {
+      proceed: 'Continue',
+      back: 'Back',
+      settings: 'Feature settings',
+      close: 'Close',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      fit: 'Fit to view',
+      chip: 'Put notifications of the same kind together',
+      answers: ['Yes, by feature.', 'Order them like that, and keep what waits for me on its own at the top.'],
+      asks: ['Do you want them grouped by the feature they come from?', 'How should the groups be ordered?'],
+      change: 'Change the Notifications process',
+      accept: 'Accept',
+      building: 'Building the new process…',
+      step: 'Group by feature',
+      groups: ['Appointments (3)', 'Products and stock (2)', 'Clients and pets (1)', 'Shifts (1)', 'Mail (1)'],
+    },
+      'en-dark',
+    )
   } finally {
     await context.close()
   }

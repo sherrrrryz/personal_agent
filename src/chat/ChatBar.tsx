@@ -1,5 +1,5 @@
 import { Maximize2Icon } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/actions'
@@ -7,7 +7,9 @@ import { ChatComposer, ChatMessageList } from '@/components/chat'
 import { Collapsible, CollapsibleContent } from '@/components/containers'
 import { toast } from '@/components/feedback'
 import { useLocale, useT } from '@/i18n'
-import { findConversation, findTopic, suggestedPrompts, useRuntimeState, type Conversation } from '@/runtime'
+import { prefersReducedMotion } from '@/lib/reduced-motion'
+import { chatScript, findConversation, findTopic, suggestedPrompts, useRuntimeState, type ChatContext, type Conversation } from '@/runtime'
+import { useBesideWindow, useShellTour } from '@/shell'
 
 import { MessageAttachmentBlock } from './attachments'
 import { ConversationPersistence } from './ConversationPersistence'
@@ -47,7 +49,10 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
   const { locale } = useLocale()
   const state = useRuntimeState()
   const navigate = useNavigate()
-  const { text, setText, sending, send, retry } = useSend(screen.context)
+  // Beside 功能设置 (D-62) the bar offers what fits there (D-63).
+  const besideWindow = useBesideWindow()
+  const context: ChatContext = besideWindow ? { ...screen.context, window: 'settings' } : screen.context
+  const { text, setText, sending, send, retry } = useSend(context)
   const [panel, setPanel] = useState<OpenPanel | null>(null)
   const region = useRef<HTMLElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
@@ -62,7 +67,48 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
   // Offered while nothing is typed; a prompt already asked in the open conversation is not offered again.
   const asked = new Set(conversation?.messages.map((message) => message.script))
   const suggestions =
-    text === '' && !sending ? suggestedPrompts(state, screen.context).filter((script) => !asked.has(script.id)) : []
+    text === '' && !sending ? suggestedPrompts(state, context).filter((script) => !asked.has(script.id)) : []
+
+  // The guided tour's conversation (D-63): once the answer before has arrived, her next words type
+  // themselves into the field, a character a frame — at once with reduced motion — as onboarding's do
+  // (D-48). `typed` marks the field done, and the tour then points at 发送.
+  const tour = useShellTour()
+  const words = tour?.type
+  const scripted = words && !sending ? (chatScript(words)?.prompt[locale] ?? null) : null
+  const [typed, setTyped] = useState<string | null>(null)
+  useEffect(() => {
+    if (scripted === null) return
+    const characters = Array.from(scripted)
+    const still = prefersReducedMotion()
+    let shown = 0
+    let frame = 0
+    const type = () => {
+      shown = still ? characters.length : shown + 1
+      setText(characters.slice(0, shown).join(''))
+      if (shown < characters.length) frame = requestAnimationFrame(type)
+      else setTyped(scripted)
+    }
+    frame = requestAnimationFrame(type)
+    return () => {
+      cancelAnimationFrame(frame)
+      setTyped(null)
+    }
+  }, [scripted, setText])
+  // When the tour moves off a step that typed her words — 返回 to the step before — what it typed goes
+  // with it, unless it is on its way as a message (that one empties itself once answered).
+  const sendingNow = useRef(sending)
+  // A layout effect: kept up to date as the send commits, before the tour moves on (a timeout after the click).
+  useLayoutEffect(() => {
+    sendingNow.current = sending
+  }, [sending])
+  useEffect(() => {
+    if (!words) return
+    const prompts = chatScript(words)?.prompt
+    return () => {
+      if (sendingNow.current || !prompts) return
+      setText((current) => (current !== '' && (prompts['zh-CN'].startsWith(current) || prompts.en.startsWith(current)) ? '' : current))
+    }
+  }, [words, setText])
 
   // The panel grows as the answer arrives. In a window too small for the header, `main` and the
   // bar together the shell scrolls as a whole, and the growth would push the composer she is
@@ -117,8 +163,15 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape collapses the disclosure from anywhere inside the region
-    <section ref={region} aria-label={t('bar.label')} className={barClass} onKeyDown={onKeyDown}>
-      <Collapsible open={open !== null}>
+    <section
+      ref={region}
+      aria-label={t('bar.label')}
+      className={barClass}
+      onKeyDown={onKeyDown}
+      data-guide-typed={typed !== null && typed === text ? '' : undefined}
+    >
+      {/* The guided tour folds the panel away while it shows the window's canvas and the page (D-63). */}
+      <Collapsible open={open !== null && tour?.panel !== false}>
         <CollapsibleContent>
           {open && conversation && (
             <InPlacePanel
@@ -139,7 +192,7 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
         <ul aria-label={t('bar.suggestions')} className="flex min-w-0 flex-wrap gap-2">
           {suggestions.map((script) => (
             <li key={script.id} className="min-w-0">
-              <Button variant="secondary" size="sm" onClick={() => onSend(script.prompt[locale])}>
+              <Button variant="secondary" size="sm" data-suggestion={script.id} onClick={() => onSend(script.prompt[locale])}>
                 {script.prompt[locale]}
               </Button>
             </li>

@@ -1,6 +1,6 @@
 // The app shell (spec part 2 § Shell): single-use compositions, not registry
 // components. `Shell` is the layout line of `src/app/RootLayout.tsx`.
-export { useChatBarWindow } from './chat-bar-window'
+export { useBesideWindow, useChatBarWindow } from './chat-bar-window'
 export { modulePath } from './crumbs'
 export { useShellHeaderSlot } from './header-slot'
 export { useCameFrom } from './in-app-history'
@@ -9,3 +9,5 @@ export { chromeOf } from './route'
 export type { ShellChrome, ShellHandle } from './route'
 export { Shell } from './Shell'
 export type { ShellSlots } from './slots'
+export { ShellTourContext, useShellTour } from './tour'
+export type { ShellTour } from './tour'

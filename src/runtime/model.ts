@@ -140,6 +140,12 @@ export type WorkflowVersion = {
   reason: Text
   nodes: WfNode[]
   edges: WfEdge[]
+  /**
+   * What the AI did to build this version from the one before, in order — the
+   * canvas plays them, one at a time, as it draws the new version when she has
+   * just approved it in view (D-63). Absent: the version is drawn at once.
+   */
+  steps?: Text[]
 }
 
 /** A change the AI proposes to a workflow and the user has not yet approved (the diff of `s4`). */
@@ -149,6 +155,8 @@ export type WorkflowDraft = {
   edges: WfEdge[]
   /** The proposal that carries the approval, if one does. */
   proposalId?: string
+  /** What building it takes, carried to the version it becomes (`WorkflowVersion.steps`, D-63). */
+  steps?: Text[]
 }
 
 export type Workflow = {
@@ -389,8 +397,11 @@ export type RuntimeState = Snapshot & {
 /** The view of a module the chat bar is used on. */
 export type ModuleView = 'page' | 'workflow' | 'memory' | 'child'
 
-/** Where a message is sent from. */
-export type ChatContext = { moduleId?: string; view?: ModuleView }
+/**
+ * Where a message is sent from. `window`: a window over the screen keeps the
+ * chat bar in use — 功能设置 (D-62); the bar offers what fits there (D-63).
+ */
+export type ChatContext = { moduleId?: string; view?: ModuleView; window?: 'settings' }
 
 /** What a sub-module is built from when a scripted conversation becomes persistent. */
 export type SubModuleTemplate = {
@@ -432,6 +443,12 @@ export type ChatScript = {
   /** Narrows where it applies — the workflow editor of one module, say. */
   where?: (state: Snapshot, context: ChatContext) => boolean
   /**
+   * A later turn of a conversation (D-63): answered only as the next message of
+   * a conversation whose last reply is this script's; never offered as a
+   * suggestion — she says it in answer to the AI's question.
+   */
+  follows?: string
+  /**
    * What the AI does before it answers, in order — shown one at a time while
    * the reply is replayed, kept with the answer afterwards. Only what the
    * story already says it does (`IA-MAP.md` § Prototype flows).
@@ -451,6 +468,12 @@ export type ChatScript = {
    * its tables. The topic's summary is written when it is done, not before.
    */
   followUp?: ChatReplyPart
+  /**
+   * A change to a workflow that waits for the proposal's approval (D-63): it
+   * becomes the workflow's `proposed` draft, carried by the proposal, whose
+   * `onAccept` is `approveWorkflowChange`.
+   */
+  workflowChange?: (state: Snapshot, context: ChatContext) => { workflowId: string; draft: Omit<WorkflowDraft, 'proposalId'> } | null
 }
 
 /** The part of a script a reply plays: its steps, its text and what the text carries. */

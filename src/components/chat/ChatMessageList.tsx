@@ -117,7 +117,9 @@ const statusClass =
 const traceTitleClass = 'text-clip wrap-anywhere'
 
 // Message text: her line breaks kept, a long word or address broken rather than pushed past the edge.
-const textClass = 'min-w-0 whitespace-pre-wrap wrap-anywhere'
+// `overflow-visible`: under `pre-wrap` the space at the end of a wrapped line hangs past the line, and the
+// kit bubble's `overflow-hidden` then cut that (invisible) space — read as clipped text (UI-PITFALLS § 5).
+const textClass = 'min-w-0 overflow-visible whitespace-pre-wrap wrap-anywhere'
 
 // The kit's scroller fills its parent. In a parent of limited height that is a flex column the
 // list takes the room that is left and scrolls inside; anywhere else it is as tall as its

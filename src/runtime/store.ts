@@ -167,6 +167,13 @@ export type Runtime = {
    * not a runtime action of the product.
    */
   restart(): void
+  /**
+   * Puts back a state read earlier with `getState` — the guided tour's 返回,
+   * which plays a step again from the story as it stood when the step began
+   * (D-63). Keeps the current `epoch`: what is on screen stays open. A device
+   * control, not a runtime action of the product.
+   */
+  restore(earlier: RuntimeState): void
 }
 
 function browserStorage(): StorageLike | null {
@@ -349,6 +356,10 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     restart() {
       for (const key of Object.values(storageKeys)) keep(key, null)
       enter({ scene: sceneIds[0], half: 'pending' }, { onboarded: false, pins: {} })
+    },
+    restore(earlier) {
+      state = { ...structuredClone(earlier), epoch: state.epoch }
+      for (const listener of [...listeners]) listener()
     },
   }
 }

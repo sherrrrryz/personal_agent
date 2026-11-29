@@ -21,6 +21,12 @@
         "$value": "{duration.300}",
         "$description": "The pause between a whole text and each thing it carries: the table, then the proposal."
       }
+    },
+    "build": {
+      "step": {
+        "$value": "{duration.1000}",
+        "$description": "Each step of the AI building a workflow version on the canvas after she approves it (D-63): the canvas plays its steps this far apart."
+      }
     }
   }
 }

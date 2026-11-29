@@ -50,6 +50,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-canvas: var(--canvas);
+  --color-today: var(--today);
   --color-backdrop-from: var(--backdrop-from);
   --color-backdrop-via: var(--backdrop-via);
   --color-backdrop-to: var(--backdrop-to);
@@ -202,4 +203,14 @@
     filter: none;
     @apply opacity-50;
   }
+}
+
+/*
+ * The guide's tip stands over the chat bar (D-63): beside 功能设置 the bar's
+ * row rises over the kit's overlays (`z-60`, D-62), and the tip on its
+ * suggestion, 发送 or 接受 — the kit tooltip's positioner, `z-50` — would be
+ * drawn under it. The positioner that holds a guide tip goes one step higher.
+ */
+:has(> [data-slot="tooltip-content"][data-guide-tip]) {
+  @apply z-70;
 }
