@@ -70,7 +70,7 @@ const definition: ModuleDefinition = {
         title: t('shifts.rota.title'),
         span: 'full',
         props: {
-          range: { kind: 'week', start: monday, days: 7 },
+          range: { kind: 'week', start: monday, days: 7, today: datePart(view.storyTime) },
           resources: Object.entries(staff).map(([id, name]) => ({ id, label: name[locale] })),
           slots: rota.map((row) => {
             const start = String(row.cells.start)

@@ -124,6 +124,7 @@ history of this file.
 | Semantic | `font.family.sans` → `font.stack.sans` | All text, both locales |
 | Semantic | `color.surface-frosted`, `color.surface-frosted-shadow` (light and dark) · `surface.frosted.blur`, `surface.frosted.shadow.blur` | The frosted surface (D-47): ours, not shadcn/ui's — § Frosted surface |
 | Semantic | `color.canvas` → `color.warm.100` (light) · `color.warm.950` (dark) | The app's backdrop (D-50): the floating sidebar and the cards stand on it; a step darker than `card` in light, the page colour in dark (raised surfaces get lighter). Ours, not shadcn/ui's. Used once, by `SidebarProvider` (`bg-canvas`) |
+| Semantic | `color.today` → `color.yellow.50` (light) · `color.yellow.950` (dark) | Today's row in `block.schedule` (D-65, owner: “今天的一行整体加一个淡黄色的底色”): a pale yellow behind every cell of the row, a deep one in dark. Never the only sign — the date says 今天. Ours, not shadcn/ui's. Primitive `color.yellow.50`, `.950` added for it. Used once, by `ScheduleBlock` (`bg-today`). The schedule's header row takes the existing `muted` role (a subdued ground, its purpose), not a new one |
 | Primitive | `color.peach.50`, `.950` · `color.lilac.50`, `.950` (D-54) | The two ends of the onboarding backdrop gradient, light and dark (§ Backdrop) |
 | Semantic | `color.backdrop-from`, `color.backdrop-via`, `color.backdrop-to` (light and dark) | The onboarding backdrop (D-54): ours, not shadcn/ui's — § Backdrop |
 | Primitive | `duration.120` · `.300` · `.500` · `.1200` (ms) | Lengths of time, `$type: duration`, `{ value, unit: "ms" }`; named by their value. Added by package K1 (D-45) — the first motion values of our own |
@@ -227,8 +228,9 @@ again.
 
 Roles of ours that shadcn/ui does not have are not rows here — they have no
 stock value: the frosted surface (§ Frosted surface, D-47), `color.canvas`
-(D-50) and the onboarding backdrop's `color.backdrop-from`, `-via`, `-to`
-(§ Backdrop, D-54). No stock role changed with D-54.
+(D-50), the onboarding backdrop's `color.backdrop-from`, `-via`, `-to`
+(§ Backdrop, D-54) and `color.today` (D-65). No stock role changed with D-54
+or D-65.
 
 **D-50 — warm whites and greys** (owner: “让界面的白/灰都偏暖”). Every role
 that pointed at a step of the stock `neutral` ramp now points at the step of

@@ -60,8 +60,14 @@ const columnClass = 'row-span-full min-w-0 grid-rows-subgrid @md:min-w-48'
 // A row's line: very light, above every day but the first row of names.
 const rowLine = 'border-t border-border/50'
 
-// The name heading a column.
-const nameClass = 'px-3 pb-3 font-medium wrap-anywhere'
+// The name heading a column, on the header row's darker ground (D-65), which
+// runs unbroken across the row because the columns stand without a gap.
+const nameClass = 'bg-muted px-3 py-3 font-medium wrap-anywhere'
+
+// Today's row (D-65): every cell of it, the date's included, on the pale
+// `today` ground. Never the only sign — the date says 今天.
+const todayClass = 'bg-today'
+const dayTint = (day: string, today: string | undefined) => (day === today ? todayClass : '')
 
 // Each cell is a size container: its entries' actions stay under the text. (A
 // size container cannot be a subgrid, so it is the cell, not the column.)
@@ -75,14 +81,21 @@ const dayFormat = { weekday: 'short', month: 'short', day: 'numeric' } as const
  * resource's cell, out of sight — so the order stays a person, then their
  * days, and this column is hidden from it.
  */
-function DayColumn({ days }: { days: string[] }) {
+function DayColumn({ days, today }: { days: string[]; today?: string }) {
+  const t = useT('data-blocks')
   const format = useFormat()
   return (
     <div aria-hidden="true" data-slot="schedule-days" className="row-span-full grid grid-rows-subgrid">
       <span className={nameClass} />
       {days.map((day) => (
-        <p key={day} data-day={day} className={`${rowLine} px-3 py-3 text-sm font-medium whitespace-nowrap text-muted-foreground`}>
+        <p
+          key={day}
+          data-day={day}
+          data-today={day === today ? '' : undefined}
+          className={`${rowLine} ${dayTint(day, today)} px-3 py-3 text-sm font-medium whitespace-nowrap text-muted-foreground`}
+        >
           {format.date(toDate(day), dayFormat)}
+          {day === today && <span className="ms-1 text-foreground">{t('schedule.today')}</span>}
         </p>
       ))}
     </div>
@@ -92,6 +105,7 @@ function DayColumn({ days }: { days: string[] }) {
 type ColumnProps = {
   resource: ScheduleBlockProps['resources'][number]
   days: string[]
+  today?: string
   slots: Slot[]
   changes: BlockChanges
   visibility: string
@@ -99,7 +113,7 @@ type ColumnProps = {
 }
 
 /** One resource: its name, then a cell per day with its slots in order of time; the day is named when the range has several. */
-function ResourceColumn({ resource, days, slots, changes, visibility, onAction }: ColumnProps) {
+function ResourceColumn({ resource, days, today, slots, changes, visibility, onAction }: ColumnProps) {
   const t = useT('data-blocks')
   const format = useFormat()
   const labelId = useId()
@@ -113,11 +127,13 @@ function ResourceColumn({ resource, days, slots, changes, visibility, onAction }
         const ofDay = slots.filter((slot) => datePart(slot.start) === day)
         const dayId = `${labelId}-${day}`
         return (
-          <div key={day} data-day={day} className={cellClass}>
+          <div key={day} data-day={day} data-today={day === today ? '' : undefined} className={`${cellClass} ${dayTint(day, today)}`}>
             {days.length > 1 && (
               // The date column on the left shows the day; here it names the cell's list for assistive technology.
               <p id={dayId} className="sr-only">
-                {format.date(toDate(day), dayFormat)}
+                {day === today
+                  ? t('schedule.day.today', { date: format.date(toDate(day), dayFormat) })
+                  : format.date(toDate(day), dayFormat)}
               </p>
             )}
             {ofDay.length === 0 ? (
@@ -134,6 +150,8 @@ function ResourceColumn({ resource, days, slots, changes, visibility, onAction }
                     badges={slot.badges}
                     actions={slot.actions}
                     href={slot.href}
+                    avatar={slot.avatar}
+                    avatarAt="title"
                     change={changes[slot.id]}
                     onAction={onAction}
                   />
@@ -210,15 +228,16 @@ export function ScheduleBlock({ props, changes, state, onAction }: BlockComponen
           aria-label={t('schedule.region', { range: rangeText })}
           tabIndex={0}
           data-slot="schedule-scroller"
-          className={`overflow-x-auto rounded-md border pt-3 ${focusRing}`}
+          className={`overflow-x-auto rounded-md border ${focusRing}`}
         >
           <div data-slot="schedule-grid" className={gridClass} style={gridTracks(days.length)}>
-            {days.length > 1 && <DayColumn days={days} />}
+            {days.length > 1 && <DayColumn days={days} today={range.today} />}
             {resources.map((resource, index) => (
               <ResourceColumn
                 key={resource.id}
                 resource={resource}
                 days={days}
+                today={range.today}
                 slots={drawn.filter((slot) => slot.resourceId === resource.id)}
                 changes={changes}
                 visibility={index === selected ? shown.always : index === neighbour ? shown.fromMd : shown.from2xl}

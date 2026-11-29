@@ -18,6 +18,8 @@ const messages = {
   'schedule.resource.label': 'Showing',
   'schedule.slot.time': '{start} – {end}',
   'schedule.none': 'Nothing scheduled',
+  'schedule.today': 'Today',
+  'schedule.day.today': '{date}, today',
 
   'demo.pick': 'State of the card',
   'demo.state.ready': 'Ready',

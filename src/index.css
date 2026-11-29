@@ -50,6 +50,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-canvas: var(--canvas);
+  --color-today: var(--today);
   --color-backdrop-from: var(--backdrop-from);
   --color-backdrop-via: var(--backdrop-via);
   --color-backdrop-to: var(--backdrop-to);

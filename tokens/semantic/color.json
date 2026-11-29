@@ -37,6 +37,10 @@
       "$value": "{color.warm.100}",
       "$description": "The app's backdrop behind the floating sidebar and the cards (D-50): a step darker than `card` in light, so a card stands on it. Text never sits on it directly but in a card or the shell's bars."
     },
+    "today": {
+      "$value": "{color.yellow.50}",
+      "$description": "Background of today's row in a schedule (D-65, owner: “今天的一行整体加一个淡黄色的底色”): pale yellow behind the row's cells. Never the only sign: the row's date says 今天. Text on it is the row's own role (foreground, muted-foreground)."
+    },
     "backdrop-from": {
       "$value": "{color.peach.50}",
       "$description": "Start of the onboarding backdrop (D-54): a light gradient from the top start corner (from → via → to). Used only by the `surface-backdrop` class in src/index.css. Text never sits on it directly but in the page's own surfaces and the frosted bars."

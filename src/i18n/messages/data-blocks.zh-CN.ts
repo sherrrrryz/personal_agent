@@ -14,6 +14,8 @@ const messages: Translation<typeof en> = {
   'schedule.resource.label': '当前显示',
   'schedule.slot.time': '{start} – {end}',
   'schedule.none': '没有安排',
+  'schedule.today': '今天',
+  'schedule.day.today': '{date}，今天',
 
   'demo.pick': '卡片的状态',
   'demo.state.ready': '就绪',
