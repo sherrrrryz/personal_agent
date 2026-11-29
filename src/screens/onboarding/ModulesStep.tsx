@@ -1,12 +1,14 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/actions'
 import { DataState, Skeleton } from '@/components/feedback'
 import { Inline, Page, Stack } from '@/components/layout'
 import { useT } from '@/i18n'
+import { toast } from '@/components/feedback'
 import { blockingAccount, useActions, useResource, useRuntime } from '@/runtime'
 
+import { useGuide } from './guide-steps'
 import { ModuleSet } from './ModuleSet'
 import { onboardingPaths, settingsPaths, useReentry } from './paths'
 
@@ -15,6 +17,12 @@ import { onboardingPaths, settingsPaths, useReentry } from './paths'
  * rename, trim and extend, then 确认并生成. In re-entry mode (D-36) confirming
  * applies the set and returns to `settings.profession`; step 3 follows only
  * when a module of the set draws on an account that is not connected.
+ *
+ * In a first run the set is the scripted one (D-58, `ModuleSet` `demo`):
+ * 移除 is refused and 添加功能 adds nothing; the guided tour (D-57) points at
+ * one row's 移除, then 添加功能, then 确认并生成 — not while 添加功能's dialog
+ * is open. 返回上一步 closes that dialog, so each step plays as it began.
+ * Re-entry from settings edits her real set, as before.
  */
 export function ModulesStep() {
   const [attempt, setAttempt] = useState(0)
@@ -29,6 +37,17 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
   const { reentry, to } = useReentry()
   const reasonId = useId()
   const answer = useResource({ kind: 'modules' })
+  const [adding, setAdding] = useState(false)
+
+  // The tour's 返回上一步 (D-57): each step on this page begins with no dialog and no toast open.
+  const { onRewind } = useGuide()
+  useEffect(() => {
+    onRewind(() => {
+      setAdding(false)
+      toast.dismiss()
+    })
+    return () => onRewind(null)
+  }, [onRewind])
 
   const loaded = answer.state === 'ready' || answer.state === 'long' || answer.state === 'empty'
   const modules = loaded ? answer.data.filter((module) => module.kind === 'profession') : []
@@ -73,12 +92,19 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
         error={t('modules.error.body')}
         onRetry={onRetry}
       >
-        <ModuleSet modules={modules} rows="card" />
+        <ModuleSet modules={modules} rows="card" demo={!reentry} adding={adding} onAddingChange={setAdding} />
       </DataState>
       <Stack gap="sm">
         {/* The primary action first in the page's order; 上一步 follows it. */}
         <Inline gap="sm">
-          <Button disabled={blocked} focusableWhenDisabled aria-describedby={loaded && blocked ? reasonId : undefined} onClick={confirm}>
+          <Button
+            disabled={blocked}
+            focusableWhenDisabled
+            aria-describedby={loaded && blocked ? reasonId : undefined}
+            // The tour's last target (D-58), once 添加功能's dialog is closed.
+            data-guide={adding ? undefined : 'modules-confirm'}
+            onClick={confirm}
+          >
             {t('modules.confirm')}
           </Button>
           <Button variant="secondary" onClick={() => navigate(to(onboardingPaths.profession))}>

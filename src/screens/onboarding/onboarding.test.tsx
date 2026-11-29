@@ -127,43 +127,31 @@ describe('onboarding, the first run (B-14)', () => {
       expect(row).toHaveTextContent(set[index].description['zh-CN'])
     })
 
-    // Rename.
-    await userEvent.click(screen.getByRole('button', { name: '重命名「排班」' }))
-    const name = within(await screen.findByRole('dialog', { name: '重命名功能' })).getByRole('textbox', { name: '名称' })
-    await userEvent.clear(name)
-    await userEvent.type(name, '员工排班{Enter}')
-    await waitFor(() => expect(rows()[3]).toHaveTextContent('员工排班'))
+    // The guided tour goes on (D-58): 移除 on the first row is refused, and the toast says why.
+    await userEvent.click(screen.getByRole('button', { name: '移除「预约」' }))
+    expect(await screen.findByText('「预约」不能移除，移除会影响后续流程。')).toBeInTheDocument()
+    expect(rows()).toHaveLength(4)
 
-    // Remove, then undo from the toast.
-    await userEvent.click(screen.getByRole('button', { name: '移除「商品与库存」' }))
-    await waitFor(() => expect(rows()).toHaveLength(3))
-    await userEvent.click(await screen.findByRole('button', { name: '撤销' }))
-    await waitFor(() => expect(rows()).toHaveLength(4))
-    expect(rows()[2]).toHaveTextContent('商品与库存')
-
-    // Add.
+    // 添加功能 is a demonstration: the dialog says so, and saving adds nothing.
     await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
     const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
+    expect(add.getByText('这里只是一个小展示：你填写的内容不会添加新的功能。')).toHaveClass('sr-only')
     await userEvent.type(add.getByRole('textbox', { name: '名称' }), '寄养')
     await userEvent.type(add.getByRole('textbox', { name: '它要做什么' }), '记录寄养的狗和天数。')
     await userEvent.click(add.getByRole('button', { name: '保存' }))
-    await waitFor(() => expect(rows()).toHaveLength(5))
-    expect(rows()[4]).toHaveTextContent('寄养')
-    expect(rows()[4]).toHaveTextContent('记录寄养的狗和天数。')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(rows()).toHaveLength(4)
+    expect(runtime.getState().modules.some((module) => module.custom)).toBe(false)
     expect(await axe(container)).toHaveNoViolations()
 
     await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
 
-    // Step 3: a connection is simulated, and says so.
+    // Step 3: the tour's last step is 完成 (D-59) — 更多 and 连接 wait (connecting is tested without the tour below).
     await heading('连接账号')
     expect(screen.getByText('第 3 步，共 3 步')).toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('button', { name: /更多/ }))
-    await userEvent.click(await screen.findByRole('button', { name: '连接「Figma」' }))
-    const dialog = await screen.findByRole('dialog', { name: '连接「Figma」' })
-    expect(dialog).toHaveTextContent('原型：模拟授权')
-    await userEvent.click(within(dialog).getByRole('button', { name: '模拟连接' }))
-    await waitFor(() => expect(runtime.getState().accounts.find((account) => account.id === 'figma')?.status).toBe('connected'))
-    expect(container.querySelector('[data-account="figma"]')).toHaveTextContent('已连接')
+    await userEvent.click(await screen.findByRole('button', { name: '更多（12）' }))
+    expect(screen.queryByRole('button', { name: '连接「Figma」' })).toBeNull()
+    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
 
     // 完成 lands on 通知.
@@ -224,6 +212,37 @@ describe('onboarding, the first run (B-14)', () => {
 
     open('/onboarding/modules', { search: '?preview=long' })
     await waitFor(() => expect(rows()).toHaveLength(12))
+  })
+
+  it('step 2 after the tour (D-58): 重命名 works, 移除 is refused, 添加功能 adds nothing however it closes', async () => {
+    const { runtime } = open('/onboarding/modules')
+    await heading('你的功能')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    const before = runtime.getState().modules.filter((module) => module.kind === 'profession').length
+
+    await userEvent.click(screen.getByRole('button', { name: '重命名「排班」' }))
+    const name = within(await screen.findByRole('dialog', { name: '重命名功能' })).getByRole('textbox', { name: '名称' })
+    await userEvent.clear(name)
+    await userEvent.type(name, '员工排班{Enter}')
+    await waitFor(() => expect(rows()[3]).toHaveTextContent('员工排班'))
+
+    // Any row: refused, the row stays, and there is no 撤销.
+    await userEvent.click(screen.getByRole('button', { name: '移除「商品与库存」' }))
+    expect(await screen.findByText('「商品与库存」不能移除，移除会影响后续流程。')).toBeInTheDocument()
+    expect(rows()).toHaveLength(4)
+    expect(screen.queryByRole('button', { name: '撤销' })).toBeNull()
+
+    // Saved with Enter, closed with Escape, closed with 取消: never a new module.
+    for (const close of ['{Enter}', '{Escape}', 'cancel'] as const) {
+      await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+      const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
+      await userEvent.type(add.getByRole('textbox', { name: '名称' }), close === 'cancel' ? '寄养' : `寄养${close}`)
+      if (close === 'cancel') await userEvent.click(add.getByRole('button', { name: '取消' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(rows()).toHaveLength(4)
+    }
+    expect(runtime.getState().modules.filter((module) => module.kind === 'profession')).toHaveLength(before)
+    expect(screen.queryByText(/已添加/)).toBeNull()
   })
 
   it('step 3 in its states: reading, a failed authorisation on the row, no account needed, the usual list', async () => {
@@ -289,8 +308,17 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await heading('你的功能')
     expect(router.state.location.search).toBe('?from=settings')
 
+    // Re-entry edits her real set (D-58 holds for the first run only): remove, then undo from the toast.
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    await userEvent.click(screen.getByRole('button', { name: '移除「商品与库存」' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    await userEvent.click(await screen.findByRole('button', { name: '撤销' }))
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(rows()[2]).toHaveTextContent('商品与库存')
+
     await userEvent.click(await screen.findByRole('button', { name: '添加功能' }))
     const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
+    expect(add.queryByText('这里只是一个小展示：你填写的内容不会添加新的功能。')).toBeNull()
     await userEvent.type(add.getByRole('textbox', { name: '名称' }), '寄养{Enter}')
     await waitFor(() => expect(rows()).toHaveLength(5))
 
@@ -353,6 +381,72 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // From the first step, back to the welcome.
     await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
     expect(await screen.findByRole('dialog', { name: '欢迎体验 Personal Agent' })).toBeInTheDocument()
+  })
+
+  it('the guided tour on steps 2 and 3 (D-58, D-59): 移除, 添加功能, 确认并生成, 完成 in turn; 返回上一步 crosses back a page', async () => {
+    const { router } = open('/onboarding/profession')
+    await closeWelcome()
+    await interview()
+    await userEvent.click(nextButton()!)
+    await heading('你的功能')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    const dialog = () => screen.queryByRole('dialog')
+
+    // The lock: 重命名, another row's 移除, 添加功能 and 确认并生成 do nothing yet.
+    await userEvent.click(screen.getByRole('button', { name: '重命名「排班」' }))
+    await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+    expect(dialog()).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: '移除「排班」' }))
+    await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
+    expect(screen.queryByText(/不能移除/)).toBeNull()
+    expect(router.state.location.pathname).toBe('/onboarding/modules')
+
+    // The first row's 移除 is the target: refused, and the tour moves on to 添加功能.
+    await userEvent.click(screen.getByRole('button', { name: '移除「预约」' }))
+    expect(await screen.findByText('「预约」不能移除，移除会影响后续流程。')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+    // Its dialog stays usable while the tour runs: she can type, and close it.
+    const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
+    await userEvent.type(add.getByRole('textbox', { name: '名称' }), '寄养')
+    expect(add.getByRole('textbox', { name: '名称' })).toHaveValue('寄养')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(rows()).toHaveLength(4)
+
+    // 返回上一步 from 确认并生成: 添加功能 again; again: 移除 again (添加功能 is locked once more).
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+    expect(dialog()).toBeNull()
+
+    // Once more: back across to step 1, the summary with 下一步, which leads on again.
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await heading('先聊聊你的工作')
+    await waitFor(() => expect(nextButton()).toBeInTheDocument())
+    await userEvent.click(nextButton()!)
+    await heading('你的功能')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    await userEvent.click(screen.getByRole('button', { name: '移除「预约」' }))
+    await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: '添加功能' })).getByRole('button', { name: '取消' }))
+    await waitFor(() => expect(dialog()).toBeNull())
+
+    // 确认并生成 leads on to step 3, where the tour points at 完成 (D-59): 更多 waits.
+    await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
+    await heading('连接账号')
+    await userEvent.click(await screen.findByRole('button', { name: '更多（12）' }))
+    expect(screen.queryByRole('list', { name: '更多（12）' })).toBeNull()
+
+    // 返回上一步 crosses back to 确认并生成, which leads to step 3 again.
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await heading('你的功能')
+    await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
+    await heading('连接账号')
+
+    // 完成 leaves onboarding, and the tour ends there.
+    await userEvent.click(screen.getByRole('button', { name: '完成' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
   })
 
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {

@@ -150,8 +150,23 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   **返回上一步** (`GuideBack`): while the tour runs, frosted like the ⋯
   button and beside it; one step back, which the screen plays again (it
   hands the guide how to put itself back: `onRewind`); from the first step,
-  back to the welcome. So far the tour covers the interview: the four 发送
-  and 下一步; then, on step 3, 完成 (D-59), which leaves onboarding and ends it.
+  back to the welcome. A step back onto the other page waits for that
+  page's screen to mount and hand over its rewinder. While the tour runs, a
+  dialog it opened is usable too, its backdrop included
+  (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
+  covers 返回上一步, so a press there first closes the dialog. So far the
+  tour covers the interview — the four 发送 and 下一步 — and step 2 (D-58):
+  移除 on the first row, 添加功能, then 确认并生成 (its tip waits while
+  添加功能's dialog is open), which leaves the page; then step 3 (D-59):
+  完成, which leaves onboarding and ends the tour.
+- **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
+  step 2 of a first run — not on re-entry, not in settings — 移除 is refused
+  with a warning toast that says why (one at a time, `id`), and 添加功能
+  opens its dialog as a demonstration: a bubble beside it (`PointingTip`, the
+  guide's held-open `Tooltip`, side `right` — below the dialog where the
+  window is too narrow, as at 1024 px — arrow on the dialog) says no
+  feature will be added, the dialog says the same in an `sr-only` line, and
+  no way of closing it adds a module. 重命名 works as before.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
   `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
