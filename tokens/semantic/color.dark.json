@@ -34,6 +34,7 @@
     "sidebar-border": { "$value": "{color.white-alpha.10}" },
     "sidebar-ring": { "$value": "{color.warm.500}" },
     "canvas": { "$value": "{color.warm.950}" },
+    "today": { "$value": "{color.yellow.950}" },
     "backdrop-from": { "$value": "{color.peach.950}" },
     "backdrop-via": { "$value": "{color.warm.950}" },
     "backdrop-to": { "$value": "{color.lilac.950}" },

@@ -66,8 +66,11 @@ export type TableBlockProps = {
 
 /** `block.schedule` — time slots by resource, over a day or a week. */
 export type ScheduleBlockProps = {
-  /** `start` is the first day (`2026-11-05`); a week shows `days` days from it. */
-  range: { kind: 'day' | 'week'; start: string; days: number }
+  /**
+   * `start` is the first day (`2026-11-05`); a week shows `days` days from it.
+   * `today`, when it is in the range, is named 今天 and its row is tinted (D-65).
+   */
+  range: { kind: 'day' | 'week'; start: string; days: number; today?: string }
   resources: Array<{ id: string; label: string }>
   slots: Array<{
     id: string
@@ -79,6 +82,8 @@ export type ScheduleBlockProps = {
     badges?: BlockBadge[]
     actions?: BlockAction[]
     href?: string
+    /** A portrait of who the slot is for (a pet, D-50), drawn before the title at its height (D-65). */
+    avatar?: string
   }>
 }
 

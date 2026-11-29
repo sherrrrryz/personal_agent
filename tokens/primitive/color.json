@@ -28,6 +28,12 @@
       "50": { "$value": { "colorSpace": "oklch", "components": [0.962,  0.02,  300] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.2,  0.028,  295] } }
     },
+    "yellow": {
+      "$type": "color",
+      "$description": "A pale and a deep yellow (D-65): today's row in a schedule, light (50) and dark (950). Step names follow the lightness of the warm ramp.",
+      "50": { "$value": { "colorSpace": "oklch", "components": [0.976,  0.04,  95] } },
+      "950": { "$value": { "colorSpace": "oklch", "components": [0.255,  0.04,  90] } }
+    },
     "white-alpha": {
       "$type": "color",
       "$description": "White at an opacity: the stock dark theme draws its borders this way. The step is the opacity in percent.",

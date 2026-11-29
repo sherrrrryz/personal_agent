@@ -1,7 +1,7 @@
 import type { PageBlock } from '@/blocks/types'
 import { appointmentStatus, blockKey, column, moduleId, tableId } from '@/fixtures/keys'
 import { addDays, addMinutes, datePart, numberCell, stringCell, tableOf, type ModuleDefinition } from '@/runtime'
-import { appointmentPath, minutesBetween, pageTools } from '@/screens/profession/page-tools'
+import { appointmentPath, minutesBetween, pageTools, petAvatar } from '@/screens/profession/page-tools'
 
 // `profession.appointments` 预约 (spec part 3 § Screens and flows): the week
 // ahead by groomer, every slot with its 预计 duration and what the estimate
@@ -79,7 +79,7 @@ const definition: ModuleDefinition = {
         title: t('appointments.schedule.title'),
         span: 'full',
         props: {
-          range: { kind: 'week', start: today, days: daysShown },
+          range: { kind: 'week', start: today, days: daysShown, today },
           resources: Object.entries(groomers).map(([id, name]) => ({ id, label: name[locale] })),
           slots: inRange.map((row) => {
             const start = stringCell(row, a.start) ?? today
@@ -93,6 +93,7 @@ const definition: ModuleDefinition = {
               start,
               end: addMinutes(start, spent(row)),
               title: tools.dogLabel(stringCell(row, a.dog) ?? ''),
+              avatar: petAvatar(stringCell(row, a.dog) ?? ''),
               meta: actual !== null ? `${meta} · ${t('appointments.slot.done', { duration: duration(actual) })}` : meta,
               badges: done ? [{ label: t('appointments.status.done') }] : [],
               href: appointmentPath(row.id),
