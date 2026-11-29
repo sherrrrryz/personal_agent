@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { createPortal } from 'react-dom'
+import { Link, MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import { Providers } from '@/app/Providers'
@@ -13,6 +14,7 @@ import { setMediaQuery } from '@/test/match-media'
 import { collectDefinitions, definitionOf } from './definitions'
 import { demoAccountId, demoFailures, demoModuleId, demoSnapshot, type DemoLastRun } from './demo-module'
 import { ModuleFrame } from './ModuleFrame'
+import { ModuleSettingsPanelsContext, type ModuleSettingsPanels } from './settings-panels'
 
 // R-14 of docs/specs/lofi-prototype-shell.md: the frame's run states, its two
 // sheets, 刷新 and the first row the four views share.
@@ -35,8 +37,31 @@ function Frame({ view }: { view: View }) {
   )
 }
 
+/**
+ * Stand-ins for the parts the app hands down (D-52): each links to its view
+ * from `basePath`; 流程 puts a button in its heading row, as 历史 is (D-61).
+ */
+const stubPanels: ModuleSettingsPanels = {
+  workflow: ({ basePath, actionsSlot }) => (
+    <>
+      {actionsSlot && createPortal(<button type="button">历史</button>, actionsSlot)}
+      <Link to={`${basePath}/workflow`}>流程的链接</Link>
+    </>
+  ),
+  memory: ({ basePath }) => <Link to={`${basePath}/memory`}>资料的链接</Link>,
+}
+
 function open(
-  options: { last?: DemoLastRun; view?: View; locale?: 'zh-CN' | 'en'; search?: string; delay?: number; initial?: Snapshot; compact?: boolean } = {},
+  options: {
+    last?: DemoLastRun
+    view?: View
+    locale?: 'zh-CN' | 'en'
+    search?: string
+    delay?: number
+    initial?: Snapshot
+    compact?: boolean
+    panels?: ModuleSettingsPanels
+  } = {},
 ) {
   const { last = 'ok', view = 'page', locale = 'zh-CN', search = '', delay = 0 } = options
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
@@ -45,9 +70,11 @@ function open(
   const rendered = render(
     <Providers>
       <RuntimeContext value={runtime}>
-        <MemoryRouter>
-          <Frame view={view} />
-        </MemoryRouter>
+        <ModuleSettingsPanelsContext value={options.panels ?? {}}>
+          <MemoryRouter>
+            <Frame view={view} />
+          </MemoryRouter>
+        </ModuleSettingsPanelsContext>
       </RuntimeContext>
     </Providers>,
   )
@@ -266,14 +293,15 @@ describe('ModuleFrame — the four views (R-14)', () => {
     expect(settings).toHaveAttribute('data-size', 'wide')
     // A solid window, not frosted (owner: "把居中大窗口背景变为白色实色", D-52).
     expect(settings).not.toHaveClass('surface-frosted')
-    // Outside the app no screen hands the frame its parts: the two headings and their links stay.
+    // Outside the app no screen hands the frame its parts: the two headings stay, and no link (D-61: no 整页打开).
     expect(within(settings).getAllByRole('heading', { level: 3 })).toHaveLength(2)
+    expect(within(settings).queryAllByRole('link')).toHaveLength(0)
   })
 
   it('closes 功能设置 when a link inside it is followed', async () => {
-    open()
+    open({ panels: stubPanels })
     const settings = await openSettings()
-    await userEvent.click(within(settings).getByRole('link', { name: '整页打开「流程」' }))
+    await userEvent.click(within(settings).getByRole('link', { name: '流程的链接' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: '功能设置' })).toBeNull())
   })
 
@@ -299,10 +327,22 @@ describe('ModuleFrame — the four views (R-14)', () => {
     expect(within(status).getAllByRole('button').map((button) => button.textContent)).toEqual(['待你确认（2）', '更新记录', '刷新'])
     const parts = within(settings).getAllByRole('heading', { level: 3 })
     expect(parts.map((heading) => heading.textContent)).toEqual(['流程', '资料'])
-    const links = [within(settings).getByRole('link', { name: '整页打开「流程」' }), within(settings).getByRole('link', { name: '整页打开「资料」' })]
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/m/${demoModuleId}/workflow`, `/m/${demoModuleId}/memory`])
-    const current = links.filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.getAttribute('href'))
-    expect(current).toEqual(view === 'workflow' || view === 'memory' ? [`/m/${demoModuleId}/${view}`] : [])
+    // D-61: no 整页打开; the end of each heading row is the part's own, empty outside the app.
+    expect(within(settings).queryByRole('link', { name: /整页打开/ })).toBeNull()
+    const rows = [...settings.querySelectorAll<HTMLElement>('[data-slot="module-settings-actions"]')]
+    expect(rows).toHaveLength(2)
+    expect(rows.map((row) => row.childElementCount)).toEqual([0, 0])
+  })
+
+  it('gives each part the end of its heading row for its own controls (D-61)', async () => {
+    open({ panels: stubPanels })
+    const settings = await openSettings()
+    const workflow = settings.querySelector<HTMLElement>('[data-settings-part="workflow"]')!
+    const row = await waitFor(() => workflow.querySelector<HTMLElement>('[data-slot="module-settings-actions"] button')!)
+    expect(row).toHaveTextContent('历史')
+    // In the heading's row, after the heading.
+    const heading = within(workflow).getByRole('heading', { level: 3, name: '流程' })
+    expect(heading.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('starts the view links from `basePath` when a demo shows the frame elsewhere', async () => {
@@ -313,9 +353,11 @@ describe('ModuleFrame — the four views (R-14)', () => {
     render(
       <Providers>
         <RuntimeContext value={createRuntime({ delay: 0, storage: null, search: '', initial: demoSnapshot() })}>
-          <MemoryRouter>
-            <Elsewhere />
-          </MemoryRouter>
+          <ModuleSettingsPanelsContext value={stubPanels}>
+            <MemoryRouter>
+              <Elsewhere />
+            </MemoryRouter>
+          </ModuleSettingsPanelsContext>
         </RuntimeContext>
       </Providers>,
     )
@@ -362,7 +404,7 @@ describe('ModuleFrame — accessibility and wording (R-14)', () => {
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
     await openSettings('Feature settings')
     expect(await screen.findByRole('button', { name: 'Awaiting you (2)' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open Process as a page' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Process' })).toBeInTheDocument()
     expect(status()).toHaveTextContent(/Last updated: Nov 26, 2026, 8:00 AM · failed/)
     expect(status()).toHaveTextContent('The platform could not be reached. Nothing was changed.')
     expect(screen.getByRole('button', { name: 'Update history' })).toBeInTheDocument()

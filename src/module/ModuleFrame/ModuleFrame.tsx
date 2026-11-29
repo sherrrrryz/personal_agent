@@ -1,7 +1,7 @@
 import { PlayIcon, Settings2Icon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 
 import { Button } from '@/components/actions'
 import { Dialog } from '@/components/containers'
@@ -14,7 +14,6 @@ import { modulePath, useShellHeaderSlot } from '@/shell'
 import { ApprovalsSheet } from './ApprovalsSheet'
 import { HistorySheet } from './HistorySheet'
 import { useModuleSettingsPanels } from '../settings-panels'
-import { linkClass } from './link-class'
 import { RunStatus } from './RunStatus'
 
 // `Page`'s measures (`src/components/layout/Page.tsx`); the frame stands where `Page` stands.
@@ -26,7 +25,7 @@ type Common = {
   /** `wide` for a page of blocks and for tables; `full` for the canvas. */
   width?: PageWidth
   /**
-   * Where the module's views start from (功能设置's links to 流程 and 资料).
+   * Where the module's views start from (the links inside 功能设置's 流程 and 资料).
    * Default: the module's own address (`/m/<ia-id>`). Only a demo page that
    * shows the frame elsewhere sets it.
    */
@@ -101,6 +100,7 @@ type ControlsProps = {
 }
 
 const parts = ['workflow', 'memory'] as const
+type Part = (typeof parts)[number]
 
 /**
  * The module's controls in the shell header: 功能设置, and 刷新 on the `page` view.
@@ -108,8 +108,9 @@ const parts = ['workflow', 'memory'] as const
  * D-52: 功能设置 is a large window in the middle of the screen. At the top the
  * update state — when it last updated, when it updates next, a failure and its
  * fix — beside 待你确认, 更新记录 and 刷新; under it the module's 流程 (the
- * editor itself); under that its 资料 (the tables). Each part also opens as a
- * page of its own. Following a link inside closes the window.
+ * editor itself); under that its 资料 (the tables). Following a link inside
+ * closes the window. D-61: no 整页打开 links — the end of each part's heading
+ * row is the panel's own (`actionsSlot`): 流程 puts 历史 there.
  */
 function ModuleControls({ module, name, view, base }: ControlsProps) {
   const t = useT('module')
@@ -121,7 +122,16 @@ function ModuleControls({ module, name, view, base }: ControlsProps) {
   // Open on the address it was opened at: a link followed inside closes it without an effect.
   const [openAt, setOpenAt] = useState<string | null>(null)
   const open = openAt === pathname
-  const href = { workflow: `${base}/workflow`, memory: `${base}/memory` }
+  // The end of each part's heading row, handed to its panel (D-61).
+  const [slots, setSlots] = useState<Partial<Record<Part, HTMLElement | null>>>({})
+  // One stable ref per part: a new function each render would be called again with `null`, then the element.
+  const slotRefs = useMemo(
+    () =>
+      Object.fromEntries(
+        parts.map((part) => [part, (element: HTMLElement | null) => setSlots((previous) => (previous[part] === element ? previous : { ...previous, [part]: element }))]),
+      ) as Record<Part, (element: HTMLElement | null) => void>,
+    [],
+  )
   const refresh = (
     <Button size="sm" loading={run.status === 'running'} onClick={start}>
       {/* While it runs the button's own spinner stands where the icon was. */}
@@ -157,26 +167,21 @@ function ModuleControls({ module, name, view, base }: ControlsProps) {
           </div>
           {parts.map((part) => {
             const Panel = panels[part]
-            const label = t(`view.${part}`)
             return (
               <Section
                 key={part}
                 level={3}
-                title={label}
+                title={t(`view.${part}`)}
                 data-settings-part={part}
                 actions={
-                  <Link
-                    to={href[part]}
-                    className={linkClass}
-                    aria-label={t('settings.full.name', { part: label })}
-                    aria-current={view === part ? 'page' : undefined}
-                    onClick={() => setOpenAt(null)}
-                  >
-                    {t('settings.full')}
-                  </Link>
+                  <span
+                    className="contents"
+                    data-slot="module-settings-actions"
+                    ref={slotRefs[part]}
+                  />
                 }
               >
-                {Panel && <Panel module={module} basePath={base} />}
+                {Panel && <Panel module={module} basePath={base} actionsSlot={slots[part] ?? null} />}
               </Section>
             )
           })}

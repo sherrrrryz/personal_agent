@@ -18,8 +18,6 @@ const messages: Translation<typeof en> = {
   'settings.open': '功能设置',
   'settings.title': '功能设置',
   'settings.description': '「{module}」的更新时间、流程和资料。',
-  'settings.full': '整页打开',
-  'settings.full.name': '整页打开「{part}」',
 
   'failure.title': '上次更新失败',
   'failure.account-expired': '「{account}」的授权已过期，这次更新没能从它那里读到内容。',

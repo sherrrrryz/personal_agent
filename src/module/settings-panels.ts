@@ -10,6 +10,12 @@ export type SettingsPanelProps = {
   module: Module
   /** Where its views start from: `/m/<ia-id>`, or a demo's `basePath`. */
   basePath: string
+  /**
+   * D-61: the end of the part's heading row, where the panel puts its own
+   * controls (流程: 历史 and the comparison) through a portal. `null` until
+   * the row has mounted.
+   */
+  actionsSlot: HTMLElement | null
 }
 
 /**

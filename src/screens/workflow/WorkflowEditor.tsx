@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/actions'
@@ -39,24 +40,46 @@ export function WorkflowEditor({ slots = registeredSlots }: { slots?: readonly E
 }
 
 /**
+ * Where the editor stands. `undefined`: its own page, everything in place.
+ * An element (or `null` until it mounts): 功能设置's 流程 part (D-61) — 历史
+ * and the comparison go to that element, the end of the part's heading row;
+ * the version line says nothing while the version in force is shown; the
+ * line on how to use the view is not drawn, only read by assistive technology.
+ */
+type ActionsSlot = HTMLElement | null | undefined
+
+/**
  * The editor without its frame: the version line, the switch, the view and the
  * inspector. The `workflow` view puts it in `main`; 功能设置 puts it in its
- * 流程 part (D-52, `./settings-panel.tsx`).
+ * 流程 part (D-52, `./settings-panel.tsx`), with `actionsSlot` (D-61).
  */
-export function WorkflowPanel({ module, basePath, slots = registeredSlots }: { module: Module; basePath: string; slots?: readonly EditorSlots[] }) {
+export function WorkflowPanel({
+  module,
+  basePath,
+  actionsSlot,
+  slots = registeredSlots,
+}: {
+  module: Module
+  basePath: string
+  actionsSlot?: ActionsSlot
+  slots?: readonly EditorSlots[]
+}) {
   const [attempt, setAttempt] = useState(0)
   return (
     <Editor
       key={`${module.id}:${attempt}`}
       module={module}
       basePath={basePath}
+      actionsSlot={actionsSlot}
       slots={slots}
       onRetry={() => setAttempt((count) => count + 1)}
     />
   )
 }
 
-function Editor({ module, basePath, slots, onRetry }: { module: Module; basePath: string; slots: readonly EditorSlots[]; onRetry: () => void }) {
+type EditorProps = { module: Module; basePath: string; actionsSlot: ActionsSlot; slots: readonly EditorSlots[] }
+
+function Editor({ module, basePath, actionsSlot, slots, onRetry }: EditorProps & { onRetry: () => void }) {
   const t = useT('workflow')
   const answer = useResource({ kind: 'workflow', moduleId: module.id })
   const workflow = 'data' in answer ? answer.data : undefined
@@ -69,12 +92,12 @@ function Editor({ module, basePath, slots, onRetry }: { module: Module; basePath
       error={t('error.body')}
       onRetry={onRetry}
     >
-      {workflow && <Loaded module={module} basePath={basePath} workflow={workflow} slots={slots} />}
+      {workflow && <Loaded module={module} basePath={basePath} actionsSlot={actionsSlot} workflow={workflow} slots={slots} />}
     </DataState>
   )
 }
 
-function Loaded({ module, basePath, workflow, slots }: { module: Module; basePath: string; workflow: Workflow; slots: readonly EditorSlots[] }) {
+function Loaded({ module, basePath, actionsSlot, workflow, slots }: EditorProps & { workflow: Workflow }) {
   const t = useT('workflow')
   const { locale } = useLocale()
   const state = useRuntimeState()
@@ -125,21 +148,36 @@ function Loaded({ module, basePath, workflow, slots }: { module: Module; basePat
   const opened = inspector ? version.nodes.find((node) => node.id === inspector.id) : undefined
   const openedView = inspector ? nodes.find((node) => node.id === inspector.id) : undefined
 
+  const inWindow = actionsSlot !== undefined
+  const versionActions = slots.map((slot, index) => slot.versionActions && <slot.versionActions key={index} {...slotProps} />)
+  const versionWords = (
+    <p data-slot="workflow-version" data-version={number ?? 'proposed'}>
+      {number === null ? t('version.proposed') : t(readOnly ? 'version.old' : 'version.current', { n: number })}
+    </p>
+  )
+
   return (
     <Stack gap="md">
-      <Inline gap="md" align="center" data-slot="workflow-version-line">
-        <p data-slot="workflow-version" data-version={number ?? 'proposed'}>
-          {number === null ? t('version.proposed') : t(readOnly ? 'version.old' : 'version.current', { n: number })}
-        </p>
-        {/* ── Slot for package C6 — `versionActions`: 历史, 与上一版对比, the diff switch. Empty until C6 fills it. ── */}
-        {slots.map((slot, index) => slot.versionActions && <slot.versionActions key={index} {...slotProps} />)}
-      </Inline>
+      {inWindow ? (
+        <>
+          {/* D-61: 历史 and the comparison stand where 整页打开 stood; an old version or the proposal still says which it is. */}
+          {actionsSlot && createPortal(versionActions, actionsSlot)}
+          {readOnly && versionWords}
+        </>
+      ) : (
+        <Inline gap="md" align="center" data-slot="workflow-version-line">
+          {versionWords}
+          {/* ── Slot for package C6 — `versionActions`: 历史, 与上一版对比, the diff switch. ── */}
+          {versionActions}
+        </Inline>
+      )}
 
       <ToggleGroup<ViewKind> aria-label={t('view.label')} required value={kind} onValueChange={(next) => next && setKind(next)}>
         <ToggleGroupItem value="canvas">{t('view.canvas')}</ToggleGroupItem>
         <ToggleGroupItem value="list">{t('view.list')}</ToggleGroupItem>
       </ToggleGroup>
-      <p className="text-sm text-muted-foreground" data-slot="workflow-hint">
+      {/* In the window the line is read, not drawn (D-61, as the chat bar's key hint): the keys work as they say. */}
+      <p className={inWindow ? 'sr-only' : 'text-sm text-muted-foreground'} data-slot="workflow-hint">
         {t(kind === 'canvas' ? 'hint.canvas' : 'hint.list')}
       </p>
 
