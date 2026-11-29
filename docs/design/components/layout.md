@@ -81,6 +81,19 @@ focused control are never under a bar. A screen does nothing for this; a
 `sticky top-0` of its own inside `main` would stick **under** the header — add
 `top-(--shell-header-size)`.
 
+**Beside a window (D-62).** A window that keeps the chat bar in use — 功能设置's
+`Dialog` with `besideChatBar` — tells the shell it is open with
+`useChatBarWindow(open)` (`src/shell/chat-bar-window.ts`). While it is, the
+shell makes the skip link, the sidebar (through a `contents` box of its own: the
+guided tour sets and clears `inert` on the sidebar's panel), the header and
+`main` `inert`, and lifts the chat bar row over the kit's overlays (`z-60`, back
+to `z-10` while a sheet or dialog opened from the window is open —
+`data-nested-dialog-open`). `--shell-bar-size` is also written on the document
+element, where the portalled window reads it to stand above the bar. Tab from
+the bar's last control goes into the window (`tabIntoWindow`); the kit hands Tab
+out of the window to the bar. Outside the shell the hook returns `false` and the
+window is an ordinary modal dialog.
+
 **What the shell's header holds (D-53).** From the start: in the compact
 size class only, the `SidebarTrigger` that opens the sheet (otherwise the
 trigger is at the top of the sidebar — `navigation.md`); **返回**, a ghost

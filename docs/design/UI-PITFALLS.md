@@ -50,6 +50,7 @@ platform/version it was observed.>
 | A panel, sheet or selection opened in one scene shows another object after a jump in 原型控制 | [§8](#8-tooling-and-the-shell) |
 | `axe` reports `label-content-name-mismatch` on a button that has a perfectly good name | [§5](#5-ui-kit) |
 | The keyboard pass reports that Tab leaves a modal sheet, or never reaches the page behind it | [§5](#5-ui-kit) |
+| A control outside a dialog cannot be used while the dialog is open — or, made non-modal, Tab skips the dialog and the dialog closes when focus leaves | [§5](#5-ui-kit) |
 | In forced colours every sidebar item and button has a frame, and the current item or selected tab looks like the others | [§3](#3-theme-and-colour) |
 | A screen passes `--cells smoke` and fails `--cells full` | [§8](#8-tooling-and-the-shell) |
 | After a scene jump a click on 页面 · 工作流 · 记忆 does nothing | [§8](#8-tooling-and-the-shell) |
@@ -288,6 +289,24 @@ the zoom group to everything; a release goes through wherever it lands
 once its press did, or a drag let go outside the canvas would never end.
 Caught by `panAndZoom` (`e2e/flows/support.ts`) in the onboarding flow's
 hold. Task 5, D-60 as amended 2026-11-29.
+
+### A control outside a dialog cannot be used while the dialog is open — or, made non-modal, Tab skips the dialog and the dialog closes when focus leaves
+
+**Rule:** to keep one part of the page in use beside a dialog, use `Dialog` `besideChatBar` with the shell's `useChatBarWindow` (D-62) — never hand-roll `modal={false}` alone.
+
+A modal Base UI dialog marks everything outside its portal `aria-hidden`, traps
+focus and lets no press through its scrim, so a control outside it is dead,
+whatever its `z-index`. Made non-modal, the kit then closes the dialog on any
+press outside and on focus leaving it (`closeOnFocusOut` follows
+`disablePointerDismissal`), stops locking scroll and hiding the page, and parks
+the popup's controls at `tabindex="-1"` (the old value in `data-tabindex`) while
+focus is outside — so a Tab out of the outside control wraps past the dialog. And
+a non-modal dialog still draws its scrim, so the outside control must rise over
+it. `besideChatBar` and the shell together put back what modality gave (the rest
+of the shell `inert`), close on a press on the scrim themselves, keep Escape in
+the bar to the bar, and move Tab from the bar's last control into the dialog
+(`tabIntoWindow`, which counts the parked controls). Observed with
+`@base-ui/react` 1.9.0. Task 5, D-62.
 
 ## 6. Token pipeline
 

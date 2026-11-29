@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react'
+import { useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { Outlet } from 'react-router'
 
 import { focusRing } from '@/components/actions/focus-ring'
@@ -6,6 +6,7 @@ import { SidebarProvider } from '@/components/navigation'
 import { useT } from '@/i18n'
 
 import { AppSidebar } from './AppSidebar'
+import { ShellChatBarWindowContext, tabIntoWindow } from './chat-bar-window'
 import { CameFromContext, usePreviousEntry } from './in-app-history'
 import { useShellRoute } from './route'
 import { ShellHeaderSlotContext } from './header-slot'
@@ -18,6 +19,10 @@ import { usePageHeading } from './use-page-heading'
 
 // Hidden until it takes focus, then drawn over the corner of the page.
 const skipClass = `sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:inline-flex focus:items-center focus:rounded-md focus:border focus:bg-background focus:px-3 focus:underline focus:underline-offset-4 ${focusRing}`
+
+// Over the kit's overlays (`z-50`) — the window's scrim — but back under them while a dialog opened
+// from the window (a sheet, a confirmation) is open: Base UI marks the window `data-nested-dialog-open`.
+const raisedBar = 'z-60 [body:has([data-nested-dialog-open])_&]:z-10'
 
 /**
  * What surrounds every screen (spec part 2 § Shell). Inside the shell: a skip
@@ -36,6 +41,10 @@ const skipClass = `sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top
  * icon rail; compact — the kit's sheet, opened from the header. The trigger at
  * the top of the sidebar (D-53) switches open and rail; that choice lasts until
  * the size class changes.
+ *
+ * A window that keeps the chat bar in use (功能设置, D-62; `useChatBarWindow`)
+ * makes the rest of the shell inert while it is open and lifts the bar's row
+ * over its scrim, so the bar stays in view and in use beside it.
  *
  * `slots` replaces what the route and the chat provide — for a test.
  */
@@ -61,6 +70,19 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
   const { chatBar: ChatBar, sidebarRecent } = slots ?? route.slots
   const shell = useBarSizes(route.chrome !== 'bare' && Boolean(ChatBar))
 
+  // Windows open that keep the chat bar in use (功能设置, D-62): while there is one, everything else
+  // in the shell is inert and the bar's row rises over the window's scrim.
+  const [windows, setWindows] = useState(0)
+  const registerWindow = useCallback(() => {
+    setWindows((count) => count + 1)
+    return () => setWindows((count) => count - 1)
+  }, [])
+  const besideWindow = windows > 0
+  const tabOut = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!besideWindow || event.key !== 'Tab' || event.shiftKey || event.defaultPrevented) return
+    if (tabIntoWindow(event.currentTarget, event.target)) event.preventDefault()
+  }
+
   if (route.chrome === 'bare') {
     return (
       <CameFromContext value={cameFrom}>
@@ -78,20 +100,23 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
   }
 
   return (
-    <>
-      <a href="#main" className={skipClass} onClick={skip}>
+    <ShellChatBarWindowContext value={ChatBar ? registerWindow : null}>
+      <a href="#main" className={skipClass} onClick={skip} inert={besideWindow}>
         {t('skip')}
       </a>
       <CameFromContext value={cameFrom}>
         <ShellHeaderSlotContext value={headerSlot}>
           <SidebarProvider open={open} onOpenChange={(next) => setChoice({ expanded, open: next })}>
-            <AppSidebar recent={sidebarRecent} />
+            {/* A box of its own for `inert` (D-62): the guided tour sets and clears it on the sidebar's panel (D-60). */}
+            <div className="contents" inert={besideWindow}>
+              <AppSidebar recent={sidebarRecent} />
+            </div>
             <div
               ref={shell}
               className="grid h-svh min-w-0 flex-1 grid-cols-1 grid-rows-1 overflow-x-clip overflow-y-auto"
               data-shell=""
             >
-              <ShellHeader heading={heading} cameFromApp={cameFrom !== null} slot={setHeaderSlot} />
+              <ShellHeader heading={heading} cameFromApp={cameFrom !== null} slot={setHeaderSlot} inert={besideWindow} />
               {/*
                 Sideways the page is cut, not scrolled: a screen that is too wide
                 then fails the matrix as clipped text instead of passing with a
@@ -105,13 +130,21 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
                 id="main"
                 ref={main}
                 tabIndex={-1}
+                inert={besideWindow}
                 className="relative isolate col-start-1 row-start-1 min-h-48 scroll-pt-(--shell-header-size) scroll-pb-(--shell-bar-size) overflow-x-clip overflow-y-auto pt-(--shell-header-size) pb-(--shell-bar-size)"
               >
                 <Outlet />
               </main>
               {ChatBar && (
                 // A transparent row with room around a floating panel (D-50); the room lets clicks through to the page.
-                <div className="pointer-events-none z-10 col-start-1 row-start-1 self-end p-2" data-shell-bar="">
+                // Beside a window (D-62) it rises over the window's scrim (the kit's overlays stand at `z-50`), and
+                // goes back under while a dialog opened from the window is open over it.
+                <div
+                  className={`pointer-events-none col-start-1 row-start-1 self-end p-2 ${besideWindow ? raisedBar : 'z-10'}`}
+                  data-shell-bar=""
+                  data-beside-window={besideWindow || undefined}
+                  onKeyDown={tabOut}
+                >
                   <div className={shellPanelClass} data-shell-panel="" data-guide="chat">
                     <ChatBar />
                   </div>
@@ -121,6 +154,6 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
           </SidebarProvider>
         </ShellHeaderSlotContext>
       </CameFromContext>
-    </>
+    </ShellChatBarWindowContext>
   )
 }

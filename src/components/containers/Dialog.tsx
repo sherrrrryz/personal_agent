@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import {
   Dialog as KitDialog,
@@ -38,6 +38,16 @@ export type DialogProps = OverlayControl & {
    * the welcome on arrival (D-56); Tab reaches the first control from there.
    */
   focus?: 'first' | 'dialog'
+  /**
+   * The shell's chat bar stays in view and in use while it is open (功能设置,
+   * D-62; the shell's `useChatBarWindow` says whether there is a bar). The
+   * dialog is then non-modal — the shell makes the rest of the page inert, so
+   * focus moves between the dialog and the bar alone — and stands centred in
+   * what the bar leaves above it, never under it (the bar's measured size,
+   * `--shell-bar-size`). Escape, the close button and a press on the scrim
+   * still close it; focus moving into the bar, or Escape pressed there, does not.
+   */
+  besideChatBar?: boolean
   children?: ReactNode
 }
 
@@ -51,15 +61,65 @@ const sizeClass = { default: '', wide: 'max-h-11/12 sm:max-w-4xl xl:max-w-6xl', 
 // The default and roomy dialogs are frosted (D-47); the wide one keeps the kit's opaque background (D-52).
 const surfaceClass = { default: overlaySurface, wide: overlayScroll, roomy: overlaySurface } as const
 
+// Beside the chat bar (D-62) the dialog takes the kit's centring and its eleven twelfths of the
+// window's height from what the bar leaves above it. The bar's size is measured, not a design value.
+const room = 'calc(100% - var(--shell-bar-size, 0%))'
+const besideBar: CSSProperties = { top: `calc(${room} / 2)`, maxBlockSize: `calc(${room} * 11 / 12)` }
+
 /**
  * A task that interrupts the page: focus moves in, stays in, and returns to
- * the trigger; Escape, the close button or a press outside closes it.
+ * the trigger; Escape, the close button or a press outside closes it. Beside
+ * the chat bar (`besideChatBar`, D-62) focus may also move to the bar and back.
  */
-export function Dialog({ trigger, title, description, footer, size = 'default', focus = 'first', children, ...control }: DialogProps) {
+export function Dialog({
+  trigger,
+  title,
+  description,
+  footer,
+  size = 'default',
+  focus = 'first',
+  besideChatBar = false,
+  children,
+  ...control
+}: DialogProps) {
   const t = useT('navigation')
   const popup = useRef<HTMLDivElement>(null)
+  const actions = useRef<{ close: () => void; unmount: () => void } | null>(null)
+  const props = rootProps(control)
+
+  // Non-modal, the kit closes on any press outside and on focus leaving — the bar is outside. So it
+  // is told not to (`disablePointerDismissal`), and a press on this dialog's own scrim closes it here.
+  useEffect(() => {
+    if (!besideChatBar) return
+    const document = popup.current?.ownerDocument ?? window.document
+    function onPointerDown(event: PointerEvent) {
+      // The scrim is the popup's sibling in the portal (the kit's focus guards stand between them).
+      const target = event.target
+      if (event.button !== 0 || !(target instanceof Element) || !target.matches('[data-slot="dialog-overlay"]')) return
+      if (target.parentElement === popup.current?.parentElement) actions.current?.close()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [besideChatBar])
+
   return (
-    <KitDialog {...rootProps(control)}>
+    <KitDialog
+      {...props}
+      actionsRef={actions}
+      {...(besideChatBar && {
+        modal: false,
+        disablePointerDismissal: true,
+        onOpenChange: (open: boolean, details: { reason: string; event: Event; cancel: () => void }) => {
+          // Escape in the bar is the bar's (it closes its own panel); the dialog keeps to its own.
+          const target = details.event?.target
+          if (!open && details.reason === 'escape-key' && target instanceof Node && !popup.current?.contains(target)) {
+            details.cancel()
+            return
+          }
+          props.onOpenChange?.(open)
+        },
+      })}
+    >
       {trigger && <DialogTrigger render={trigger} />}
       {/* The kit's own close button, named in the user's language. */}
       <DialogContent
@@ -67,7 +127,9 @@ export function Dialog({ trigger, title, description, footer, size = 'default', 
         initialFocus={focus === 'dialog' ? popup : true}
         closeLabel={t('overlay.close')}
         className={cn(surfaceClass[size], sizeClass[size])}
+        style={besideChatBar ? besideBar : undefined}
         data-size={size}
+        data-beside-chat-bar={besideChatBar || undefined}
       >
         <DialogHeader className={size === 'roomy' ? roomyInset.header : undefined}>
           <DialogTitle className="wrap-anywhere">{title}</DialogTitle>

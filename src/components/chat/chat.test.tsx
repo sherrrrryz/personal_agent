@@ -167,6 +167,28 @@ describe('ChatComposer', () => {
     expect(tokens(form)).toEqual(expect.arrayContaining(['[&_textarea]:max-h-40', '[&_textarea]:min-h-8']))
     expect(tokens(form).filter((token) => /(?:^|:)(?:h|size)-/.test(token))).toEqual([])
   })
+
+  it('in the bar is one row: the send button beside the text, at its end as it grows (D-62)', async () => {
+    const { container } = zh(
+      <>
+        <ChatComposer placement="bar" onSend={() => undefined} />
+        <ChatComposer placement="thread" onSend={() => undefined} />
+        <ChatComposer placement="onboarding" onSend={() => undefined} />
+      </>,
+    )
+    const [bar, thread, onboarding] = container.querySelectorAll<HTMLElement>('[data-slot="chat-composer"]')
+    const addOn = (form: HTMLElement) => within(form).getByRole('button', { name: '发送' }).closest('[data-slot="input-group-addon"]')
+    expect(addOn(bar)).toHaveAttribute('data-align', 'inline-end')
+    expect(tokens(bar)).toEqual(expect.arrayContaining(['[&_[data-slot=input-group]]:items-end', '[&_textarea]:min-h-8', '[&_textarea]:max-h-40']))
+    // The kit's own auto-size: the field is as tall as what is typed, up to the cap, then scrolls.
+    const field = within(bar).getByRole('textbox', { name: '问 AI' })
+    expect(tokens(field)).toContain('field-sizing-content')
+    await userEvent.type(field, '一{Shift>}{Enter}{/Shift}二{Shift>}{Enter}{/Shift}三')
+    expect(field).toHaveValue('一\n二\n三')
+    // Elsewhere the send button keeps its row under the text, as the kit's Chat.
+    expect(addOn(thread)).toHaveAttribute('data-align', 'block-end')
+    expect(addOn(onboarding)).toHaveAttribute('data-align', 'block-end')
+  })
 })
 
 const conversation: ChatMessage[] = [

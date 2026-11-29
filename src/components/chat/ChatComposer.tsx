@@ -10,8 +10,9 @@ import type { ChatComposerPlacement } from './composer-placements'
 
 export type ChatComposerProps = {
   /**
-   * Where it stands. `bar`: the shell's chat bar — as low as it gets, the key
-   * hint kept for assistive technology only. `thread`: a dedicated chat.
+   * Where it stands. `bar`: the shell's chat bar — as low as it gets: one
+   * line high with the send button beside the text (D-62), growing as she
+   * types; the key hint kept for assistive technology only. `thread`: a dedicated chat.
    * `onboarding`: the interview — the kit's own height, the label and the
    * key hint kept for assistive technology only, and no frame of its own: the
    * panel it floats in is the one layer around it (D-54).
@@ -55,11 +56,19 @@ const sixLines = '[&_textarea]:max-h-40 md:[&_textarea]:max-h-34'
 // than the kit's own `has-[…]` rule.
 const oneLayer =
   '[&_label]:sr-only [&_[data-slot=input-group]]:border-0 dark:[&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible)]:ring-0'
+// In the bar the send button stands beside the text, at its end, not on a row of its own under it
+// (owner: "聊天框高度可以变小一点，伴随用户输入内容增高", D-62): the bar starts one line high and the
+// button stays at the bottom as the text grows. Reached through the wrapper because `InputGroup`
+// takes no class.
+const oneRow = '[&_[data-slot=input-group]]:items-end'
 const sizeClass: Record<ChatComposerPlacement, string> = {
-  bar: `${sixLines} [&_textarea]:min-h-8 [&_label]:sr-only`,
+  bar: `${sixLines} ${oneRow} [&_textarea]:min-h-8 [&_label]:sr-only`,
   thread: `${sixLines} [&_textarea]:min-h-8`,
   onboarding: `${sixLines} ${oneLayer}`,
 }
+
+// Where the send button stands: beside the text in the bar (D-62), under it elsewhere, as the kit's Chat.
+const sendAlign: Record<ChatComposerPlacement, 'inline' | 'block'> = { bar: 'inline', thread: 'block', onboarding: 'block' }
 
 // Where the key hint (Enter sends, Shift+Enter a new line) is drawn under the field. Elsewhere it is
 // kept for assistive technology only: in the bar for room, in the interview on the owner's word (D-54).
@@ -72,7 +81,7 @@ const formClass = 'min-w-0 [&_button[aria-disabled=true]:not([aria-busy=true])]:
 /**
  * Where a message to the AI is written and sent, composed as the kit's Chat
  * composes its field (D-45): an `InputGroup` holding the text and, under it,
- * the add-on row with the send button. Enter sends, Shift+Enter starts a new
+ * the add-on row with the send button — in the chat bar beside it (D-62). Enter sends, Shift+Enter starts a new
  * line; the send button does the same for a pointer. It is the same component
  * in the chat bar, in a dedicated chat and in the onboarding interview (D-30).
  */
@@ -142,7 +151,7 @@ export function ChatComposer({
         description={visibleHint[placement] ? t('composer.hint') : undefined}
         disabled={disabled}
       >
-        <InputGroup align="block" end={sendButton}>
+        <InputGroup align={sendAlign[placement]} end={sendButton}>
           <Textarea
             ref={(node) => {
               own.current = node

@@ -43,11 +43,14 @@ export function ShellHeader({
   heading,
   cameFromApp,
   slot,
+  inert = false,
 }: {
   heading: string
   /** The entry before this one is a screen of the app (`usePreviousEntry`). */
   cameFromApp: boolean
   slot?: (element: HTMLDivElement | null) => void
+  /** Out of use while a window beside the chat bar is open (D-62). */
+  inert?: boolean
 }) {
   const t = useT('shell')
   const common = useT('common')
@@ -71,7 +74,7 @@ export function ShellHeader({
   const back = cameFromApp ? () => void navigate(-1) : parent ? () => void navigate(parent.to, { replace: true }) : undefined
 
   return (
-    <header className="pointer-events-none z-10 col-start-1 row-start-1 self-start p-2" data-shell-header="">
+    <header className="pointer-events-none z-10 col-start-1 row-start-1 self-start p-2" data-shell-header="" inert={inert}>
       <div className={panelClass} data-shell-panel="">
         {mode === 'sheet' && <SidebarTrigger />}
         {back && (
