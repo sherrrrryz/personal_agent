@@ -58,6 +58,11 @@ const messages = {
   'guide.settings.close': 'Close the window to see the new Notifications page',
   'guide.notifications.new':
     'This is the new Notifications page. Before: everything in one Important list. Now: grouped by the feature it comes from, with a count each and the fuller groups first; what waits for your decision still stands on its own at the top.',
+  'guide.topics.send': 'The AI can research for you too. We have written a sentence for you: click Send to hand it to the AI.',
+  'guide.topics.fullScreen': 'This research has a lot to show. Click Full screen to watch the AI work step by step in the whole conversation.',
+  'guide.topics.topic': 'The research is done. Every conversation is filed under a topic: click “Topic: Hypoallergenic shampoo research” to see it.',
+  'guide.topics.summary':
+    'Here the AI sums up the core of what you have talked about on this topic. To carry on, click “Continue this conversation” below and you are back in it.',
 
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',

@@ -8,7 +8,7 @@ import { Collapsible, CollapsibleContent } from '@/components/containers'
 import { toast } from '@/components/feedback'
 import { useLocale, useT } from '@/i18n'
 import { prefersReducedMotion } from '@/lib/reduced-motion'
-import { chatScript, findConversation, findTopic, suggestedPrompts, useRuntimeState, type ChatContext, type Conversation } from '@/runtime'
+import { chatScript, conversationWithScript, findConversation, findTopic, suggestedPrompts, useRuntimeState, type ChatContext, type Conversation } from '@/runtime'
 import { useBesideWindow, useShellTour } from '@/shell'
 
 import { MessageAttachmentBlock } from './attachments'
@@ -60,9 +60,28 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
   // The panel belongs to the screen it was opened on and to the story as it stood then: a scene jump
   // (a new `epoch`) closes it — conversation ids repeat between scenes, so the id alone would reopen
   // the panel on another scene's conversation and send the next message into that one.
+  // The conversation the guided tour holds in the panel for the step (D-64): the newest one a script
+  // answered, or none — so the tour's next prompt starts a conversation of its own. Opened, or closed,
+  // without a word: it is the tour's doing, not hers, so closing it files nothing and says nothing.
+  const tour = useShellTour()
+  const held = tour?.chat
+  const heldConversation = held ? conversationWithScript(state, held) : undefined
+  const screenLabel =
+    screenName(screen.module?.name[locale] ?? '', (module, view) => t('panel.screen.view', { module, view })) || t('panel.screen.unnamed')
+  const shown: OpenPanel | null =
+    held === undefined
+      ? panel
+      : heldConversation
+        ? {
+            conversationId: heldConversation.id,
+            pathname: screen.pathname,
+            screen: panel?.conversationId === heldConversation.id ? panel.screen : screenLabel,
+            epoch: state.epoch,
+          }
+        : null
   const conversation =
-    panel && panel.pathname === screen.pathname && panel.epoch === state.epoch ? findConversation(state, panel.conversationId) : undefined
-  const open = panel && conversation ? panel : null
+    shown && shown.pathname === screen.pathname && shown.epoch === state.epoch ? findConversation(state, shown.conversationId) : undefined
+  const open = shown && conversation ? shown : null
 
   // Offered while nothing is typed; a prompt already asked in the open conversation is not offered again.
   const asked = new Set(conversation?.messages.map((message) => message.script))
@@ -72,7 +91,6 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
   // The guided tour's conversation (D-63): once the answer before has arrived, her next words type
   // themselves into the field, a character a frame — at once with reduced motion — as onboarding's do
   // (D-48). `typed` marks the field done, and the tour then points at 发送.
-  const tour = useShellTour()
   const words = tour?.type
   const scripted = words && !sending ? (chatScript(words)?.prompt[locale] ?? null) : null
   const [typed, setTyped] = useState<string | null>(null)
@@ -133,8 +151,7 @@ function ScreenBar({ screen }: { screen: ChatScreen }) {
       return
     }
     if (!open) {
-      const name = screenName(screen.module?.name[locale] ?? '', (module, view) => t('panel.screen.view', { module, view }))
-      setPanel({ conversationId: sent.conversationId, pathname: screen.pathname, screen: name || t('panel.screen.unnamed'), epoch: state.epoch })
+      setPanel({ conversationId: sent.conversationId, pathname: screen.pathname, screen: screenLabel, epoch: state.epoch })
     }
     // Focus stays in the composer: the panel is a disclosure, the log announces what arrives.
     composer.current?.focus()
@@ -284,6 +301,8 @@ function InPlacePanel({
       aria-labelledby={headingId}
       tabIndex={0}
       data-chat-panel=""
+      // Nothing is being answered: the guided tour points at 全屏 only then (D-64).
+      data-settled={conversation.messages.every((message) => message.status !== 'streaming') ? '' : undefined}
       style={{ maxBlockSize }}
       className="flex min-w-0 flex-col gap-3 overflow-y-auto rounded-lg border p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >

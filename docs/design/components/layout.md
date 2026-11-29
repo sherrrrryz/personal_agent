@@ -207,7 +207,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only things that respond. 功能设置 is a `click` step: its tip holds 返回
   only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
-  the lock still on; the next part of the tour replaces that step. On the
+  the lock still on — since D-64 on the topic page (`topics-hold`); the next part of the tour replaces that step. On the
   steps whose tip is on the window's workflow canvas, the canvas still
   answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
@@ -219,8 +219,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   while the tour holds it open. On the shell the lock otherwise frees only `[data-guide-free]`
   (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
   返回上一步 or ⋯ button. A
-  shell step drives its page: if she is elsewhere, the tour navigates to
-  the step's path. While `main` is inert, its landmark and `h1` are out of
+  shell step drives its page: as the step begins, if she is elsewhere, the
+  tour navigates to the step's path — only then, not on every change of
+  address, since a step's target may itself leave the page (全屏, 话题,
+  D-64). A step's `path` may be a function of the story (`stepPath`): the
+  dedicated chat of the conversation the tour started. While `main` is inert, its landmark and `h1` are out of
   the accessibility tree — on purpose; the page is checked where `main` is
   sharp. Words are drafts (`guide.proceed`, `guide.return`, `guide.shell.*`).
 - **The tour in 功能设置** (D-63; owner: "然后功能设置引导打开后再加2个引导…对话需要分2-3步，保证ai理解用户意图，对话也是你直接生成然后引导用户点击发送"):
@@ -239,7 +242,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   window's close button); **the new 通知 page** (`notifications-new`,
   `continue`, on its first group, `main` sharp) — how it differs from the
   old page (owner: "当用户看到新的通知后，加一个引导提示用户这是新的通知界面，解释新旧对比");
-  then the hold (`notifications-hold`, `main` sharp). From the suggestion
+  then the topics block (below, D-64), which replaced D-63's hold. From the suggestion
   to 接受 the chat bar is sharp; only the step's target in it responds
   (the lock as above): a free field would let her send words no script
   answers. **The window and the bar follow the step** (`ShellTour`,
@@ -256,6 +259,28 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   conversation, the proposal and the workflow are as they were; the bar
   drops words it typed for a step she has gone back from. Words are drafts
   (`guide.settings.*`, `guide.notifications.new`).
+- **The topics block** (D-64; owner: "下一个大引导板块是针对话题的…显示完成后引导用户点击话题按钮。点击后加一个引导气泡说明ai会根据用户聊过的话题，总结核心内容到这里。同时也可以回去继续对话。"):
+  after the new 通知 page, four steps and a hold (`guide-steps.ts`):
+  **发送** (`topics-send`, the bar sharp): 帮我调研现在市场上最流行的低敏香波
+  types itself into the bar's field (`type`) with the in-place panel
+  closed (`chat: null`), so it starts a conversation of its own; **全屏**
+  (`topics-full-screen`) in the panel, once the short answer is whole (the
+  panel is `data-settled` while nothing is being answered); then, in the
+  dedicated chat (`path` from the story, `main` sharp), the research plays
+  with no tip — its second part starts as the page opens (`chat.md` § The
+  replay of a reply) — and **话题** (`topics-topic`) is the conversation's
+  topic link, marked `data-guide="thread-topic"` only once nothing is being
+  answered; **the summary** (`topics-summary`, `continue`, on the topic
+  page's AI 摘要, `data-guide="topic-summary"` once shown): the AI sums up
+  what she has talked about here, and 继续对话 takes her back; then the hold
+  (`topics-hold`, the topic page, `main` sharp). **Which conversation the
+  panel holds follows the step** (`ShellTour.chat`, a script id: the newest
+  conversation it answered — set on D-63's steps too — or `null`, closed;
+  the bar derives its panel from it, so 返回 from the dedicated chat finds
+  the panel and 全屏 again on 通知). 返回 crosses the three addresses with
+  the story put back; the dedicated chat does not play the research again
+  when the story is put back under it (only on opening, or when the first
+  part finishes while she is there). Words are drafts (`guide.topics.*`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能

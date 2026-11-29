@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { NotFound } from '@/app/NotFound'
@@ -46,9 +46,21 @@ export function ThreadPage() {
   const conversation = findConversation(state, id)
   // A two-part reply (D-64): its second part — the work itself — plays once the conversation is open
   // here, as soon as the first part is done (she may have come in while it was still being written).
+  // Only when she opens it, or as the first part finishes while she is here — not when the story is put
+  // back to before the follow-up under her (the guided tour's 返回, D-64): that leaves the page.
   const due = followUpDue(conversation)
+  const firstPartWriting = conversation?.messages.at(-1)?.status === 'streaming' && !conversation.messages.at(-1)?.followUp
+  const waiting = useRef(true)
   useEffect(() => {
-    if (due) actions.playFollowUp(id)
+    waiting.current = true
+  }, [id])
+  useEffect(() => {
+    if (firstPartWriting) waiting.current = true
+  }, [firstPartWriting])
+  useEffect(() => {
+    if (!due || !waiting.current) return
+    waiting.current = false
+    actions.playFollowUp(id)
   }, [due, id, actions])
   if (!conversation) return <NotFound />
   // Nothing is being answered: the conversation is as it stands (the guided tour's 话题 waits for this, D-64).

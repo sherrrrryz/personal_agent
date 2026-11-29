@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react'
 
+import { threadPath, topicPath } from '@/chat/paths'
+import { researchTopic } from '@/fixtures/research'
 import { scriptId } from '@/fixtures/scripts'
+import { conversationWithScript, type RuntimeState } from '@/runtime'
 
 import { afterOnboarding, onboardingPaths } from './paths'
 
@@ -16,8 +19,11 @@ import { afterOnboarding, onboardingPaths } from './paths'
  */
 export type GuideStep = {
   id: string
-  /** The page the step happens on. */
-  path: string
+  /**
+   * The page the step happens on — or, for a page whose address the story makes (D-64: the dedicated
+   * chat of the conversation the tour started), how to find it in the story as it stands.
+   */
+  path: string | ((state: RuntimeState) => string)
   /** What she is to click: a CSS selector. The screen marks the target with `data-guide` only once it is ready. */
   target: string
   /** What the guide says, from namespace `onboarding`. */
@@ -47,6 +53,16 @@ export type GuideStep = {
   type?: string
   /** On the shell (D-63): `false` folds the chat bar's in-place panel away, so the window's canvas and the page have room. */
   panel?: boolean
+  /**
+   * On the shell (D-64): the conversation the chat bar's in-place panel holds — a script's id (its newest
+   * conversation), or `null`, the panel closed so the step's prompt starts one of its own (`ShellTour.chat`).
+   */
+  chat?: string | null
+}
+
+/** Where a step happens, in the story as it stands. */
+export function stepPath(step: GuideStep, state: RuntimeState): string {
+  return typeof step.path === 'string' ? step.path : step.path(state)
 }
 
 /** A part of the shell the tour can leave sharp or blur (D-60). */
@@ -71,8 +87,17 @@ type GuideMessage =
   | 'guide.settings.version'
   | 'guide.settings.close'
   | 'guide.notifications.new'
+  | 'guide.topics.send'
+  | 'guide.topics.fullScreen'
+  | 'guide.topics.topic'
+  | 'guide.topics.summary'
 
 const send = '[data-guide="send"] button[type="submit"]'
+// The dedicated chat of the research the tour starts (D-64); before it exists, the page the tour asked from.
+const researchThread = (state: RuntimeState) => {
+  const conversation = conversationWithScript(state, scriptId.research)
+  return conversation ? threadPath(conversation.id) : afterOnboarding
+}
 // 功能设置's window (D-52) and its workflow canvas.
 const settingsCanvas = '[data-slot="module-settings"] [data-slot="workflow-canvas-view"]'
 const canvasOpen = { press: settingsCanvas, use: '[data-slot="module-settings"] [data-slot="workflow-canvas-zoom"]' }
@@ -89,8 +114,10 @@ const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
  * sidebar's 基础, its 我的店, the chat bar, the page's content, each with 继续;
  * then 功能设置 in the header. In its window (D-63): the workflow, then a
  * conversation in the chat bar that changes it — the suggestion, two answers
- * with 发送, 接受 — the new version on the canvas, 关闭, and the new 通知 page;
- * there the tour holds, the lock still on.
+ * with 发送, 接受 — the new version on the canvas, 关闭, and the new 通知 page.
+ * Then topics (D-64): a research typed into the bar and sent, its answer
+ * opened 全屏, the research played in the dedicated chat, its 话题 link, and
+ * the topic page's summary; there the tour holds, the lock still on.
  */
 export const guideSteps: GuideStep[] = [
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
@@ -129,12 +156,13 @@ export const guideSteps: GuideStep[] = [
     sharp: ['chat'],
     settings: true,
   },
-  { id: 'settings-send-1', path: afterOnboarding, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
-  { id: 'settings-send-2', path: afterOnboarding, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
+  { id: 'settings-send-1', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
+  { id: 'settings-send-2', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
   // 接受 on the change the AI proposes, in the bar's panel: the canvas then builds version 2 (D-63).
   {
     id: 'settings-accept',
     path: afterOnboarding,
+    chat: scriptId.groupNotices,
     target: '[data-shell-bar] [data-chat-panel] [data-part="group"][data-state="pending"] button',
     say: 'guide.settings.accept',
     side: 'top',
@@ -146,6 +174,7 @@ export const guideSteps: GuideStep[] = [
   {
     id: 'settings-version',
     path: afterOnboarding,
+    chat: scriptId.groupNotices,
     kind: 'continue',
     target: settingsCanvas,
     say: 'guide.settings.version',
@@ -155,11 +184,12 @@ export const guideSteps: GuideStep[] = [
     settings: true,
     panel: false,
   },
-  { id: 'settings-close', path: afterOnboarding, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true, panel: false },
+  { id: 'settings-close', path: afterOnboarding, chat: scriptId.groupNotices, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true, panel: false },
   // The new 通知 page, grouped: the tip on its first group says how it differs from the old one.
   {
     id: 'notifications-new',
     path: afterOnboarding,
+    chat: scriptId.groupNotices,
     kind: 'continue',
     target: '[data-module-frame="notifications"] [data-block-key^="important-"]',
     say: 'guide.notifications.new',
@@ -168,9 +198,35 @@ export const guideSteps: GuideStep[] = [
     settings: false,
     panel: false,
   },
-  // The tour pauses with the lock on, the new page in view: what she may do next is the owner's to say
-  // (D-60, D-63). The next part of the tour replaces this step.
-  { id: 'notifications-hold', path: afterOnboarding, kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'], settings: false, panel: false },
+  // Topics (D-64): a research the AI does for her, read full screen, filed under a topic. The bar types the
+  // ask into its field — the panel closed, so it starts a conversation of its own — and she sends it.
+  { id: 'topics-send', path: afterOnboarding, target: barSend, say: 'guide.topics.send', side: 'top', sharp: ['chat'], settings: false, chat: null, type: scriptId.research },
+  // The short answer is whole: 全屏 opens the conversation in its dedicated chat, where the research plays.
+  {
+    id: 'topics-full-screen',
+    path: afterOnboarding,
+    target: '[data-shell-bar] [data-chat-panel][data-settled] [data-chat-full-screen]',
+    say: 'guide.topics.fullScreen',
+    side: 'top',
+    sharp: ['chat'],
+    settings: false,
+    chat: scriptId.research,
+  },
+  // The research plays with no tip; the topic link is marked only once it is complete (`ThreadPage`).
+  { id: 'topics-topic', path: researchThread, target: '[data-guide="thread-topic"]', say: 'guide.topics.topic', side: 'bottom', sharp: ['main'] },
+  // The topic page: the AI's summary of what she has talked about here, and the way back to the conversation.
+  {
+    id: 'topics-summary',
+    path: topicPath(researchTopic.id),
+    kind: 'continue',
+    target: '[data-guide="topic-summary"]',
+    say: 'guide.topics.summary',
+    side: 'bottom',
+    sharp: ['main'],
+  },
+  // The tour pauses with the lock on, the topic page in view: what she may do next is the owner's to say
+  // (D-60, D-63, D-64). The next part of the tour replaces this step.
+  { id: 'topics-hold', path: topicPath(researchTopic.id), kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'] },
 ]
 
 /**

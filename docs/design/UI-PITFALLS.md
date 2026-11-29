@@ -445,6 +445,18 @@ must not get a tip. jsdom lays nothing out, so every rect is zero and the
 tour looks stuck, silently — the lock is on, nothing is drawn. Seen in
 `onboarding.test.tsx` for the tour on the shell (D-60), task 5.
 
+### A guided-tour click that leaves the page bounces back, or 返回 starts the AI's answer again
+
+**Rule:** a shell step drives its page only as the step begins (`GuideProvider`), never on every change of address; a screen that starts work when it opens (the dedicated chat playing a reply's second part) starts it on opening, not whenever the story makes it due.
+
+The click that is a step's target goes through first and the tour moves on
+a moment later (a timeout). If the tour enforced the step's page on every
+change of address, 全屏 — which opens `/chat/<id>` — would be sent back to
+通知 before the next step, which happens in the chat, began. And 返回 puts
+the story back (`Runtime.restore`) while the old page is still mounted: a
+page that plays whatever is due would start the research again under her
+as she leaves. Seen building the topics block of the tour (D-64), task 5.
+
 ## Categories worth checking early
 
 Use as a review prompt on the first few components; add an entry only once a
