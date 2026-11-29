@@ -221,6 +221,13 @@ describe('ChatMessageList', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('anchors an AI turn that follows its own, as a turn of hers (a two-part reply, D-64)', () => {
+    const twoPart = [...conversation, { id: 'm3', author: 'ai' as const, text: '调研完成。', status: 'done' as const }]
+    zh(<ChatMessageList messages={twoPart} />)
+    const items = [...screen.getByRole('log').querySelectorAll<HTMLElement>('[data-author]')]
+    expect(items.map((item) => item.getAttribute('data-scroll-anchor'))).toEqual(['true', 'false', 'true'])
+  })
+
   it('takes other names for the log and the two authors', () => {
     zh(<ChatMessageList label="入门访谈" userName="周岚" aiName="访谈助手" messages={conversation} />)
     const log = screen.getByRole('log', { name: '入门访谈' })
