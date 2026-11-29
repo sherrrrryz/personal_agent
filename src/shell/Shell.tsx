@@ -6,7 +6,7 @@ import { SidebarProvider } from '@/components/navigation'
 import { useT } from '@/i18n'
 
 import { AppSidebar } from './AppSidebar'
-import { ShellChatBarWindowContext, tabIntoWindow } from './chat-bar-window'
+import { ShellBesideWindowContext, ShellChatBarWindowContext, tabIntoWindow } from './chat-bar-window'
 import { CameFromContext, usePreviousEntry } from './in-app-history'
 import { useShellRoute } from './route'
 import { ShellHeaderSlotContext } from './header-slot'
@@ -146,7 +146,9 @@ export function Shell({ slots }: { slots?: ShellSlots }) {
                   onKeyDown={tabOut}
                 >
                   <div className={shellPanelClass} data-shell-panel="" data-guide="chat">
-                    <ChatBar />
+                    <ShellBesideWindowContext value={besideWindow}>
+                      <ChatBar />
+                    </ShellBesideWindowContext>
                   </div>
                 </div>
               )}

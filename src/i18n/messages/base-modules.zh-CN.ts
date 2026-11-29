@@ -6,6 +6,7 @@ const messages: Translation<typeof en> = {
   'notifications.summary.awaiting': '待你确认',
   'notifications.summary.today': '今天新增',
   'notifications.important': '重要的事',
+  'notifications.group': '{module}（{count}）',
   'notifications.empty.section': '没有待处理的事',
   'notifications.empty.title': '现在没有需要你处理的事',
   'notifications.empty.body': '有功能需要你决定或留意时，会出现在这里。',

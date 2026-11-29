@@ -126,9 +126,10 @@ history of this file.
 | Semantic | `color.canvas` → `color.warm.100` (light) · `color.warm.950` (dark) | The app's backdrop (D-50): the floating sidebar and the cards stand on it; a step darker than `card` in light, the page colour in dark (raised surfaces get lighter). Ours, not shadcn/ui's. Used once, by `SidebarProvider` (`bg-canvas`) |
 | Primitive | `color.peach.50`, `.950` · `color.lilac.50`, `.950` (D-54) | The two ends of the onboarding backdrop gradient, light and dark (§ Backdrop) |
 | Semantic | `color.backdrop-from`, `color.backdrop-via`, `color.backdrop-to` (light and dark) | The onboarding backdrop (D-54): ours, not shadcn/ui's — § Backdrop |
-| Primitive | `duration.120` · `.300` · `.500` · `.1200` (ms) | Lengths of time, `$type: duration`, `{ value, unit: "ms" }`; named by their value. Added by package K1 (D-45) — the first motion values of our own |
+| Primitive | `duration.120` · `.300` · `.500` · `.1000` · `.1200` (ms) | Lengths of time, `$type: duration`, `{ value, unit: "ms" }`; named by their value. Added by package K1 (D-45) — the first motion values of our own; `.1000` added for `motion.build.step` (D-63) |
 | Semantic | `motion.simulated.delay` → `duration.120` | How long a faked read and a faked run take (`SIMULATED_DELAY` in `src/runtime/store.ts`) |
 | Semantic | `motion.reply.beat` → `duration.500` · `motion.reply.write` → `duration.1200` · `motion.reply.settle` → `duration.300` | The replay of an AI reply (`components/chat.md` § The replay of a reply): the thinking state and each step · a text being written out · the pause before each thing the text carries. Read by the runtime, `ChatMessageList` and the onboarding interview from `motion.ts`; no mode |
+| Semantic | `motion.build.step` → `duration.1000` | Each step of the AI building a workflow version on the canvas once she approves it (D-63, `components/workflow.md`): the editor (`src/screens/workflow/WorkflowEditor.tsx`) plays the version's steps this far apart, about three seconds for three steps. Read from `motion.ts`; no mode. Not `motion.reply.beat`: a version drawn piece by piece needs longer than a reply's step to be followed |
 
 **Not generated from `tokens/`:** Tailwind's shipped spacing, type,
 line-height, font-weight, shadow, blur (but for the frosted surface's two

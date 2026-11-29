@@ -14,6 +14,7 @@ const messages: Translation<typeof en> = {
   'hint.canvas': '用 Tab 在步骤间移动，回车查看和调整。步骤列表以列表形式展示同样的步骤。',
   'hint.list': '步骤按流程更新的顺序排列。打开一个步骤来查看和调整。',
 
+  'building.title': '正在生成新的流程…',
   'canvas.label': '流程画布',
   'canvas.zoom.label': '画布缩放',
   'canvas.zoomIn': '放大',

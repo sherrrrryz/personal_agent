@@ -16,6 +16,7 @@ const messages = {
   'hint.canvas': 'Use Tab to move between the steps and Enter to look at one and adjust it. The step list shows the same steps as a list.',
   'hint.list': 'The steps in the order the process goes through them. Open one to look at it and adjust it.',
 
+  'building.title': 'Building the new process…',
   'canvas.label': 'Process canvas',
   'canvas.zoom.label': 'Canvas zoom',
   'canvas.zoomIn': 'Zoom in',

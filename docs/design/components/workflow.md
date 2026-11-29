@@ -25,7 +25,7 @@ Status: `lofi` · `styled` · `deprecated → <replacement>` (`../COMPONENTS.md`
 
 | Component | Source | Variants | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `WorkflowCanvas` | `dependency` | `mode`: `view` · `diff` | `lofi` | `@xyflow/react` 13.0.3 (D-16): pan and zoom only — nodes are not draggable, connectable or deletable (D-10). Takes `nodes` **in flow order** (`flowOrder`) and `edges`; positions come from `rankLayout` over the sizes the library measured and one step of the spacing scale, never typed coordinates. `selectedId`, `revealId` (the `?node=` deep link: that node in the middle at full size), `onOpenNode`. Zoom is our three `Button`s (放大 · 缩小 · 适应画面, in a group marked `data-slot="workflow-canvas-zoom"`) and a press-and-drag on the bare canvas pans it, with the library's grab · grabbing cursor (owner, 2026-11-29: both must really work — `e2e/flows/support.ts` `panAndZoom`); the wheel scrolls the page. `mode: diff` (a comparison): `data-mode` on the root; a node with a `diff` ends its name with the change (条件：…，新); a connector with a `diff` is dashed (added) or dotted (changed) — classes `workflow-edge-added` / `-changed` in `flow.css` — and carries the change's word as its label. Loading and error are the editor's `DataState` around both views, not states of the canvas |
+| `WorkflowCanvas` | `dependency` | `mode`: `view` · `diff` | `lofi` | `@xyflow/react` 13.0.3 (D-16): pan and zoom only — nodes are not draggable, connectable or deletable (D-10). Takes `nodes` **in flow order** (`flowOrder`) and `edges`; positions come from `rankLayout` over the sizes the library measured and one step of the spacing scale, never typed coordinates. `selectedId`, `revealId` (the `?node=` deep link: that node in the middle at full size), `onOpenNode`. Zoom is our three `Button`s (放大 · 缩小 · 适应画面, in a group marked `data-slot="workflow-canvas-zoom"`) and a press-and-drag on the bare canvas pans it, with the library's grab · grabbing cursor (owner, 2026-11-29: both must really work — `e2e/flows/support.ts` `panAndZoom`); the wheel scrolls the page. `mode: diff` (a comparison): `data-mode` on the root; a node with a `diff` ends its name with the change (条件：…，新); a connector with a `diff` is dashed (added) or dotted (changed) — classes `workflow-edge-added` / `-changed` in `flow.css` — and carries the change's word as its label. Loading and error are the editor's `DataState` around both views, not states of the canvas. **`building` (D-63):** the AI is building the version shown — the flow is dimmed (`opacity-50`), the view `aria-busy`, and a panel at its top (a polite `status`, the kit's `Trace` as a reply's steps are shown) lists the title and the steps so far, ticked once done, the current one running; a node may be a `placeholder` (a `Skeleton` where it will stand) or `fresh` (fades in, `motion-safe`). While a new node is measured the others keep their place, so the flow is not hidden between two layouts |
 | `WorkflowNode` | `new` | `kind`: `trigger` · `source` · `step` · `condition` · `action` · `output` · `memory`; `selected`; `diff`: `added` · `changed` · `none` | `lofi` | The kit's `Card` (`size: sm`): kind icon + the kind in words, `label`, `lines` (what it holds), an action's `mode` as `BehaviourModeBadge` and 受上限限制 when `capped`, `links`, and the line 接到：… from `connectsTo`. As wide as its container; plain content — the canvas makes it focusable, 步骤列表 passes the opening button as `action`. `diff` (`added` · `changed`): a `ChangeMarker` (新 · 已更新) beside the kind and a border of its own style — dashed for added, dotted for changed — never colour alone; `data-diff` on the card |
 | `WorkflowHandle` | `dependency` | `type`: `target` · `source` | `lofi` | The library's `Handle` as the library draws it, on the start (`target`) or end (`source`) edge of a node. Never connectable; only inside `WorkflowCanvas` |
 
@@ -42,12 +42,23 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
 | `WorkflowNode` | On the canvas: the library's node wrapper, `group`, focusable; in 步骤列表: a list item holding the card and a button | Canvas: kind, label and — for an action — its mode (动作：设置预约时长，自主). The list's button: 查看和调整：<kind>：<label> | Canvas: Enter or Space opens the inspector. Links inside are ordinary links | The kit's ring; `selected` is a heavier ring plus the hidden word 已选中, and `aria-current` on the wrapper / list item | — (D-43) | Described by the library's hint (按回车或空格查看和调整这个步骤) and by its own line 接到：… — the only way connectors are read |
 | `WorkflowHandle` | None — `aria-hidden` | — | Not focusable | — | — | Nothing |
 
+## Building a version (D-63)
+
+The owner: "新的流程画布生成需要一些加载动画来让过程更真实". When the version in force changes while the editor
+is shown — she approved the AI's change from the chat bar beside 功能设置 — and the new version carries `steps`
+(what the AI did to build it; `WorkflowVersion.steps`, from the draft), the editor (`WorkflowEditor.tsx`) plays
+them on the canvas (`building`), one each `motion.build.step` (1 s): on the first the version before stays,
+dimmed; on the middle ones the new version is drawn with the nodes it adds as grey blocks; on the last they are
+drawn and fade in; then the panel goes and the view is no longer busy. Reduced motion: no fade, the steps still
+come one at a time. A version reached by going back (the tour's 返回) or opened afresh is drawn at once. The
+guided tour's tip on the new version waits for the view to stop being busy.
+
 ## Pitfalls
 
 - **Something above the canvas can swallow its pan and zoom.** The library pans on a `mousedown` on its pane and
   zooms through our buttons' `click`; a listener that stops those events earlier — the guided tour's lock does, in
-  the window's capture phase — leaves a canvas that looks alive and does nothing. The tour's held step names the
-  window's canvas and zoom group in its `open` (D-60 as amended); anything else that locks the page must do the same.
+  the window's capture phase — leaves a canvas that looks alive and does nothing. The tour's steps on the window's
+  canvas name it and its zoom group in their `open` (D-60 as amended, D-63); anything else that locks the page must do the same.
   `panAndZoom` in `e2e/flows/support.ts` drags and clicks with real pointer input, so it catches this.
 - **The canvas needs a box with a block size.** The library fills its parent; `WorkflowCanvas` brings the box
   (`h-120`, capped at the window's height). Put it in a container with a width.

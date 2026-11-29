@@ -1,6 +1,7 @@
 import { moduleId, tableId } from '@/fixtures/keys'
+import { groupsByModule } from '@/fixtures/scripts'
 import { formatDateTime, formatNumber, translate, type MessageKey, type MessageParams } from '@/i18n'
-import { datePart, isResolved, resolveModule, stringCell, tableOf, toDate, type ModuleDefinition } from '@/runtime'
+import { datePart, isResolved, resolveModule, stringCell, tableOf, toDate, versionOf, type MemoryRow, type ModuleDefinition } from '@/runtime'
 import type { PageBlock } from '@/blocks/types'
 import { modulePath } from '@/shell'
 
@@ -12,6 +13,12 @@ import { modulePath } from '@/shell'
 // that only announced it goes at once. A proposal to change a workflow links
 // to the editor, which opens on the change. With nothing waiting and nothing
 // ranked the page is one `block.empty`.
+//
+// Once its workflow has the step 按功能分组 (D-63, the guided tour's
+// conversation adds it), 重要的事 is one `block.list` per feature it comes
+// from, titled with the feature and its count — the fuller groups first, a
+// tie going to the newest item, newest first within a group; an item no
+// longer names its feature, the heading does. 概况 and 待你确认 stay on top.
 
 /** The key of a proposal's block is the proposal's id, so its 接受 / 拒绝 name it. */
 const definition: ModuleDefinition = {
@@ -83,26 +90,46 @@ const definition: ModuleDefinition = {
       ),
     ]
 
-    if (notices.length > 0) {
+    const item = (row: MemoryRow, named: boolean) => {
+      const from = source(stringCell(row, 'source') ?? '')
+      const text = row.cells.text
+      const at = stringCell(row, 'at')
+      return {
+        id: row.id,
+        title: typeof text === 'object' && text !== null ? text[locale] : '',
+        meta: at ? formatDateTime(locale, toDate(at)) : '',
+        badges: named ? [{ label: from.label }] : [],
+        href: from.href,
+      }
+    }
+
+    const workflow = view.workflows.find((each) => each.moduleId === moduleId.notifications)
+    if (notices.length > 0 && workflow && groupsByModule(versionOf(workflow))) {
+      // Already newest first: a group's first row is its newest, and the order of first sight breaks no tie.
+      const groups = new Map<string, MemoryRow[]>()
+      for (const row of notices) {
+        const from = stringCell(row, 'source') ?? ''
+        groups.set(from, [...(groups.get(from) ?? []), row])
+      }
+      const ordered = [...groups].sort(
+        ([, a], [, b]) => b.length - a.length || (stringCell(b[0], 'at') ?? '').localeCompare(stringCell(a[0], 'at') ?? ''),
+      )
+      for (const [from, rows] of ordered) {
+        blocks.push({
+          key: `important-${from}`,
+          block: 'block.list',
+          title: t('notifications.group', { module: source(from).label, count: formatNumber(locale, rows.length) }),
+          span: 'full',
+          props: { items: rows.map((row) => item(row, false)) },
+        })
+      }
+    } else if (notices.length > 0) {
       blocks.push({
         key: 'important',
         block: 'block.list',
         title: t('notifications.important'),
         span: 'full',
-        props: {
-          items: notices.map((row) => {
-            const from = source(stringCell(row, 'source') ?? '')
-            const text = row.cells.text
-            const at = stringCell(row, 'at')
-            return {
-              id: row.id,
-              title: typeof text === 'object' && text !== null ? text[locale] : '',
-              meta: at ? formatDateTime(locale, toDate(at)) : '',
-              badges: [{ label: from.label }],
-              href: from.href,
-            }
-          }),
-        },
+        props: { items: notices.map((row) => item(row, true)) },
       })
     }
     return { blocks }

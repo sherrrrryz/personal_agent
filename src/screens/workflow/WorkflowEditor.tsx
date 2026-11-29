@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 
@@ -7,6 +7,7 @@ import { DataState, Skeleton } from '@/components/feedback'
 import { Inline, Stack } from '@/components/layout'
 import { WorkflowCanvas, type WorkflowCanvasEdge, type WorkflowCanvasNode } from '@/components/workflow'
 import { useLocale, useT } from '@/i18n'
+import { motion } from '@/tokens/generated/motion'
 import { ModuleFrame, useRouteModule } from '@/module'
 import { useResource, useRuntimeState, versionOf, type Module, type Workflow } from '@/runtime'
 
@@ -113,16 +114,47 @@ function Loaded({ module, basePath, actionsSlot, workflow, slots }: EditorProps 
   const opener = useRef<HTMLElement | null>(null)
   const views = useRef<HTMLDivElement>(null)
 
+  // D-63: a version the AI built, approved while she looks on, is drawn as it is built — its steps one
+  // a beat: on the first the version before stays, dimmed; then the new one with what it adds as grey
+  // blocks; on the last the new nodes are drawn. A step lasts `motion.build.step`. A step back to an older version is drawn at once.
+  const [building, setBuilding] = useState<{ from: number; at: number } | null>(null)
+  const seen = useRef(workflow.current)
+  useEffect(() => {
+    const was = seen.current
+    seen.current = workflow.current
+    if (workflow.current === was) return
+    setBuilding(workflow.current > was && versionOf(workflow).steps?.length ? { from: was, at: 0 } : null)
+  }, [workflow])
+  const buildSteps = versionOf(workflow).steps ?? []
+  useEffect(() => {
+    if (!building) return
+    const timer = setTimeout(
+      () => setBuilding((now) => (now && now.at + 1 < buildSteps.length ? { ...now, at: now.at + 1 } : null)),
+      motion.build.step,
+    )
+    return () => clearTimeout(timer)
+  }, [building, buildSteps.length])
+
   const proposed = shown.version === 'proposed' ? workflow.proposed : undefined
-  const version = proposed ?? versionOf(workflow, typeof shown.version === 'number' ? shown.version : workflow.current)
+  const version = building?.at === 0
+    ? versionOf(workflow, building.from)
+    : (proposed ?? versionOf(workflow, typeof shown.version === 'number' ? shown.version : workflow.current))
   const number = 'n' in version ? version.n : null
-  const readOnly = number !== workflow.current
+  const readOnly = number !== workflow.current && building === null
   const comparing = shown.compareTo !== null || proposed !== undefined
 
   const { nodes, edges } = useMemo<{ nodes: WorkflowCanvasNode[]; edges: WorkflowCanvasEdge[] }>(() => {
     const diff = comparing ? slots.find((slot) => slot.diffOf)?.diffOf?.(workflow, shown) : undefined
-    return workflowView(version, { state, locale, t, basePath, diff: diff?.nodes, edgeDiff: diff?.edges })
-  }, [version, state, locale, t, basePath, comparing, slots, workflow, shown])
+    const view = workflowView(version, { state, locale, t, basePath, diff: diff?.nodes, edgeDiff: diff?.edges })
+    if (!building || building.at === 0) return view
+    // What the new version adds: grey blocks until the last step draws them, fading in.
+    const before = new Set(versionOf(workflow, building.from).nodes.map((node) => node.id))
+    const last = building.at === buildSteps.length - 1
+    return {
+      ...view,
+      nodes: view.nodes.map((node) => (before.has(node.id) ? node : { ...node, placeholder: !last, fresh: last })),
+    }
+  }, [version, state, locale, t, basePath, comparing, slots, workflow, shown, building, buildSteps.length])
 
   function openNode(id: string) {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -193,6 +225,7 @@ function Loaded({ module, basePath, actionsSlot, workflow, slots }: EditorProps 
             selectedId={selectedId}
             revealId={deepLink}
             onOpenNode={openNode}
+            building={building && { title: t('building.title'), steps: buildSteps.map((step) => step[locale]), at: building.at }}
           />
         ) : (
           <StepList nodes={nodes} selectedId={selectedId} revealId={deepLink} onOpenNode={openNode} />

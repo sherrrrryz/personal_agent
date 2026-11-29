@@ -108,6 +108,12 @@ export const nodeId = {
   suggestShifts: 'suggest-shifts',
   /** The condition `s4` adds: 第一次来的狗 +30 分钟. */
   firstVisit: 'first-visit',
+  /** 通知's 挑出最重要的. */
+  rank: 'rank',
+  /** 通知's 重要的事 — the list of what matters, one card or, grouped, one per feature (D-63). */
+  important: 'out-list',
+  /** 按功能分组 — the step the guided tour's conversation adds to 通知 (D-63): its page then groups 重要的事 by feature. */
+  groupByModule: 'group-by-module',
 } as const
 
 /** Ids of the proposals the story itself raises (a chat proposal's id comes from the counter). */

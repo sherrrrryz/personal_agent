@@ -9,7 +9,9 @@ import { Providers } from '@/app/Providers'
 import { blockIds } from '@/blocks/types'
 import { LOCALE_STORAGE_KEY, locales } from '@/i18n'
 import { accountsPath, definitionOf, moduleDefinitions } from '@/module'
-import { answerOf, createRuntime, findModule, RuntimeContext, sceneRefs, viewOf, type Runtime } from '@/runtime'
+import { chatScripts } from '@/fixtures'
+import { answerOf, createRuntime, findModule, RuntimeContext, sceneRefs, versionOf, viewOf, type Runtime } from '@/runtime'
+import { runtimeIn } from '@/runtime/test-support'
 import { moduleRoutes } from '@/screens/module/routes'
 import { modulePath, Shell } from '@/shell'
 import { axe } from '@/test/axe'
@@ -121,6 +123,43 @@ describe('the base modules’ pages (B-02)', () => {
     open('/m/notifications', { scene: 'e2' })
     expect(await block('刘女士还没有回复明天的预约确认')).toBeInTheDocument()
     expect(await block('赵先生还没有回复明天的预约确认')).toBeInTheDocument()
+  })
+
+  it('通知 grouped by feature once its workflow has 按功能分组 (D-63): one card per feature, fuller first, 待你确认 still on top', async () => {
+    const { runtime } = open('/m/notifications', { scene: 'e1' })
+    expect(await block('重要的事')).toBeInTheDocument()
+    const context = { moduleId: 'notifications', view: 'page', window: 'settings' } as const
+    let conversationId: string | undefined
+    for (const id of ['group-notices', 'group-notices-by-module', 'group-notices-order']) {
+      const text = chatScripts.find((script) => script.id === id)!.prompt['zh-CN']
+      const sent = runtime.actions.sendMessage({ text, conversationId, context })!
+      conversationId = sent.conversationId
+      await sent.done
+    }
+    runtime.actions.resolveProposalPart({ proposalId: runtime.getState().proposals.at(-1)!.id, partId: 'group', resolution: 'accepted' })
+    const groups = ['预约（3）', '商品与库存（2）', '顾客与宠物（1）', '排班（1）', '邮件（1）']
+    await waitFor(() => expect(main().queryByRole('region', { name: /^重要的事/ })).toBeNull())
+    const titles = main()
+      .getAllByRole('region')
+      .map((region) => region.getAttribute('aria-label') ?? within(region).queryAllByRole('heading')[0]?.textContent ?? '')
+      .filter((title) => groups.some((group) => title.startsWith(group)))
+    expect(titles.map((title) => groups.find((group) => title.startsWith(group)))).toEqual(groups)
+    // Newest first in a group; an item no longer names its feature — the heading does.
+    const appointments = await block('预约（3）')
+    const items = within(appointments).getAllByRole('listitem')
+    expect(items.map((item) => ['明天有 4 个预约', '今天的 2 个预约', '陈小姐想给麦芽'].findIndex((start) => item.textContent?.startsWith(start)))).toEqual([0, 1, 2])
+    expect(within(appointments).queryByText('预约', { selector: '[data-slot="badge"]' })).toBeNull()
+
+    // With something waiting (e2), 概况 and 待你确认 stay above the groups.
+    const e2 = structuredClone(runtimeIn('e2').getState())
+    const workflow = e2.workflows.find((each) => each.moduleId === 'notifications')!
+    const grouped = { ...structuredClone(versionOf(workflow)), n: 2 }
+    grouped.nodes.push({ id: 'group-by-module', kind: 'step', label: { 'zh-CN': '按功能分组', en: 'Group by feature' }, params: {} })
+    workflow.versions.push(grouped)
+    workflow.current = 2
+    const keys = notifications.page(e2, 'normal', { locale: 'zh-CN' }).blocks.map((each) => each.block)
+    expect(keys[0]).toBe('block.summary')
+    expect(keys.lastIndexOf('block.proposal')).toBeLessThan(keys.indexOf('block.list'))
   })
 
   it('消息: how many are unread, then each message with its channel and a link to the module it was filed under', async () => {

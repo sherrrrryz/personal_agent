@@ -353,7 +353,15 @@ export function approveWorkflowChange(draft: Snapshot, input: { workflowId: stri
   const proposed = workflow?.proposed
   if (!workflow || !proposed) return false
   const n = Math.max(...workflow.versions.map((version) => version.n)) + 1
-  workflow.versions.push({ n, at: draft.storyTime, author: 'ai', reason: proposed.reason, nodes: proposed.nodes, edges: proposed.edges })
+  workflow.versions.push({
+    n,
+    at: draft.storyTime,
+    author: 'ai',
+    reason: proposed.reason,
+    nodes: proposed.nodes,
+    edges: proposed.edges,
+    ...(proposed.steps ? { steps: proposed.steps } : {}),
+  })
   workflow.current = n
   delete workflow.proposed
   const proposal = draft.proposals.find((each) => each.id === proposed.proposalId)
@@ -580,16 +588,26 @@ export function setPreview(draft: RuntimeState, preview: PreviewId): void {
 
 const same = (a: string, b: string) => a.trim().replace(/\s+/g, ' ') === b.trim().replace(/\s+/g, ' ')
 
-/** The script that answers `text` here and now; `null`: the canned reply. */
-export function findScript(state: Snapshot, text: string, context: ChatContext): ChatScript | null {
+/**
+ * The script that answers `text` here and now; `null`: the canned reply.
+ * `last`: the script of the conversation's last reply, when the message goes
+ * on a conversation — a later turn (`follows`, D-63) answers only after its own.
+ */
+export function findScript(state: Snapshot, text: string, context: ChatContext, last: string | null = null): ChatScript | null {
   return (
     chatScripts.find(
       (script) =>
         script.scenes.includes(state.scene) &&
+        (script.follows === undefined || script.follows === last) &&
         (same(text, script.prompt['zh-CN']) || same(text, script.prompt.en)) &&
         (script.where?.(state, context) ?? true),
     ) ?? null
   )
+}
+
+/** A chat script by its id — the guided tour types her words of one into the chat bar (D-63). */
+export function chatScript(id: string): ChatScript | null {
+  return chatScripts.find((script) => script.id === id) ?? null
 }
 
 /** The sub-module a script's conversation becomes is already there: asking again would only propose it twice. */
@@ -601,7 +619,10 @@ function alreadyBuilt(state: Snapshot, script: ChatScript): boolean {
 /** The scripted prompts the chat bar offers on this screen, at most three. */
 export function suggestedPrompts(state: Snapshot, context: ChatContext): ChatScript[] {
   return chatScripts
-    .filter((script) => script.scenes.includes(state.scene) && !alreadyBuilt(state, script) && (script.where?.(state, context) ?? true))
+    .filter(
+      (script) =>
+        script.follows === undefined && script.scenes.includes(state.scene) && !alreadyBuilt(state, script) && (script.where?.(state, context) ?? true),
+    )
     .slice(0, 3)
 }
 
@@ -634,7 +655,8 @@ export function beginMessage(
     script = chatScripts.find((each) => each.id === failed.script) ?? null
     conversation.messages.pop()
   } else {
-    script = findScript(draft, input.text, context)
+    const last = conversation?.messages.findLast((message) => message.author === 'ai')?.script ?? null
+    script = findScript(draft, input.text, context, last)
     if (!conversation) {
       const filed = script?.topic ?? miscTopic
       if (!draft.topics.some((topic) => topic.id === filed.id)) {
@@ -736,6 +758,10 @@ export function finishReply(draft: Snapshot, conversationId: string, context: Ch
     const proposal: Proposal = { ...structuredClone(seed), id: newId(draft, 'proposal'), at: draft.storyTime, conversationId }
     draft.proposals.push(proposal)
     attachments.push({ kind: 'proposal', proposalId: proposal.id })
+    // A change to a workflow waits as its draft, approved through this proposal (D-63).
+    const change = script?.workflowChange?.(draft, { moduleId: conversation.moduleId, ...context })
+    const workflow = change && draft.workflows.find((each) => each.id === change.workflowId)
+    if (change && workflow) workflow.proposed = { ...structuredClone(change.draft), proposalId: proposal.id }
   }
   if (attachments.length > 0) message.attachments = attachments
   else delete message.attachments

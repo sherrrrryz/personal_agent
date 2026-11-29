@@ -10,4 +10,7 @@ export const motion = {
     write: 1200,
     settle: 300,
   },
+  build: {
+    step: 1000,
+  },
 } as const

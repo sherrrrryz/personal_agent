@@ -205,23 +205,57 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   step back across to 完成 on step 3 (`AccountsStep` hands the guide an
   empty rewinder, so the pending rewind lands there). 返回 and 继续 are the
   only things that respond. 功能设置 is a `click` step: its tip holds 返回
-  only, and a click on 功能设置 opens its window. Then a `hold` step: no tip, the
-  whole shell blurred behind the window, and the lock still on — the
-  window's close button and Escape do nothing; the next part of the tour
-  replaces this step. Only the window's workflow canvas answers there (D-60
-  as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
+  only, and a click on 功能设置 opens its window. In the window the tour goes
+  on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
+  the lock still on; the next part of the tour replaces that step. On the
+  steps whose tip is on the window's workflow canvas, the canvas still
+  answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
   press and its release go through on the canvas (`press`), so a drag pans
   it while a click or a key on a node is still stopped and no node opens;
   its 放大 · 缩小 · 适应画面 group (`use`) takes everything. The release of a
   press that went through goes through wherever it lands, so a drag let go
-  outside the canvas ends. On the shell the lock otherwise frees only `[data-guide-free]`
+  outside the canvas ends. The window's close button and Escape do nothing
+  while the tour holds it open. On the shell the lock otherwise frees only `[data-guide-free]`
   (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
   返回上一步 or ⋯ button. A
   shell step drives its page: if she is elsewhere, the tour navigates to
   the step's path. While `main` is inert, its landmark and `h1` are out of
   the accessibility tree — on purpose; the page is checked where `main` is
   sharp. Words are drafts (`guide.proceed`, `guide.return`, `guide.shell.*`).
+- **The tour in 功能设置** (D-63; owner: "然后功能设置引导打开后再加2个引导…对话需要分2-3步，保证ai理解用户意图，对话也是你直接生成然后引导用户点击发送"):
+  after 功能设置, nine steps (`guide-steps.ts`): **the workflow**
+  (`settings-workflow`, `continue`, the tip above the window's canvas, the
+  whole shell blurred) — what 通知's workflow does and that she changes it
+  by talking to the AI; **the suggestion** (`settings-suggest`, `click`):
+  the chat bar's chip 把同类型通知放在一起 (`[data-suggestion]`); **发送**
+  twice (`settings-send-1`, `-2`): her answer types itself into the bar's
+  field once the AI's question has arrived (the step's `type`, a chat
+  script id; `ChatBar` marks the bar `data-guide-typed` once the words are
+  all in, and the tip then stands on 发送); **接受** (`settings-accept`) on
+  the change the AI proposes in the bar's panel; **the new version**
+  (`settings-version`, `continue`, on the canvas — its tip waits while the
+  canvas builds version 2, `aria-busy`); **关闭** (`settings-close`, the
+  window's close button); **the new 通知 page** (`notifications-new`,
+  `continue`, on its first group, `main` sharp) — how it differs from the
+  old page (owner: "当用户看到新的通知后，加一个引导提示用户这是新的通知界面，解释新旧对比");
+  then the hold (`notifications-hold`, `main` sharp). From the suggestion
+  to 接受 the chat bar is sharp; only the step's target in it responds
+  (the lock as above): a free field would let her send words no script
+  answers. **The window and the bar follow the step** (`ShellTour`,
+  `src/shell/tour.ts`, provided by `GuideProvider`): a shell step says
+  whether 功能设置's window is held open or shut (`settings`; `ModuleFrame`
+  follows it, her own choice reset to it), which words the bar types in
+  (`type`) and whether the bar's in-place panel is folded away (`panel:
+  false`, from the new version on: the conversation stays, but the window
+  gets its height back for the canvas being built, and the page its room).
+  When a shell step's tip appears its target is scrolled into view, the
+  least that will do (接受 can stand below the fold of the bar's panel). **返回** on these steps puts the story back as it stood when the
+  step before was ready — its tip up, the AI's answer before it complete —
+  (`Runtime.restore`, a device control keeping the `epoch`), so the
+  conversation, the proposal and the workflow are as they were; the bar
+  drops words it typed for a step she has gone back from. Words are drafts
+  (`guide.settings.*`, `guide.notifications.new`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能

@@ -9,7 +9,7 @@ import { Section } from '@/components/layout'
 import type { PageWidth } from '@/components/layout'
 import { useLocale, useT } from '@/i18n'
 import { useActions, useRunState, type Module } from '@/runtime'
-import { modulePath, useChatBarWindow, useShellHeaderSlot } from '@/shell'
+import { modulePath, useChatBarWindow, useShellHeaderSlot, useShellTour } from '@/shell'
 
 import { ApprovalsSheet } from './ApprovalsSheet'
 import { HistorySheet } from './HistorySheet'
@@ -121,7 +121,15 @@ function ModuleControls({ module, name, view, base }: ControlsProps) {
   const start = () => void runModule(module.id)
   // Open on the address it was opened at: a link followed inside closes it without an effect.
   const [openAt, setOpenAt] = useState<string | null>(null)
-  const open = openAt === pathname
+  // The guided tour holds the window open or shut on its steps (D-63); her own choice follows it, so the
+  // window is as the tour left it when the tour lets go.
+  const held = useShellTour()?.settings
+  const [heldWas, setHeldWas] = useState(held)
+  if (held !== heldWas) {
+    setHeldWas(held)
+    if (held !== undefined) setOpenAt(held ? pathname : null)
+  }
+  const open = held ?? openAt === pathname
   // The chat bar stays in view and in use beside the window (D-62).
   const besideChatBar = useChatBarWindow(open)
   // The end of each part's heading row, handed to its panel (D-61).

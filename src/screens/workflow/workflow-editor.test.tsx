@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { Providers } from '@/app/Providers'
+import { chatScripts } from '@/fixtures'
 import { flowOrder } from '@/components/workflow'
 import { installFlowDom } from '@/components/workflow/test-support'
 import { LOCALE_STORAGE_KEY } from '@/i18n'
@@ -111,6 +112,37 @@ describe('the workflow editor', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(node('review')).toHaveFocus())
   })
+
+  it('D-63: a version the AI built, approved while it is shown, is drawn as it is built — busy, its steps one at a time, grey blocks, then the new step', async () => {
+    const { runtime } = open('/m/notifications/workflow', { scene: 'e1' })
+    const region = await laidOut()
+    const context = { moduleId: 'notifications', view: 'page', window: 'settings' } as const
+    let conversationId: string | undefined
+    for (const id of ['group-notices', 'group-notices-by-module', 'group-notices-order']) {
+      const text = chatScripts.find((script) => script.id === id)!.prompt['zh-CN']
+      const sent = runtime.actions.sendMessage({ text, conversationId, context })!
+      conversationId = sent.conversationId
+      await act(() => sent.done)
+    }
+    act(() => {
+      runtime.actions.resolveProposalPart({ proposalId: runtime.getState().proposals.at(-1)!.id, partId: 'group', resolution: 'accepted' })
+    })
+    const view = region.querySelector('[data-slot="workflow-canvas-view"]')!
+    expect(view).toHaveAttribute('aria-busy', 'true')
+    const building = within(region).getByRole('status')
+    expect(building).toHaveTextContent('正在生成新的流程…')
+    expect(building).toHaveTextContent('加入步骤「按功能分组」')
+    // First the version before, dimmed: the new step is not there yet.
+    expect(document.querySelector('.react-flow__node[data-id="group-by-module"]')).toBeNull()
+    // Then the new version, the step it adds a grey block …
+    await waitFor(() => expect(document.querySelector('[data-slot="workflow-node-placeholder"]')).toBeInTheDocument(), { timeout: 3000 })
+    expect(building).toHaveTextContent('把「重要的事」接到新步骤后面')
+    // … then drawn, and the canvas is no longer busy.
+    await waitFor(() => expect(view).not.toHaveAttribute('aria-busy'), { timeout: 5000 })
+    expect(within(region).queryByRole('status')).toBeNull()
+    expect(node('group-by-module')).toHaveTextContent('按功能分组')
+    expect(document.querySelector('[data-slot="workflow-node-placeholder"]')).toBeNull()
+  }, 15_000)
 
   it('B-09, B-11: ?node= selects that node; 步骤列表 lists the same nodes in the same order and opens the same inspector', async () => {
     open(`${path}?node=deviation`)

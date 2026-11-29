@@ -6,6 +6,8 @@ import { useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/actions'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/containers'
 import { useT } from '@/i18n'
+import { useRuntime, type RuntimeState } from '@/runtime'
+import { ShellTourContext, type ShellTour } from '@/shell'
 
 import {
   GuideContext,
@@ -23,6 +25,26 @@ const lockedEvents = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click
 // The part of them a drag is made of: pressing, and letting go (moving is never stopped).
 const pressEvents = new Set<string>(['pointerdown', 'mousedown', 'touchstart'])
 const releaseEvents = new Set<string>(['pointerup', 'mouseup'])
+
+/**
+ * On the shell a step's target may stand out of view in what scrolls — 接受 below the fold of the chat
+ * bar's panel, the canvas low in a short window (D-63). For a moment after its tip appears, while what
+ * holds it may still move (the bar's conversation keeps the newest message's start in view), the target
+ * is brought into view, the least that will do, whenever what is at its middle is not the target.
+ */
+function bringIntoView(step: GuideStep) {
+  let frames = 0
+  const look = () => {
+    const target = readyTarget(step)
+    if (!target) return
+    const box = target.getBoundingClientRect()
+    const seen = document.elementFromPoint?.(box.left + box.width / 2, box.top + box.height / 2)
+    if (!seen || !target.contains(seen)) target.scrollIntoView?.({ block: 'nearest' })
+    // About a second: long enough for the bar's own scrolling to settle.
+    if ((frames += 1) < 60) requestAnimationFrame(look)
+  }
+  look()
+}
 
 /** The target of a step, when it is on the page and ready to be clicked. */
 function readyTarget(step: GuideStep | null): HTMLElement | null {
@@ -102,9 +124,31 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   // to hand over its rewinder (step 2's first step back to step 1's 下一步, D-58).
   const pending = useRef<GuideRewindTo | null>(null)
 
+  // The story as it stood when each step on the shell was ready — its tip up, the AI's answer before it
+  // complete (D-63): 返回 puts it back, so a step played again finds the conversation, the proposal and
+  // the workflow as they were — and the shell's parts follow the step itself (`ShellTour`: the window
+  // held open or shut, her words typed in again). Taken when the tip appears, not when the step begins:
+  // a step begins as the click before it acts, with the AI's reply still on its way.
+  const runtime = useRuntime()
+  const began = useRef(new Map<number, RuntimeState>())
+  const onReady = useCallback(() => {
+    if (index === null || guideSteps[index]?.sharp === undefined) return
+    if (!began.current.has(index)) began.current.set(index, runtime.getState())
+    bringIntoView(guideSteps[index])
+  }, [index, runtime])
+  useEffect(() => {
+    if (index === null) began.current.clear()
+  }, [index])
+
   const back = useCallback(() => {
     if (index === null) return
     const to: GuideRewindTo = index === 0 ? 'welcome' : guideSteps[index - 1].id
+    const earlier = began.current.get(index - 1)
+    if (earlier && guideSteps[index].sharp !== undefined) {
+      // Forget this step's start: it begins afresh when it is reached again.
+      began.current.delete(index)
+      runtime.restore(earlier)
+    }
     const path = guideSteps[Math.max(0, index - 1)].path
     // Before the first step there is the welcome: the tour waits until she closes it again.
     setIndex(index === 0 ? null : index - 1)
@@ -114,7 +158,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     }
     pending.current = to
     navigate(path)
-  }, [index, navigate, pathname])
+  }, [index, navigate, pathname, runtime])
 
   const onRewind = useCallback((rewind: ((to: GuideRewindTo) => void) | null) => {
     rewinder.current = rewind
@@ -126,6 +170,11 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
+  // What the step asks of the shell's own parts (D-63).
+  const shellTour = useMemo<ShellTour | null>(
+    () => (step?.sharp === undefined ? null : { settings: step.settings, type: step.type, panel: step.panel }),
+    [step],
+  )
 
   // A step on the shell drives the page it happens on: she cannot follow a link herself (D-60).
   const away = step?.sharp !== undefined && step.path !== pathname ? step.path : null
@@ -184,9 +233,11 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 
   return (
     <GuideContext value={guide}>
-      {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-      <GuideTip step={step} onContinue={proceed} onBack={back} />
-      {children}
+      <ShellTourContext value={shellTour}>
+        {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
+        <GuideTip step={step} onContinue={proceed} onBack={back} onReady={onReady} />
+        {children}
+      </ShellTourContext>
     </GuideContext>
   )
 }
@@ -266,12 +317,25 @@ export function PointingTip({
  * the tip appears. Both are described by the live region. A `hold` step shows
  * nothing.
  */
-function GuideTip({ step, onContinue, onBack }: { step: GuideStep | null; onContinue: () => void; onBack: () => void }) {
+function GuideTip({
+  step,
+  onContinue,
+  onBack,
+  onReady,
+}: {
+  step: GuideStep | null
+  onContinue: () => void
+  onBack: () => void
+  /** The step's target is ready and its tip is up. */
+  onReady: () => void
+}) {
   const t = useT('onboarding')
   const said = useId()
   // 继续 takes focus once, when its tip appears; a stable callback, so a re-render does not focus it again.
   const focusOnShow = useCallback((button: HTMLButtonElement | null) => button?.focus({ preventScroll: true }), [])
-  const [ready, setReady] = useState(false)
+  // Which step's target is ready: a step's own, never the one before it while the next is being found.
+  const [readyFor, setReadyFor] = useState<string | null>(null)
+  const ready = step !== null && readyFor === step.id
   const find = useCallback(() => readyTarget(step), [step])
 
   useEffect(() => {
@@ -279,18 +343,22 @@ function GuideTip({ step, onContinue, onBack }: { step: GuideStep | null; onCont
     const watch = () => {
       const target = readyTarget(step)
       const rect = target?.getBoundingClientRect()
-      setReady(Boolean(rect && rect.width > 0 && rect.height > 0))
+      setReadyFor(step && rect && rect.width > 0 && rect.height > 0 ? step.id : null)
       frame = requestAnimationFrame(watch)
     }
     watch()
     return () => cancelAnimationFrame(frame)
   }, [step])
 
+  useEffect(() => {
+    if (ready) onReady()
+  }, [ready, onReady])
+
   const kind = step?.kind ?? 'click'
   const words = step && ready && kind !== 'hold' ? t(step.say) : ''
   return (
     <>
-      <p id={said} role="status" className="sr-only">
+      <p id={said} role="status" className="sr-only" data-guide-said="">
         {words}
       </p>
       {step && kind === 'click' && !step.sharp && (

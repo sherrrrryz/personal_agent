@@ -36,6 +36,7 @@
   --primitive-duration-120: 120ms;
   --primitive-duration-300: 300ms;
   --primitive-duration-500: 500ms;
+  --primitive-duration-1000: 1000ms;
   --primitive-duration-1200: 1200ms;
 
   /* semantic — light (default) */
@@ -94,6 +95,7 @@
   --motion-reply-beat: var(--primitive-duration-500);
   --motion-reply-write: var(--primitive-duration-1200);
   --motion-reply-settle: var(--primitive-duration-300);
+  --motion-build-step: var(--primitive-duration-1000);
 }
 
 .dark {
