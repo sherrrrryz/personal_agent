@@ -15,8 +15,12 @@ import { threadPath, topicPath } from './paths'
 import { screenName, useChatScreen, type ChatScreen } from './screen'
 import { useSend } from './use-send'
 
-// The bar's own padding; the shell's bottom row brings only its top border.
-const barClass = 'flex min-w-0 flex-col gap-3 px-4 py-3 md:px-6 lg:px-8'
+// The bar's own padding: one small step on every side and between the suggestions and the field
+// (owner: "聊天框外部上下左右padding有很多没必要", D-62 amended). The in-place panel's `Collapsible` is
+// in the column even while closed; empty, it is not drawn, so it adds no second gap above the suggestions.
+const barClass = 'flex min-w-0 flex-col gap-2 p-2 [&>[data-slot=collapsible]:empty]:hidden'
+// A dedicated chat's bottom row keeps its padding: not part of that change.
+const threadBarClass = 'flex min-w-0 flex-col gap-3 px-4 py-3 md:px-6 lg:px-8'
 
 /**
  * The shell's bottom row (spec part 2 § Chat): a region 与 AI 对话 after
@@ -272,7 +276,7 @@ function ThreadBar({ conversationId }: { conversationId: string }) {
   const conversation = useRuntimeState((state) => findConversation(state, conversationId))
   const { text, setText, sending, send } = useSend({ moduleId: conversation?.moduleId })
   return (
-    <section aria-label={t('bar.label')} className={barClass}>
+    <section aria-label={t('bar.label')} className={threadBarClass}>
       <ChatComposer
         placement="thread"
         label={t('thread.label')}

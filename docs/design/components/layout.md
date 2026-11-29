@@ -73,7 +73,10 @@ D-50 each bar is a transparent row (`p-2`, `pointer-events-none`) holding a
 floating panel (`[data-shell-panel]`, `shellPanelClass` in
 `src/shell/panel.ts`): frosted, rounded on every corner, ringed like a card.
 The page shows and takes clicks in the room around the panel; the measured
-size of a bar includes that room. `main`
+size of a bar includes that room. Inside the chat bar's panel the content
+stands one small step (`p-2`) from the edge on every side, with the same step
+between the suggestions and the field (D-62 amended; `src/chat/ChatBar.tsx`);
+a dedicated chat's bottom row keeps its wider padding. `main`
 keeps the room of each bar as padding and as `scroll-padding` — measured, as
 `--shell-header-size` and `--shell-bar-size` on `[data-shell]`
 (`src/shell/use-bar-sizes.ts`) — so a page's first and last content and a

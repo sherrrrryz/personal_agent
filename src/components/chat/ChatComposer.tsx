@@ -61,8 +61,16 @@ const oneLayer =
 // button stays at the bottom as the text grows. Reached through the wrapper because `InputGroup`
 // takes no class.
 const oneRow = '[&_[data-slot=input-group]]:items-end'
+// The bar's one row is a little roomier than the kit's (owner: "内部让他保持一行，一行上下padding稍微大一点",
+// D-62 amended): the text and the add-on holding the send button take the same padding above and
+// below, so one line and the button are the same height and the button is centred on the row; as the
+// text grows the button keeps that padding under it. Six lines therefore reach further than
+// `sixLines` (the larger padding counted twice). Reached through the wrapper because `Textarea` and
+// `InputGroup` take no class.
+const roomyRow =
+  '[&_textarea]:py-4 [&_[data-slot=input-group-addon]]:py-2 [&_textarea]:max-h-44 md:[&_textarea]:max-h-38'
 const sizeClass: Record<ChatComposerPlacement, string> = {
-  bar: `${sixLines} ${oneRow} [&_textarea]:min-h-8 [&_label]:sr-only`,
+  bar: `${roomyRow} ${oneRow} [&_textarea]:min-h-8 [&_label]:sr-only`,
   thread: `${sixLines} [&_textarea]:min-h-8`,
   onboarding: `${sixLines} ${oneLayer}`,
 }
