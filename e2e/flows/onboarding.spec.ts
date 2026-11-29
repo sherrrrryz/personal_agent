@@ -1,6 +1,7 @@
 // Flow `onboarding` (B-14, spec part 3 § Screens and flows): a first visit
-// walks the three steps — the scripted interview, the proposed modules
-// (rename, remove with undo, add), a simulated connection — and lands on 通知;
+// walks the three steps under the guided tour (D-57, D-58) — the scripted
+// interview, the proposed modules (移除 refused, 添加功能 a demo that adds
+// nothing, 确认并生成), a simulated connection — and lands on 通知;
 // after a reload `/` no longer shows onboarding. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
 import { mkdirSync } from 'node:fs'
@@ -63,32 +64,36 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '1-profession')
     await page.getByRole('log', { name: '职业访谈' }).getByRole('button', { name: '下一步' }).click()
 
-    // Step 2: the four proposed modules; rename, remove and undo, add.
+    // Step 2: the four proposed modules; the guided tour goes on (D-58).
     await expect(page.getByRole('heading', { level: 1, name: '你的功能' })).toBeFocused()
     const rows = page.getByRole('list', { name: '职业功能' }).getByRole('listitem')
     await expect(rows).toHaveCount(4)
     for (const [index, name] of proposed.entries()) await expect(rows.nth(index)).toContainText(name)
 
-    await page.getByRole('button', { name: '重命名「排班」' }).click()
-    const rename = page.getByRole('dialog', { name: '重命名功能' })
-    await rename.getByRole('textbox', { name: '名称' }).fill('员工排班')
-    await rename.getByRole('button', { name: '保存' }).click()
-    await expect(rows.nth(3)).toContainText('员工排班')
-
-    await page.getByRole('button', { name: '移除「商品与库存」' }).click()
-    await expect(rows).toHaveCount(3)
-    await page.getByRole('button', { name: '撤销' }).click()
+    // 移除 on the first row: refused, and the toast says why; the row stays.
+    await expect(page.locator('[data-guide-tip="remove"]')).toBeVisible()
+    await page.getByRole('button', { name: '移除「预约」' }).click()
+    await expect(page.getByText('「预约」不能移除，移除会影响后续流程。')).toBeVisible()
     await expect(rows).toHaveCount(4)
 
+    // 添加功能: a demonstration — a bubble beside the dialog says so, and saving adds nothing.
+    await expect(page.locator('[data-guide-tip="add"]')).toBeVisible()
     await page.getByRole('button', { name: '添加功能' }).click()
     const add = page.getByRole('dialog', { name: '添加功能' })
+    await expect(page.locator('[data-module-note]')).toHaveText('这里只是一个小展示：你填写的内容不会添加新的功能。')
     await add.getByRole('textbox', { name: '名称' }).fill('寄养')
     await add.getByRole('textbox', { name: '它要做什么' }).fill('记录寄养的狗和天数。')
+    await shot(page, '2-modules-add')
     await add.getByRole('button', { name: '保存' }).click()
-    await expect(rows).toHaveCount(5)
+    await expect(add).toBeHidden()
+    await expect(rows).toHaveCount(4)
+
+    // Last, 确认并生成; it leaves the page and the tour ends.
+    await expect(page.locator('[data-guide-tip="confirm"]')).toBeVisible()
     await clean(page, 'step 2')
     await shot(page, '2-modules')
     await page.getByRole('button', { name: '确认并生成' }).click()
+    await expect(page.getByRole('button', { name: '返回上一步' })).toBeHidden()
 
     // Step 3: a simulated connection, said to be one.
     await expect(page.getByRole('heading', { level: 1, name: '连接账号' })).toBeFocused()
@@ -104,8 +109,8 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
 
     // The shell opens on 通知, with her set in the sidebar.
     await expect(page).toHaveURL(/\/m\/notifications$/)
-    await expect(page.getByRole('link', { name: '员工排班' })).toBeVisible()
-    await expect(page.getByRole('link', { name: '寄养' })).toBeVisible()
+    for (const name of proposed) await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: '寄养' })).toHaveCount(0)
     await shot(page, '4-notifications')
 
     // Onboarding is shown once: after a reload `/` goes to 通知.

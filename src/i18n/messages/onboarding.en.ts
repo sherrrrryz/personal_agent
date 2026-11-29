@@ -34,6 +34,9 @@ const messages = {
   'guide.answer.1': 'Your answer is already written for you. Click here to send it to the AI.',
   'guide.continue': 'Click to continue',
   'guide.next': 'From your answers the AI proposes four features. Click Next to see them.',
+  'guide.remove': 'You can adjust these features. Try Remove.',
+  'guide.add': 'You can also add a feature of your own. Click Add feature to see how.',
+  'guide.confirm': 'All set? Click Confirm and generate to have the AI build them.',
 
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',
@@ -63,9 +66,11 @@ const messages = {
   'set.undo': 'Undo',
   'set.remove.confirm.title': 'Remove {name}?',
   'set.remove.confirm.body': 'It leaves the sidebar together with its sub-features. Its conversations stay in Topics.',
+  'set.remove.refused': '{name} can’t be removed: the steps that follow depend on it.',
   'set.add': 'Add feature',
   'set.add.title': 'Add a feature',
   'set.add.description': 'A feature you add starts empty: it shows what it will do once it is set up.',
+  'set.add.demo': 'This is only a small demonstration: what you enter here won’t add a new feature.',
   'set.field.name': 'Name',
   'set.field.name.error': 'Give the feature a name.',
   'set.field.purpose': 'What it should do',

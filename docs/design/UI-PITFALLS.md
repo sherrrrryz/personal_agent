@@ -58,6 +58,8 @@ platform/version it was observed.>
 | A line of a kit part ends in an ellipsis although our class says it may wrap | [§5](#5-ui-kit) |
 | A test of the built CSS says a utility has no rule, and the rule is there | [§6](#6-token-pipeline) |
 | A page title has a grey box round it after a dialog closes or the screen changes | [§5](#5-ui-kit) |
+| A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing | [§5](#5-ui-kit) |
+| During the guided tour a dialog cannot be closed by a press outside, and 返回上一步 behind it does nothing | [§5](#5-ui-kit) |
 
 ## 1. Text scaling
 
@@ -222,6 +224,29 @@ auto` (in the kit's `outline-ring/50` colour) round the heading: a grey box
 that looks like a field. A ring there means nothing — the heading is not in the
 tab order and takes no key. Seen on the onboarding interview after the welcome
 (D-56) closed, Chrome, task 5.
+
+### A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing
+
+**Rule:** a `position: fixed` stand-in that a tooltip hangs on is portalled to `document.body` (`PointingTip` in `src/screens/onboarding/Guide.tsx`), never rendered inside a dialog.
+
+The kit's dialog popup is centred with a `transform` (and animates its scale
+on opening). A transformed ancestor becomes the containing block of every
+`fixed` descendant, so a stand-in laid out from `getBoundingClientRect()`
+lands offset by the dialog's own position, and the tooltip follows it there.
+Seen with the demo note beside 添加功能's dialog (D-58), task 5.
+
+### During the guided tour a dialog cannot be closed by a press outside, and 返回上一步 behind it does nothing
+
+**Rule:** the tour's lock lets through the kit dialog's own popup and its backdrop (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`), as it lets the ⋯ menu through.
+
+A modal kit dialog covers the page with its backdrop, 返回上一步 and the ⋯
+button included: a press there lands on the backdrop, not on them. The lock
+stops every press that is not on the step's target or on `[data-guide-free]`,
+in the capture phase on the window — before the dialog's own outside-press
+handling sees it — so the dialog stays open and nothing at all happens. With
+the backdrop let through, a press outside closes the dialog as the kit
+intends, and the next press reaches 返回上一步. Seen with 添加功能's dialog
+during the tour (D-58), task 5.
 
 ## 6. Token pipeline
 

@@ -10,7 +10,13 @@ import { Stack } from '@/components/layout'
 import { useLocale, useT } from '@/i18n'
 import { useActions, type Module } from '@/runtime'
 
-/** The name-and-purpose form of 重命名 and 添加模块, in a `Dialog`. */
+import { PointingTip } from './Guide'
+
+/**
+ * The name-and-purpose form of 重命名 and 添加模块, in a `Dialog`. With a
+ * `note`, a bubble (`PointingTip`) stands beside the dialog, its arrow on it,
+ * and the dialog says the same words to assistive technology (D-58).
+ */
 function ModuleDialog({
   open,
   onOpenChange,
@@ -18,6 +24,7 @@ function ModuleDialog({
   description,
   initialName,
   withPurpose,
+  note,
   onSave,
 }: {
   open: boolean
@@ -26,6 +33,7 @@ function ModuleDialog({
   description?: string
   initialName: string
   withPurpose: boolean
+  note?: string
   onSave: (input: { name: string; purpose: string }) => void
 }) {
   const t = useT('onboarding')
@@ -63,6 +71,7 @@ function ModuleDialog({
     >
       <form id={formId} onSubmit={submit} noValidate>
         <Stack gap="md">
+          {note && <p className="sr-only">{note}</p>}
           <Field label={t('set.field.name')} error={missing ? t('set.field.name.error') : undefined}>
             <Input
               value={name}
@@ -79,6 +88,15 @@ function ModuleDialog({
           )}
         </Stack>
       </form>
+      {note && (
+        <PointingTip
+          find={() => document.getElementById(formId)?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null}
+          side="right"
+          data-module-note=""
+        >
+          {note}
+        </PointingTip>
+      )}
     </Dialog>
   )
 }
@@ -87,29 +105,51 @@ function ModuleDialog({
  * The profession-module set as she edits it — one composition for
  * `onboarding.modules` and `settings.profession` (spec part 3 § Screens):
  * one row per module with what its workflow does, 重命名 in a `Dialog`, 移除,
- * and 添加模块. A removal is undone from a toast in onboarding and confirmed
+ * and 添加模块. A removal is undone from a toast in re-entry and confirmed
  * first in settings (`confirmRemoval`). Every change goes to the runtime at
  * once, so the sidebar — where there is one — follows.
+ *
+ * `demo` (D-58, the first run's step 2): the set is the one the scripted
+ * flow after it depends on, so 移除 is refused with a toast that says why,
+ * and 添加功能 opens its dialog as a demonstration only — a bubble beside it
+ * says so, and nothing she types, saves or closes ever adds a module.
+ * 重命名 still works. The first row's 移除 and 添加功能 are the guided
+ * tour's targets (`data-guide`).
  */
 export function ModuleSet({
   modules,
   confirmRemoval = false,
   rows = 'outline',
+  demo = false,
+  adding: addingOpen,
+  onAddingChange,
 }: {
   modules: Module[]
   confirmRemoval?: boolean
   /** `card`: each row filled with the card surface, on the onboarding gradient (D-54). */
   rows?: 'outline' | 'card'
+  /** The first run's set: nothing is removed or added (D-58). */
+  demo?: boolean
+  /** Whether 添加功能's dialog is open, for a screen that needs to know or to set it (the tour's 返回上一步). */
+  adding?: boolean
+  onAddingChange?: (adding: boolean) => void
 }) {
   const t = useT('onboarding')
   const { locale } = useLocale()
   const actions = useActions()
   const addButton = useRef<HTMLButtonElement>(null)
   const [renaming, setRenaming] = useState<Module | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [addingOwn, setAddingOwn] = useState(false)
+  const adding = addingOpen ?? addingOwn
+  const setAdding = onAddingChange ?? setAddingOwn
 
   function remove(module: Module) {
     const name = module.name[locale]
+    if (demo) {
+      // Refused (D-58): the row stays. One toast at a time, however often she tries.
+      toast(t('set.remove.refused', { name }), { kind: 'warning', id: 'module-remove-refused' })
+      return
+    }
     // The row is about to leave the page: focus goes to what stays.
     addButton.current?.focus()
     actions.removeModule(module.id)
@@ -130,7 +170,7 @@ export function ModuleSet({
         </Empty>
       ) : (
         <ItemGroup aria-label={t('set.label')}>
-          {modules.map((module) => {
+          {modules.map((module, index) => {
             const name = module.name[locale]
             return (
               <Item key={module.id} variant={rows}>
@@ -156,7 +196,13 @@ export function ModuleSet({
                       onConfirm={() => remove(module)}
                     />
                   ) : (
-                    <Button variant="secondary" size="sm" aria-label={t('set.remove.name', { name })} onClick={() => remove(module)}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={t('set.remove.name', { name })}
+                      data-guide={demo && index === 0 ? 'module-remove' : undefined}
+                      onClick={() => remove(module)}
+                    >
                       {t('set.remove')}
                     </Button>
                   )}
@@ -167,7 +213,7 @@ export function ModuleSet({
         </ItemGroup>
       )}
       <div>
-        <Button ref={addButton} variant="secondary" onClick={() => setAdding(true)}>
+        <Button ref={addButton} variant="secondary" data-guide={demo ? 'module-add' : undefined} onClick={() => setAdding(true)}>
           <PlusIcon aria-hidden="true" />
           {t('set.add')}
         </Button>
@@ -190,7 +236,10 @@ export function ModuleSet({
           description={t('set.add.description')}
           initialName=""
           withPurpose
+          note={demo ? t('set.add.demo') : undefined}
           onSave={({ name, purpose }) => {
+            // A demonstration only (D-58): saving closes the dialog and adds nothing.
+            if (demo) return
             actions.addModule({ name, description: purpose || undefined })
             toast(t('set.added', { name }))
           }}

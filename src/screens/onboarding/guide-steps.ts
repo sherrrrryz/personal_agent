@@ -21,17 +21,25 @@ export type GuideStep = {
 }
 
 // The first 发送 is explained; the three after it only say 点击继续.
-type GuideMessage = 'guide.answer.1' | 'guide.continue' | 'guide.next'
+type GuideMessage = 'guide.answer.1' | 'guide.continue' | 'guide.next' | 'guide.remove' | 'guide.add' | 'guide.confirm'
 
 const send = '[data-guide="send"] button[type="submit"]'
 
-/** The tour, in order. It is built a part at a time: so far, the interview (step 1 of onboarding). */
+/**
+ * The tour, in order. It is built a part at a time: so far, the interview
+ * (step 1, D-57) and the module set (step 2, D-58) — 移除 on one row (refused:
+ * the set cannot shrink), 添加功能 (a demo: its dialog adds nothing), then
+ * 确认并生成, which leaves the page and ends the tour. 重命名 is not in it.
+ */
 export const guideSteps: GuideStep[] = [
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
   { id: 'answer-2', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-3', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-4', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'next', path: onboardingPaths.profession, target: '[data-guide="profession-next"] button', say: 'guide.next', side: 'right' },
+  { id: 'remove', path: onboardingPaths.modules, target: '[data-guide="module-remove"]', say: 'guide.remove', side: 'top' },
+  { id: 'add', path: onboardingPaths.modules, target: '[data-guide="module-add"]', say: 'guide.add', side: 'right' },
+  { id: 'confirm', path: onboardingPaths.modules, target: '[data-guide="modules-confirm"]', say: 'guide.confirm', side: 'right' },
 ]
 
 /**
