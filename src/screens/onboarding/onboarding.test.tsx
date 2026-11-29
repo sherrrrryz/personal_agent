@@ -259,6 +259,13 @@ describe('onboarding, the first run (B-14)', () => {
     const more = await screen.findByRole('list', { name: '更多（12）' })
     expect(within(more).getAllByRole('listitem')).toHaveLength(12)
     for (const row of more.querySelectorAll('[data-account]')) expect(row).toHaveAttribute('data-status', 'disconnected')
+    // 连接 on any of them: a simulated connection, and it says so.
+    await userEvent.click(within(more).getByRole('button', { name: '连接「美团」' }))
+    const dialog = await screen.findByRole('dialog', { name: '连接「美团」' })
+    expect(dialog).toHaveTextContent('原型：模拟授权')
+    await userEvent.click(within(dialog).getByRole('button', { name: '模拟连接' }))
+    await waitFor(() => expect(usual.container.querySelector('[data-account="meituan"]')).toHaveTextContent('已连接'))
+    expect(await axe(usual.container)).toHaveNoViolations()
     const calendar = usual.container.querySelector('[data-account="calendar"]') as HTMLElement
     expect(calendar).toHaveTextContent('已连接')
     // The modules it feeds, by name.
