@@ -140,6 +140,8 @@ async function shellTour(
   await page.mouse.move(header.x + 80, header.y + 80, { steps: 4 })
   expect(await canvasViewport(window), 'the drag ended where it was let go').toEqual(dropped)
   // … but a node still opens nothing: a press goes through to pan, its click is stopped.
+  await window.getByRole('button', { name: words.fit, exact: true }).click()
+  await settle(page)
   const url = page.url()
   await window.locator('.react-flow__node').first().click()
   await page.keyboard.press('Enter')
