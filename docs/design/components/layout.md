@@ -30,7 +30,7 @@ Status: `lofi` · `styled` · `deprecated → <replacement>` (`../COMPONENTS.md`
 | `Page` | `new` | `width: prose · wide · full` (default `wide`); `height: content · fill` (default `content`); slots `title` (the one `h1`), `description`, `actions` | `lofi` | The content of `main`. `height: fill` (D-45) makes the page exactly as tall as `main`, so that a child with `min-h-0 flex-1` — the conversation of a dedicated chat — takes the room that is left and scrolls inside itself; it is the family's one block size (`h-full`), it clips nothing (what does not fit spills and `main` scrolls), and `layout.test.tsx` allows exactly that one. Where page padding is set for every screen that is not a module's; it steps up at the `md` and `lg` breakpoint tokens — with the shell, a reader of the viewport. `ModuleFrame` (`module.md`) does not sit inside `Page` and restates the same padding and steps for a module's screens: change the two together. `prose` is a reading measure, `wide` the default for lists and grids, `full` for the canvas and schedules |
 | `Stack` | `new` | `gap` (below; default `md`); `align: stretch · start · center · end`; `as: div · ul · ol · header · footer · article · aside · form` | `lofi` | Children one under the other, one gap between them |
 | `Inline` | `new` | `gap` (default `sm`); `align: start · center · end · baseline · stretch`; `justify: start · center · end · between`; `as: div · ul · ol · header · footer · span` | `lofi` | A cluster that wraps onto new lines when room runs out; the gap applies in both directions |
-| `Grid` | `new` | `min: 3xs · xs · sm · lg` (default `xs`); `gap` (default `md`); sub-part `GridItem` with `span: auto · full` | `lofi` | Equal columns by **container query**: one column when narrow, one more at each container step where another item of about `min` width fits (16 · 20 · 24 · 32rem, Tailwind's shipped container steps; the gap comes out of the items). Never reads the viewport |
+| `Grid` | `new` | `min: 3xs · xs · sm · lg` (default `xs`); `max: 2 · 3 · 4` (default unset: as many as fit); `gap` (default `md`); sub-part `GridItem` with `span: auto · full` | `lofi` | Equal columns by **container query**: one column when narrow, one more at each container step where another item of about `min` width fits (16 · 20 · 24 · 32rem, Tailwind's shipped container steps; the gap comes out of the items). `max` stops adding columns at that count, however wide the grid grows (D-59: three account cards a row). Never reads the viewport. Inside an `ItemGroup` its `Item`s are still the list's items (`data-display.md` § Pitfalls) |
 | `Section` | `new` | `level: 2 · 3 · 4` (default 2); `gap` (default `md`); slots `title`, `actions` | `lofi` | A titled part of a page: heading row (actions wrap under the heading when room runs out), then the body |
 
 **`gap` names** — the same seven on every primitive, each a step of the
@@ -150,8 +150,23 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   **返回上一步** (`GuideBack`): while the tour runs, frosted like the ⋯
   button and beside it; one step back, which the screen plays again (it
   hands the guide how to put itself back: `onRewind`); from the first step,
-  back to the welcome. So far the tour covers the interview: the four 发送
-  and 下一步; after 下一步 it ends.
+  back to the welcome. A step back onto the other page waits for that
+  page's screen to mount and hand over its rewinder. While the tour runs, a
+  dialog it opened is usable too, its backdrop included
+  (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
+  covers 返回上一步, so a press there first closes the dialog. So far the
+  tour covers the interview — the four 发送 and 下一步 — and step 2 (D-58):
+  移除 on the first row, 添加功能, then 确认并生成 (its tip waits while
+  添加功能's dialog is open), which leaves the page; then step 3 (D-59):
+  完成, which leaves onboarding and ends the tour.
+- **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
+  step 2 of a first run — not on re-entry, not in settings — 移除 is refused
+  with a warning toast that says why (one at a time, `id`), and 添加功能
+  opens its dialog as a demonstration: a bubble beside it (`PointingTip`, the
+  guide's held-open `Tooltip`, side `right` — below the dialog where the
+  window is too narrow, as at 1024 px — arrow on the dialog) says no
+  feature will be added, the dialog says the same in an `sr-only` line, and
+  no way of closing it adds a module. 重命名 works as before.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
   `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
@@ -160,7 +175,10 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
 
 In the flow, under the top bar: **the AI's portrait slot**
 (`[data-agent-avatar-slot]`, `size-44`, centred, `aria-hidden`), then the
-step's `Page`. The root keeps both bars' room as padding and as
+step's `Page`. **Step 3** (连接账号, D-59) is `Page width: wide`: its
+accounts are `Item variant="card"` cards three a row (`Grid min: 3xs, max: 3`
+inside each `ItemGroup`), the five connected ones first, then 更多（12） — at
+1024 px each card is about 19rem wide. The root keeps both bars' room as padding and as
 `scroll-padding` — measured, as `--onboarding-header-size` and
 `--onboarding-bar-size` on the root (`use-onboarding-bars.ts`, the shell's
 `use-bar-sizes.ts` again) — so the first and last content, a message brought

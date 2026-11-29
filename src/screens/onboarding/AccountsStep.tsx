@@ -10,8 +10,9 @@ import { afterOnboarding, onboardingPaths, settingsPaths, useReentry } from './p
 
 /**
  * `onboarding.accounts` — step 3 (D-30): the accounts the confirmed modules
- * draw on. Connecting is optional (稍后再连): 完成 is always there and opens
- * the shell on 通知 — or, in re-entry mode, returns to `settings.profession`.
+ * draw on, as cards three a row (D-59). Connecting is optional (稍后再连): 完成
+ * is always there and opens the shell on 通知 — or, in re-entry mode, returns
+ * to `settings.profession`. The guided tour ends on 完成 (D-59).
  */
 export function AccountsStep() {
   const t = useT('onboarding')
@@ -26,10 +27,13 @@ export function AccountsStep() {
   }
 
   return (
-    <Page title={t('accounts.title')} description={t('accounts.description')} width="prose">
+    <Page title={t('accounts.title')} description={t('accounts.description')} width="wide">
       <ConnectorList variant="onboarding" />
       <Inline gap="sm">
-        <Button onClick={finish}>{t('accounts.finish')}</Button>
+        {/* The guided tour's last step points here (D-59). */}
+        <Button onClick={finish} data-guide="accounts-finish">
+          {t('accounts.finish')}
+        </Button>
         <Button variant="secondary" onClick={() => navigate(to(onboardingPaths.modules))}>
           {t('action.back')}
         </Button>

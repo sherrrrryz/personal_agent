@@ -51,7 +51,8 @@ export function Item({ children, variant, ...rest }: ItemProps) {
     </KitItem>
   )
   // The kit's group is a `list`, but its item has no role: the list would have no items.
-  return inGroup ? <div role="listitem">{item}</div> : item
+  // `flex`: as a cell of a `Grid` inside the group, the row grows to the cell, so a row of cards lines up (D-59).
+  return inGroup ? <div role="listitem" className="flex">{item}</div> : item
 }
 
 export type ItemContentProps = Bare<ComponentProps<typeof KitItemContent>>

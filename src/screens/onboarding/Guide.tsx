@@ -1,5 +1,6 @@
 import { Undo2Icon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/components/actions'
@@ -21,7 +22,8 @@ function readyTarget(step: GuideStep | null): HTMLElement | null {
 /**
  * Holds the tour (D-57): which step she is on, 返回上一步, the lock and the
  * tip. While the tour runs a click, a press or a key anywhere but on the
- * step's target, 返回上一步 or the ⋯ button (and its menu) is stopped before
+ * step's target, 返回上一步, the ⋯ button (and its menu) or an open dialog
+ * (添加功能's, D-58) is stopped before
  * the page sees it; Tab still moves focus, and the page still scrolls. A
  * click on the target goes through and moves the tour on.
  */
@@ -32,18 +34,31 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const step = index === null ? null : (guideSteps[index] ?? null)
 
+  // A step back onto another page: that page's screen is not mounted yet, so the rewind waits for it
+  // to hand over its rewinder (step 2's first step back to step 1's 下一步, D-58).
+  const pending = useRef<GuideRewindTo | null>(null)
+
   const back = useCallback(() => {
     if (index === null) return
     const to: GuideRewindTo = index === 0 ? 'welcome' : guideSteps[index - 1].id
     const path = guideSteps[Math.max(0, index - 1)].path
     // Before the first step there is the welcome: the tour waits until she closes it again.
     setIndex(index === 0 ? null : index - 1)
-    if (path !== pathname) navigate(path)
-    rewinder.current?.(to)
+    if (path === pathname) {
+      rewinder.current?.(to)
+      return
+    }
+    pending.current = to
+    navigate(path)
   }, [index, navigate, pathname])
 
   const onRewind = useCallback((rewind: ((to: GuideRewindTo) => void) | null) => {
     rewinder.current = rewind
+    if (rewind && pending.current !== null) {
+      const to = pending.current
+      pending.current = null
+      rewind(to)
+    }
   }, [])
 
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
@@ -59,7 +74,9 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     function stop(event: Event) {
       const where = event.target instanceof Element ? event.target : null
       if (event instanceof KeyboardEvent && event.key === 'Tab') return
-      if (where?.closest('[data-guide-free], [data-slot="dropdown-menu-content"]')) return
+      // A menu or a dialog the tour has opened (the ⋯ menu; 添加功能's dialog, D-58) stays usable — the
+      // dialog's backdrop too, so a press outside closes it as the kit does (it covers 返回上一步).
+      if (where?.closest('[data-guide-free], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"]')) return
       const target = readyTarget(current.current)
       if (target && where && target.contains(where)) {
         // The page acts on the click first; then the tour moves on.
@@ -86,23 +103,36 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 type Box = { top: number; left: number; width: number; height: number }
 
 /**
- * The guide's words, on the kit's `Tooltip` — its arrow points at what she is
- * to click. The tooltip hangs on a transparent stand-in laid over the target
- * (followed every frame, so it moves with the page), so the target itself is
- * untouched and stays clickable. Shown only while the target is ready. The
- * words reach assistive technology once, through a polite live region; the
- * tooltip itself is hidden from it.
+ * Words on the kit's `Tooltip`, held open, its arrow pointing at an element
+ * found by `find` — the guide's tip (D-57), and the demo note beside 添加功能's
+ * dialog (D-58). The tooltip hangs on a transparent stand-in laid over the
+ * element (followed every frame, so it moves with the page), so the element
+ * itself is untouched and stays clickable. Nothing is drawn while `find`
+ * finds nothing laid out. The tooltip is hidden from assistive technology:
+ * whoever shows one says its words another way (a live region, a dialog's own text).
  */
-function GuideTip({ step }: { step: GuideStep | null }) {
-  const t = useT('onboarding')
+export function PointingTip({
+  find,
+  side,
+  children,
+  ...data
+}: {
+  /** The element pointed at, or null while there is none ready. Called every frame. */
+  find: () => HTMLElement | null
+  side: 'top' | 'bottom' | 'left' | 'right'
+  children: ReactNode
+} & Record<`data-${string}`, string>) {
   const [box, setBox] = useState<Box | null>(null)
+  const finder = useRef(find)
+  useEffect(() => {
+    finder.current = find
+  }, [find])
 
   useEffect(() => {
     let frame = 0
     const follow = () => {
-      const target = readyTarget(step)
-      const found = target ? target.getBoundingClientRect() : null
-      // Laid out and on show: a target with no size (hidden, or not laid out yet) gets no tip.
+      const found = finder.current()?.getBoundingClientRect() ?? null
+      // Laid out and on show: an element with no size (hidden, or not laid out yet) gets no tip.
       const next = found && found.width > 0 && found.height > 0 ? found : null
       setBox((was) =>
         next === null
@@ -115,24 +145,54 @@ function GuideTip({ step }: { step: GuideStep | null }) {
     }
     follow()
     return () => cancelAnimationFrame(frame)
+  }, [])
+
+  if (!box) return null
+  // The stand-in goes to the body: inside a transformed ancestor (a dialog), `fixed` would be laid out
+  // against that ancestor instead of the window.
+  return createPortal(
+    <Tooltip open>
+      <TooltipTrigger render={<span aria-hidden="true" data-guide-anchor="" className="pointer-events-none fixed" style={box} />} />
+      <TooltipContent side={side} aria-hidden="true" {...data}>
+        {children}
+      </TooltipContent>
+    </Tooltip>,
+    document.body,
+  )
+}
+
+/**
+ * The guide's words at the step's target, once it is ready (`PointingTip`).
+ * The words reach assistive technology once, through a polite live region.
+ */
+function GuideTip({ step }: { step: GuideStep | null }) {
+  const t = useT('onboarding')
+  const [ready, setReady] = useState(false)
+  const find = useCallback(() => readyTarget(step), [step])
+
+  useEffect(() => {
+    let frame = 0
+    const watch = () => {
+      const target = readyTarget(step)
+      const rect = target?.getBoundingClientRect()
+      setReady(Boolean(rect && rect.width > 0 && rect.height > 0))
+      frame = requestAnimationFrame(watch)
+    }
+    watch()
+    return () => cancelAnimationFrame(frame)
   }, [step])
 
-  const words = step && box ? t(step.say) : ''
+  const words = step && ready ? t(step.say) : ''
   return (
     <>
       <p role="status" className="sr-only">
         {words}
       </p>
-      {step && box && (
-        <Tooltip open>
-          <TooltipTrigger
-            render={<span aria-hidden="true" data-guide-anchor="" className="pointer-events-none fixed" style={box} />}
-          />
-          {/* Seen, not read out: the live region above says the same words once. */}
-          <TooltipContent side={step.side} data-guide-tip={step.id} aria-hidden="true">
-            {words}
-          </TooltipContent>
-        </Tooltip>
+      {step && (
+        // Keyed by step: each step's tip is drawn afresh at its own target.
+        <PointingTip key={step.id} find={find} side={step.side} data-guide-tip={step.id}>
+          {t(step.say)}
+        </PointingTip>
       )}
     </>
   )
