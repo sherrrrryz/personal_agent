@@ -1,13 +1,13 @@
 import { prefersReducedMotion } from '@/lib/reduced-motion'
 import { motion } from '@/tokens/generated/motion'
 
-// The confetti's colours: the semantic roles `color.celebration-1` … `-5`, read from the page's custom
-// properties so they follow the mode in force.
-const colorRoles = ['--celebration-1', '--celebration-2', '--celebration-3', '--celebration-4', '--celebration-5'] as const
+// The confetti's colours: the semantic roles `color.celebration-1` … `-6`, read from the page's custom
+// properties (bright hues of their own, the same in both modes).
+const colorRoles = ['--celebration-1', '--celebration-2', '--celebration-3', '--celebration-4', '--celebration-5', '--celebration-6'] as const
 
 // The burst's shape, in the physics' own terms — counts, directions and fractions of the window, not visual
 // sizes: a piece's size comes from the spacing scale (`--spacing`), its colour from the tokens above.
-const piecesPerBurst = 70
+const piecesPerBurst = 110
 /** Launch speed, in window heights per second: the slowest and the fastest piece. */
 const launch = { min: 0.9, max: 1.6 }
 /** Fall, in window heights per second squared. */
@@ -86,8 +86,8 @@ export function celebrate(): void {
         vy: -Math.cos(direction) * speed,
         angle: Math.random() * Math.PI,
         spin: (Math.random() - 0.5) * Math.PI * 4,
-        width: unit * (1.5 + Math.random()),
-        height: unit * (0.75 + Math.random() * 0.5),
+        width: unit * (2 + Math.random()),
+        height: unit * (1 + Math.random() * 0.5),
         color: colors[index % Math.max(colors.length, 1)] ?? 'currentColor',
         born: burst * motion.celebration.stagger,
       })
