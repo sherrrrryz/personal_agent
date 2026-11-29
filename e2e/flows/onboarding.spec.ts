@@ -1,8 +1,11 @@
 // Flow `onboarding` (B-14, spec part 3 § Screens and flows): a first visit
 // walks the three steps under the guided tour (D-57, D-58) — the scripted
 // interview, the proposed modules (移除 refused, 添加功能 a demo that adds
-// nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知;
-// after a reload `/` no longer shows onboarding. Step 3 on its own, outside
+// nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
+// where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
+// the page's content, each with 继续, then 功能设置 — and holds there with the
+// lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
 import { mkdirSync } from 'node:fs'
@@ -31,6 +34,78 @@ async function shot(page: Page, name: string): Promise<void> {
 async function clean(page: Page, step: string): Promise<void> {
   await settle(page)
   expect((await checkCell(page, { axe: true })).failures.map((failure) => failure.message), step).toEqual([])
+}
+
+/** The regions of the shell the tour blurs (D-60), in a fixed order: which are blurred and inert. */
+async function blurred(page: Page): Promise<string[]> {
+  const regions = { sidebar: '[data-slot="sidebar-inner"]', header: '[data-shell-header]', main: 'main#main', chat: '[data-shell-bar]' }
+  const out: string[] = []
+  for (const [region, selector] of Object.entries(regions)) {
+    const element = page.locator(selector).first()
+    const marked = (await element.getAttribute('data-guide-blurred')) !== null
+    const inert = await element.evaluate((node) => (node as HTMLElement).inert)
+    const filter = await element.evaluate((node) => getComputedStyle(node).filter)
+    expect(marked, `${region}: inert with the mark`).toBe(inert)
+    expect(filter === 'none', `${region}: blurred with the mark`).toBe(!marked)
+    if (marked) out.push(region)
+  }
+  return out
+}
+
+/**
+ * The tour on the shell (D-60), from the moment 完成 lands on 通知: four tips with 继续, each with
+ * the part it explains sharp and the rest blurred and inert; nothing but 继续 responds; then
+ * 功能设置, which opens its window — and the tour holds there, the lock still on.
+ */
+async function shellTour(page: Page, words: { proceed: string; settings: string; close: string }, prefix: string): Promise<void> {
+  await expect(page).toHaveURL(/\/m\/notifications$/)
+  const steps: Array<[string, string[]]> = [
+    ['shell-base', ['header', 'main', 'chat']],
+    ['shell-shop', ['header', 'main', 'chat']],
+    ['shell-chat', ['header', 'main']],
+    ['shell-notifications', ['sidebar', 'header', 'chat']],
+  ]
+  for (const [id, blur] of steps) {
+    const tip = page.locator(`[data-guide-tip="${id}"]`)
+    await expect(tip).toBeVisible()
+    const proceed = tip.getByRole('button', { name: words.proceed })
+    // 继续 takes focus when its tip appears.
+    await expect(proceed).toBeFocused()
+    await expect.poll(() => blurred(page)).toEqual(blur)
+    await settle(page)
+    await shot(page, `${prefix}-${id}`)
+    // Where `main` is sharp the page is clean. Elsewhere it is inert, and so out of the accessibility tree
+    // with its landmark and heading: on purpose, while the tour speaks of another part (D-60).
+    if (id === 'shell-notifications') await clean(page, id)
+    if (id === 'shell-base') {
+      // The lock (D-60): a link in the sharp sidebar, a key, the chat box — nothing responds.
+      await page.locator('[data-guide="sidebar-shop"] a').first().click({ force: true })
+      await page.keyboard.press('Escape')
+      await expect(page).toHaveURL(/\/m\/notifications$/)
+      await expect(tip).toBeVisible()
+      // No 返回上一步 on the shell.
+      await expect(page.locator('[data-guide-free] button')).toHaveCount(1)
+    }
+    await proceed.click()
+    await expect(tip).toBeHidden()
+  }
+  // 功能设置: the header sharp, the rest blurred; a click on it opens its window.
+  await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'main', 'chat'])
+  await settle(page)
+  await shot(page, `${prefix}-shell-settings`)
+  await page.getByRole('button', { name: words.settings, exact: true }).click()
+  const window = page.getByRole('dialog', { name: words.settings })
+  await expect(window).toBeVisible()
+  // The tour holds (D-60): no tip, the shell blurred behind the window, and the lock on — the window's own
+  // close button and Escape do nothing until the owner says what comes next.
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  await window.getByRole('button', { name: words.close }).click()
+  await page.keyboard.press('Escape')
+  await expect(window).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-shell-hold`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
@@ -118,12 +193,39 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.getByRole('link', { name: '寄养' })).toHaveCount(0)
     await shot(page, '4-notifications')
 
+    // The tour goes on over the shell (D-60).
+    await shellTour(page, { proceed: '继续', settings: '功能设置', close: '关闭' }, '5')
+
     // Onboarding is shown once: after a reload `/` goes to 通知.
     await page.goto('/')
     await expect(page).toHaveURL(/\/m\/notifications$/)
     await page.reload()
     await expect(page).toHaveURL(/\/m\/notifications$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+// At 1440: at 1024 the English 返回上一步 (Back a step) covers 发送 on step 1 — a defect of D-57's corner, listed, not this flow's.
+test('onboarding — w1440-100-dark-en: the tour over the shell in English and dark, with reduced motion (D-60)', async ({ browser }) => {
+  const { context, page } = await openCell(browser, { width: 1440, theme: 'dark', locale: 'en' }, '/', { reducedMotion: true })
+  const tipThen = async (id: string, target: string) => {
+    await expect(page.locator(`[data-guide-tip="${id}"]`)).toBeVisible()
+    await page.locator(target).filter({ visible: true }).first().click()
+  }
+  try {
+    const welcome = page.getByRole('dialog', { name: 'Welcome to Personal Agent' })
+    await welcome.getByRole('button', { name: 'Start' }).click()
+    await expect(welcome).toBeHidden()
+    for (const id of ['answer-1', 'answer-2', 'answer-3', 'answer-4']) await tipThen(id, '[data-guide="send"] button[type="submit"]')
+    await tipThen('next', '[data-guide="profession-next"] button')
+    await tipThen('remove', '[data-guide="module-remove"]')
+    await tipThen('add', '[data-guide="module-add"]')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await tipThen('confirm', '[data-guide="modules-confirm"]')
+    await tipThen('finish', '[data-guide="accounts-finish"]')
+    await shellTour(page, { proceed: 'Continue', settings: 'Feature settings', close: 'Close' }, 'en-dark')
   } finally {
     await context.close()
   }

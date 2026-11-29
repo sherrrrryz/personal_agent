@@ -1,5 +1,6 @@
 import { Sonner } from '@/components/feedback'
 import { ModuleSettingsPanelsContext } from '@/module'
+import { GuideProvider } from '@/screens/onboarding/Guide'
 import { Shell } from '@/shell'
 
 import { settingsPanels } from './settings-panels'
@@ -18,12 +19,18 @@ import { settingsPanels } from './settings-panels'
  * chat bar's row in every size class, and a toast there would cover the
  * composer she is about to type in and its send button (spec part 2 § Chat:
  * closing the in-place panel returns focus to the composer and raises one).
+ *
+ * The guided tour (`GuideProvider`, D-57) is held here, above every screen,
+ * so it goes on from onboarding's 完成 onto the shell (D-60). It starts only
+ * when the welcome closes, so never on re-entry or under a forced preview.
  */
 export function RootLayout() {
   return (
     <ModuleSettingsPanelsContext value={settingsPanels}>
-      <Shell />
-      <Sonner position="top-center" />
+      <GuideProvider>
+        <Shell />
+        <Sonner position="top-center" />
+      </GuideProvider>
     </ModuleSettingsPanelsContext>
   )
 }

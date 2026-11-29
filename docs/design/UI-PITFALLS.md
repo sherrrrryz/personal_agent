@@ -60,6 +60,9 @@ platform/version it was observed.>
 | A page title has a grey box round it after a dialog closes or the screen changes | [§5](#5-ui-kit) |
 | A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing | [§5](#5-ui-kit) |
 | During the guided tour a dialog cannot be closed by a press outside, and 返回上一步 behind it does nothing | [§5](#5-ui-kit) |
+| A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on | [§8](#8-tooling-and-the-shell) |
+| `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour | [§5](#5-ui-kit) |
+| A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
 
 ## 1. Text scaling
 
@@ -248,6 +251,28 @@ the backdrop let through, a press outside closes the dialog as the kit
 intends, and the next press reaches 返回上一步. Seen with 添加功能's dialog
 during the tour (D-58), task 5.
 
+### A button inside a tooltip is a blank white box, its label gone
+
+**Rule:** a `Button` inside the kit's `Tooltip` stands on a `bg-background text-foreground` patch of ours (`GuideTip` in `Guide.tsx`).
+
+The kit's tooltip is drawn inverted (`bg-foreground text-background`). Our
+`secondary` button is the kit's `outline` variant, which sets a background
+but no text colour, so its label inherits the tooltip's — white on white in
+light mode, light on a translucent light fill in dark. The patch gives the
+button the page's colours back without touching the kit. Seen with 继续 on
+the tour's shell steps (D-60), task 5.
+
+### `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour
+
+**Rule:** check a shell page during the tour only on a step that keeps `main` sharp (D-60); elsewhere the missing landmark is intended.
+
+A shell step of the tour makes every region it does not keep sharp `inert`
+(`useGuideBlur` in `Guide.tsx`), so Tab and assistive technology stay on the
+part the guide is speaking of. An inert `main` leaves the accessibility tree
+with its landmark and the page's `h1`, and `axe` reports
+`landmark-one-main` and `page-has-heading-one`. Not a defect of the page;
+the onboarding flow checks it on the 通知-content step. Task 5, D-60.
+
 ## 6. Token pipeline
 
 ### A test of the built CSS says a utility has no rule, and the rule is there
@@ -341,6 +366,16 @@ smoke run. In task 1 the one failure of the full run was of this kind.
 The menu stays open after a scene is chosen (the shell's design, so several
 scenes can be tried in a row) and lies over the view tabs at the right of
 the frame header. Listed for the owner at `G-1`. Task 1, C5.
+
+### A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on
+
+**Rule:** in a jsdom test that needs the tour's tip, give elements a size — `vi.spyOn(Element.prototype, 'getBoundingClientRect')` returning a `DOMRect` with width and height — and restore it when the test ends.
+
+The tour draws a tip, and says its words, only at a target that is laid out
+with a size (`readyTarget` and `PointingTip` in `Guide.tsx`): a hidden target
+must not get a tip. jsdom lays nothing out, so every rect is zero and the
+tour looks stuck, silently — the lock is on, nothing is drawn. Seen in
+`onboarding.test.tsx` for the tour on the shell (D-60), task 5.
 
 ## Categories worth checking early
 

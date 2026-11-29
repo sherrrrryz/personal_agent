@@ -135,7 +135,9 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   close button, Escape and a press outside all close it; her first scripted
   answer starts typing only then.
 - **The guided tour** (`GuideProvider` in `Guide.tsx`, steps in
-  `guide-steps.ts`, D-57): starts when the welcome closes. Each step names a
+  `guide-steps.ts`, D-57): starts when the welcome closes. The provider is
+  mounted in `RootLayout`, above every screen, so the tour goes on onto the
+  shell after 完成 (D-60; see **The tour on the shell** below). Each step names a
   target (a selector the screen marks with `data-guide` only once it is
   ready — 发送 once her answer is written out) and the guide's words. The
   words stand on the kit's `Tooltip`, held open, whose arrow points at the
@@ -158,7 +160,37 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   tour covers the interview — the four 发送 and 下一步 — and step 2 (D-58):
   移除 on the first row, 添加功能, then 确认并生成 (its tip waits while
   添加功能's dialog is open), which leaves the page; then step 3 (D-59):
-  完成, which leaves onboarding and ends the tour.
+  完成, which leaves onboarding for 通知, where the tour goes on (D-60).
+- **The tour on the shell** (D-60): on 通知 after 完成, five steps —
+  the sidebar's 基础 (`[data-guide=sidebar-base]`), its 我的店
+  (`[data-guide=sidebar-shop]`), the chat box (`[data-guide=chat]`, the
+  chat bar's panel), the page's content (the tip at its first block, 概况, below it —
+  above there is no room under the header), then 功能设置 in the header (`[data-guide=module-settings]`).
+  A shell step names the regions that stay **sharp** (`sharp`: `sidebar`,
+  `header`, `main`, `chat`); the provider marks every other region —
+  the kit sidebar's `[data-slot=sidebar-inner]`, `[data-shell-header]`,
+  `main#main`, `[data-shell-bar]` — `data-guide-blurred` and makes it
+  `inert`. `src/index.css` blurs a marked region by `guide.blur`
+  (`{blur.sm}`); under reduced transparency and forced colours it is dimmed
+  instead (`opacity-50`, the kit's disabled look); there is no transition.
+  基础 and 我的店: the sidebar sharp; the chat box: the sidebar and the chat
+  sharp; the content: `main` sharp; 功能设置: the header sharp. The first
+  four are `continue` steps: the target is only pointed at, and the tip —
+  the same held-open `Tooltip`, not hidden from assistive technology here —
+  holds the words (hidden; the live region says them) and **继续** (our
+  `Button`, `secondary`, `sm`, on a `bg-background text-foreground` patch:
+  the outlined button takes no text colour of its own and would inherit the
+  tooltip's inverted one), which takes focus when the tip appears, is
+  described by the live region and is the only thing that responds. 功能设置
+  is a `click` step: it opens its window. Then a `hold` step: no tip, the
+  whole shell blurred behind the window, and the lock still on — the
+  window's close button and Escape do nothing; the next part of the tour
+  replaces this step. On the shell the lock frees only `[data-guide-free]`
+  (继续) — no dialog or menu — and there is no 返回上一步 or ⋯ button. A
+  shell step drives its page: if she is elsewhere, the tour navigates to
+  the step's path. While `main` is inert, its landmark and `h1` are out of
+  the accessibility tree — on purpose; the page is checked where `main` is
+  sharp. Words are drafts (`guide.proceed`, `guide.shell.*`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能

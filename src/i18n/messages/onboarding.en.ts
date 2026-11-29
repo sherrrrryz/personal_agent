@@ -38,6 +38,18 @@ const messages = {
   'guide.add': 'You can also add a feature of your own. Click Add feature to see how.',
   'guide.confirm': 'All set? Click Confirm and generate to have the AI build them.',
   'guide.finish': 'Connect accounts now or later in Settings. Click Finish to start using your workspace.',
+  // The main page (D-60): 继续, and what the guide says about each part of the shell.
+  'guide.proceed': 'Continue',
+  'guide.shell.base':
+    'This is the sidebar. Under Base are the features everyone has: notifications, messages, calendar, to-do, mail and files. Topics keeps everything you have talked over with the AI.',
+  'guide.shell.shop':
+    'My shop holds the features the AI built for your shop from your answers, the ones you just confirmed. Behind each one is a workflow that runs on its own schedule and updates the page with its results.',
+  'guide.shell.chat':
+    'This is the chat box, at the bottom of every page. Type a question or tell the AI what to do: it answers right here on the page, or opens a new conversation for the matter. To change a feature or its workflow, just tell it.',
+  'guide.shell.notifications':
+    'This is Notifications. The AI gathers the most important things from every feature on this page: proposals it has prepared that wait for your yes, and the items it ranked as important. Accept or decline them right here.',
+  'guide.shell.settings':
+    'The bar at the top shows which page you are on. Click Feature settings to see how often this feature updates, the workflow behind it and the data it uses.',
 
   // Step 1 — the profession interview.
   'profession.title': 'Tell me about your work',

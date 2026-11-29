@@ -1,5 +1,5 @@
 import { Undo2Icon } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 
@@ -7,16 +7,70 @@ import { Button } from '@/components/actions'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/containers'
 import { useT } from '@/i18n'
 
-import { GuideContext, guideFree, guideSteps, useGuide, type Guide, type GuideRewindTo, type GuideStep } from './guide-steps'
+import {
+  GuideContext,
+  guideFree,
+  guideSteps,
+  useGuide,
+  type Guide,
+  type GuideRegion,
+  type GuideRewindTo,
+  type GuideStep,
+} from './guide-steps'
 
 // Every way of using the page with the pointer or the keys. Tab and Shift+Tab still move focus.
 const lockedEvents = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'keydown'] as const
 
 /** The target of a step, when it is on the page and ready to be clicked. */
 function readyTarget(step: GuideStep | null): HTMLElement | null {
-  if (!step) return null
+  if (!step?.target) return null
   const target = document.querySelector<HTMLElement>(step.target)
   return target && !target.matches(':disabled, [aria-disabled="true"], [aria-busy="true"]') ? target : null
+}
+
+// The parts of the shell a step on it blurs or leaves sharp (D-60): the kit sidebar's panel, the
+// header, `main` and the chat bar's row.
+const regions: Record<GuideRegion, string> = {
+  sidebar: '[data-slot="sidebar-inner"]',
+  header: '[data-shell-header]',
+  main: 'main#main',
+  chat: '[data-shell-bar]',
+}
+
+function eachRegion(visit: (element: HTMLElement, region: GuideRegion) => void) {
+  for (const [region, selector] of Object.entries(regions) as Array<[GuideRegion, string]>)
+    for (const element of document.querySelectorAll<HTMLElement>(selector)) visit(element, region)
+}
+
+/**
+ * The blur of a step on the shell (D-60): every region the step does not keep
+ * sharp is marked `data-guide-blurred` (src/index.css blurs it) and made
+ * inert, so it is out of the Tab order and hidden from assistive technology
+ * too. Checked every frame: the shell's parts mount after the route changes.
+ */
+function useGuideBlur(sharp: GuideRegion[] | undefined) {
+  const key = sharp?.join(' ')
+  useEffect(() => {
+    if (key === undefined) return
+    const keep = key.split(' ')
+    let frame = 0
+    const mark = () => {
+      eachRegion((element, region) => {
+        const blurred = !keep.includes(region)
+        if (element.hasAttribute('data-guide-blurred') !== blurred) element.toggleAttribute('data-guide-blurred', blurred)
+        if (element.inert !== blurred) element.inert = blurred
+      })
+      frame = requestAnimationFrame(mark)
+    }
+    mark()
+    return () => {
+      cancelAnimationFrame(frame)
+      eachRegion((element) => {
+        element.removeAttribute('data-guide-blurred')
+        element.inert = false
+      })
+    }
+  }, [key])
 }
 
 /**
@@ -26,6 +80,12 @@ function readyTarget(step: GuideStep | null): HTMLElement | null {
  * (添加功能's, D-58) is stopped before
  * the page sees it; Tab still moves focus, and the page still scrolls. A
  * click on the target goes through and moves the tour on.
+ *
+ * Mounted above the router's screens (`RootLayout`), so the tour goes on
+ * from onboarding's 完成 onto the shell (D-60). There a step blurs what it is
+ * not about (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
+ * target (a `click` step) responds — no dialog, no menu; and a `hold` step
+ * keeps the lock on with nothing to click.
  */
 export function GuideProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null)
@@ -63,6 +123,14 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
 
+  // A step on the shell drives the page it happens on: she cannot follow a link herself (D-60).
+  const away = step?.sharp !== undefined && step.path !== pathname ? step.path : null
+  useEffect(() => {
+    if (away) navigate(away)
+  }, [away, navigate])
+  useGuideBlur(step?.sharp)
+  const proceed = useCallback(() => setIndex((at) => (at === null ? null : at + 1)), [])
+
   // The lock. Listening on the window, in the capture phase, it sees every event before the page does.
   const current = useRef(step)
   useEffect(() => {
@@ -76,9 +144,12 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       if (event instanceof KeyboardEvent && event.key === 'Tab') return
       // A menu or a dialog the tour has opened (the ⋯ menu; 添加功能's dialog, D-58) stays usable — the
       // dialog's backdrop too, so a press outside closes it as the kit does (it covers 返回上一步).
-      if (where?.closest('[data-guide-free], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"]')) return
+      // Not on the shell (D-60): there only 继续 is free, and 功能设置's window waits with the rest.
+      const onShell = current.current?.sharp !== undefined
+      if (where?.closest(onShell ? '[data-guide-free]' : '[data-guide-free], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"]'))
+        return
       const target = readyTarget(current.current)
-      if (target && where && target.contains(where)) {
+      if (target && where && target.contains(where) && (current.current?.kind ?? 'click') === 'click') {
         // The page acts on the click first; then the tour moves on.
         if (event.type === 'click') setTimeout(() => setIndex((at) => (at === null ? null : at + 1)))
         return
@@ -94,8 +165,9 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 
   return (
     <GuideContext value={guide}>
+      {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
+      <GuideTip step={step} onContinue={proceed} />
       {children}
-      <GuideTip step={step} />
     </GuideContext>
   )
 }
@@ -109,17 +181,22 @@ type Box = { top: number; left: number; width: number; height: number }
  * element (followed every frame, so it moves with the page), so the element
  * itself is untouched and stays clickable. Nothing is drawn while `find`
  * finds nothing laid out. The tooltip is hidden from assistive technology:
- * whoever shows one says its words another way (a live region, a dialog's own text).
+ * whoever shows one says its words another way (a live region, a dialog's own text) —
+ * unless it holds a control (`announced: false`, 继续 on the shell, D-60): then
+ * the control is reachable and the words in it are hidden instead.
  */
 export function PointingTip({
   find,
   side,
+  hidden = true,
   children,
   ...data
 }: {
   /** The element pointed at, or null while there is none ready. Called every frame. */
   find: () => HTMLElement | null
   side: 'top' | 'bottom' | 'left' | 'right'
+  /** Whether the whole tooltip is hidden from assistive technology; false when it holds a control. */
+  hidden?: boolean
   children: ReactNode
 } & Record<`data-${string}`, string>) {
   const [box, setBox] = useState<Box | null>(null)
@@ -153,7 +230,7 @@ export function PointingTip({
   return createPortal(
     <Tooltip open>
       <TooltipTrigger render={<span aria-hidden="true" data-guide-anchor="" className="pointer-events-none fixed" style={box} />} />
-      <TooltipContent side={side} aria-hidden="true" {...data}>
+      <TooltipContent side={side} aria-hidden={hidden ? 'true' : undefined} {...data}>
         {children}
       </TooltipContent>
     </Tooltip>,
@@ -164,9 +241,15 @@ export function PointingTip({
 /**
  * The guide's words at the step's target, once it is ready (`PointingTip`).
  * The words reach assistive technology once, through a polite live region.
+ * A `continue` step (D-60) adds 继续 under the words, which takes focus when
+ * the tip appears and is described by the live region; a `hold` step shows
+ * nothing.
  */
-function GuideTip({ step }: { step: GuideStep | null }) {
+function GuideTip({ step, onContinue }: { step: GuideStep | null; onContinue: () => void }) {
   const t = useT('onboarding')
+  const said = useId()
+  // 继续 takes focus once, when its tip appears; a stable callback, so a re-render does not focus it again.
+  const focusOnShow = useCallback((button: HTMLButtonElement | null) => button?.focus({ preventScroll: true }), [])
   const [ready, setReady] = useState(false)
   const find = useCallback(() => readyTarget(step), [step])
 
@@ -182,16 +265,34 @@ function GuideTip({ step }: { step: GuideStep | null }) {
     return () => cancelAnimationFrame(frame)
   }, [step])
 
-  const words = step && ready ? t(step.say) : ''
+  const kind = step?.kind ?? 'click'
+  const words = step && ready && kind !== 'hold' ? t(step.say) : ''
   return (
     <>
-      <p role="status" className="sr-only">
+      <p id={said} role="status" className="sr-only">
         {words}
       </p>
-      {step && (
+      {step && kind === 'click' && (
         // Keyed by step: each step's tip is drawn afresh at its own target.
         <PointingTip key={step.id} find={find} side={step.side} data-guide-tip={step.id}>
           {t(step.say)}
+        </PointingTip>
+      )}
+      {step && kind === 'continue' && (
+        <PointingTip key={step.id} find={find} side={step.side} hidden={false} data-guide-tip={step.id}>
+          <div {...guideFree} className="flex flex-col items-start gap-2 py-1">
+            {/* Seen, not read twice: the live region says them, and describes 继续. */}
+            <span aria-hidden="true">{t(step.say)}</span>
+            {/*
+              The tooltip is drawn in inverted colours, which the outlined button does not follow: on the page's
+              own background, in the page's own text colour, it looks as it does anywhere else.
+            */}
+            <div className="rounded-lg bg-background text-foreground">
+              <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
+                {t('guide.proceed')}
+              </Button>
+            </div>
+          </div>
         </PointingTip>
       )}
     </>

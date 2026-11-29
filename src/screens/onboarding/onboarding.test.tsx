@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { Providers } from '@/app/Providers'
 import { buildRoutes } from '@/app/router'
@@ -443,10 +443,81 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
     await heading('连接账号')
 
-    // 完成 leaves onboarding, and the tour ends there.
+    // 完成 leaves onboarding; the tour goes on over the shell (D-60), with no 返回上一步 there.
     await userEvent.click(screen.getByRole('button', { name: '完成' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
     expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+  })
+
+  it('the guided tour over the shell (D-60): 基础, 我的店, the chat box, 通知 with 继续, then 功能设置, and it holds there', async () => {
+    const { router } = open('/onboarding/profession')
+    await closeWelcome()
+    await interview()
+    await userEvent.click(nextButton()!)
+    await heading('你的功能')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    await userEvent.click(screen.getByRole('button', { name: '移除「预约」' }))
+    await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: '添加功能' })).getByRole('button', { name: '取消' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
+    await heading('连接账号')
+    await userEvent.click(screen.getByRole('button', { name: '完成' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
+    // jsdom lays nothing out, and a tip is drawn only at a target with a size: give every element one.
+    const layout = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(16, 16, 160, 40))
+    onTestFinished(() => layout.mockRestore())
+
+    // Which parts of the shell are blurred (and inert) — every part the step does not keep sharp.
+    const regions = {
+      sidebar: () => document.querySelector('[data-slot="sidebar-inner"]'),
+      header: () => document.querySelector('[data-shell-header]'),
+      main: () => document.querySelector('main#main'),
+      chat: () => document.querySelector('[data-shell-bar]'),
+    }
+    const blurred = () =>
+      Object.entries(regions)
+        .filter(([, find]) => find()?.hasAttribute('data-guide-blurred'))
+        .map(([region]) => region)
+    const live = () => screen.getAllByRole('status').find((region) => region.textContent?.startsWith('这是侧边栏') || region.textContent?.startsWith('「我的店」') || region.textContent?.startsWith('这是对话框') || region.textContent?.startsWith('这里是「通知」') || region.textContent?.startsWith('顶部'))
+    const proceed = () => screen.getByRole('button', { name: '继续' })
+
+    // 基础: the sidebar sharp, the rest blurred; 继续 has the focus and the guide's words as its description.
+    await waitFor(() => expect(proceed()).toHaveFocus())
+    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/)
+    expect(proceed()).toHaveAccessibleDescription(/「基础」里是每个人都有的功能/)
+    // The lock: a link in the sharp sidebar, Enter on it, a key — nothing responds but 继续.
+    await userEvent.click(screen.getByRole('link', { name: '预约' }))
+    expect(router.state.location.pathname).toBe('/m/notifications')
+    expect(blurred()).toEqual(['header', 'main', 'chat'])
+
+    // 我的店, then the chat box (the sidebar and the chat sharp), then 通知's content.
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
+    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
+    expect(blurred()).toEqual(['header', 'main'])
+    await userEvent.click(proceed())
+    await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
+    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    await userEvent.click(proceed())
+
+    // 功能设置: the header sharp; no 继续 — 功能设置 itself is the way on, and it opens its window.
+    await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
+    expect(blurred()).toEqual(['sidebar', 'main', 'chat'])
+    expect(screen.queryByRole('button', { name: '继续' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: '功能设置' }))
+    const settings = await screen.findByRole('dialog', { name: '功能设置' })
+
+    // The tour holds: no tip, the whole shell blurred behind the window, and the lock on — the window's
+    // close button and Escape do nothing.
+    await waitFor(() => expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat']))
+    expect(document.querySelector('[data-guide-tip]')).toBeNull()
+    await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
   })
 
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {
