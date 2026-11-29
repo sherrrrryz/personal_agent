@@ -273,6 +273,22 @@ with its landmark and the page's `h1`, and `axe` reports
 `landmark-one-main` and `page-has-heading-one`. Not a defect of the page;
 the onboarding flow checks it on the 通知-content step. Task 5, D-60.
 
+### In 功能设置's window at the end of the tour the workflow canvas will not pan, and 放大 · 缩小 · 适应画面 do nothing
+
+**Rule:** what a held tour step leaves usable is named in the step's `open` (`guide-steps.ts`); the lock lets nothing else through.
+
+The tour's lock (`GuideProvider` in `Guide.tsx`) listens on the window in
+the capture phase and stops every press, click and key that is not on
+`[data-guide-free]`. On the `hold` step after 功能设置 that included the
+window's canvas: the library never saw the `mousedown` it pans on, nor the
+buttons' `click`. Outside the tour both worked, so the canvas looked broken
+only on the path the owner walks first. The step now opens the canvas to a
+press and its release only (a drag pans; a node still opens nothing) and
+the zoom group to everything; a release goes through wherever it lands
+once its press did, or a drag let go outside the canvas would never end.
+Caught by `panAndZoom` (`e2e/flows/support.ts`) in the onboarding flow's
+hold. Task 5, D-60 as amended 2026-11-29.
+
 ## 6. Token pipeline
 
 ### A test of the built CSS says a utility has no rule, and the rule is there

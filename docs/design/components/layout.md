@@ -192,7 +192,14 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only, and a click on 功能设置 opens its window. Then a `hold` step: no tip, the
   whole shell blurred behind the window, and the lock still on — the
   window's close button and Escape do nothing; the next part of the tour
-  replaces this step. On the shell the lock frees only `[data-guide-free]`
+  replaces this step. Only the window's workflow canvas answers there (D-60
+  as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
+  下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
+  press and its release go through on the canvas (`press`), so a drag pans
+  it while a click or a key on a node is still stopped and no node opens;
+  its 放大 · 缩小 · 适应画面 group (`use`) takes everything. The release of a
+  press that went through goes through wherever it lands, so a drag let go
+  outside the canvas ends. On the shell the lock otherwise frees only `[data-guide-free]`
   (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
   返回上一步 or ⋯ button. A
   shell step drives its page: if she is elsewhere, the tour navigates to

@@ -360,3 +360,62 @@ export async function stage5(page: Page, flow: string): Promise<void> {
   await expect(page).toHaveURL(new RegExp(`${escapeRe(DURATION)}$`))
   await expect(h1(page, '服务时长')).toBeVisible()
 }
+
+/** The workflow canvas's view as drawn: its pan (`x`, `y`) and its zoom, read off the library's viewport transform. */
+export function canvasViewport(scope: Locator): Promise<{ x: number; y: number; zoom: number }> {
+  return scope
+    .locator('.react-flow__viewport')
+    .evaluate((element) => {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform)
+      return { x: matrix.e, y: matrix.f, zoom: matrix.a }
+    })
+}
+
+/** A point on the bare workflow canvas in `scope`: the pane itself, not a node or a connector, is what a drag pans. */
+export async function barePoint(scope: Locator): Promise<{ x: number; y: number }> {
+  const point = await scope.locator('[data-slot="workflow-canvas-view"]').evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    for (let y = box.bottom - 8; y > box.top; y -= 8)
+      for (let x = box.left + 8; x < box.right; x += 8)
+        if (document.elementFromPoint(x, y)?.classList.contains('react-flow__pane')) return { x, y }
+    return null
+  })
+  expect(point, 'a bare point on the canvas to drag from').not.toBeNull()
+  return point!
+}
+
+/**
+ * The workflow canvas in `scope` pans and zooms for real (D-60 as amended, owner 2026-11-29: "这个reactflow要支持点击拖动页面显示位置，
+ * 下面的放大缩小适应画面也要都为真实功能"): a press-and-drag on an empty part of the canvas moves the view; 放大 and
+ * 缩小 change its zoom; 适应画面 brings the fitted view back. Real pointer input, so a lock that stops it is caught.
+ */
+export async function panAndZoom(page: Page, scope: Locator, words: { zoomIn: string; zoomOut: string; fit: string }): Promise<void> {
+  const view = scope.locator('[data-slot="workflow-canvas-view"]')
+  await expect(view.locator('.react-flow__node').first()).toBeVisible()
+  await settle(page)
+  const fitted = await canvasViewport(scope)
+  const start = await barePoint(scope)
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 60, start.y - 40, { steps: 6 })
+  await page.mouse.up()
+  const panned = await canvasViewport(scope)
+  expect(panned.x - fitted.x, 'the drag pans the view sideways').toBeCloseTo(60, 0)
+  expect(panned.y - fitted.y, 'the drag pans the view up').toBeCloseTo(-40, 0)
+  expect(panned.zoom, 'a drag does not zoom').toBeCloseTo(fitted.zoom, 5)
+
+  const zoom = async () => (await canvasViewport(scope)).zoom
+  await scope.getByRole('button', { name: words.zoomIn, exact: true }).click()
+  await expect.poll(zoom, `${words.zoomIn} enlarges the view`).toBeGreaterThan(fitted.zoom)
+  const zoomedIn = await zoom()
+  await scope.getByRole('button', { name: words.zoomOut, exact: true }).click()
+  await scope.getByRole('button', { name: words.zoomOut, exact: true }).click()
+  await expect.poll(zoom, `${words.zoomOut} shrinks the view`).toBeLessThan(fitted.zoom)
+  expect(await zoom()).toBeLessThan(zoomedIn)
+  await scope.getByRole('button', { name: words.fit, exact: true }).click()
+  const offFit = async () => {
+    const now = await canvasViewport(scope)
+    return Math.max(Math.abs(now.x - fitted.x), Math.abs(now.y - fitted.y), Math.abs(now.zoom - fitted.zoom) * 100)
+  }
+  await expect.poll(offFit, `${words.fit} brings the fitted view back`).toBeLessThan(0.5)
+}

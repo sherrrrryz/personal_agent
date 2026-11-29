@@ -20,6 +20,9 @@ import {
 
 // Every way of using the page with the pointer or the keys. Tab and Shift+Tab still move focus.
 const lockedEvents = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'keydown'] as const
+// The part of them a drag is made of: pressing, and letting go (moving is never stopped).
+const pressEvents = new Set<string>(['pointerdown', 'mousedown', 'touchstart'])
+const releaseEvents = new Set<string>(['pointerup', 'mouseup'])
 
 /** The target of a step, when it is on the page and ready to be clicked. */
 function readyTarget(step: GuideStep | null): HTMLElement | null {
@@ -85,7 +88,8 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
  * from onboarding's 完成 onto the shell (D-60). There a step blurs what it is
  * not about (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
  * target (a `click` step), and 返回 in the tip, respond — no dialog, no menu; and a `hold` step
- * keeps the lock on with nothing to click.
+ * keeps the lock on with nothing to click but what the step leaves `open`: on 功能设置's window, its
+ * workflow canvas pans by drag and zooms by its three buttons (D-60 as amended 2026-11-29).
  */
 export function GuideProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null)
@@ -139,15 +143,30 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const running = step !== null
   useEffect(() => {
     if (!running) return
+    // A press in what a step leaves open for pressing went through: its release will too.
+    let pressed = false
     function stop(event: Event) {
       const where = event.target instanceof Element ? event.target : null
       if (event instanceof KeyboardEvent && event.key === 'Tab') return
       // A menu or a dialog the tour has opened (the ⋯ menu; 添加功能's dialog, D-58) stays usable — the
       // dialog's backdrop too, so a press outside closes it as the kit does (it covers 返回上一步).
-      // Not on the shell (D-60): there only 继续 is free, and 功能设置's window waits with the rest.
+      // Not on the shell (D-60): there only 继续 is free, and 功能设置's window waits with the rest — but for what the step leaves open.
       const onShell = current.current?.sharp !== undefined
       if (where?.closest(onShell ? '[data-guide-free]' : '[data-guide-free], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"]'))
         return
+      // What the step leaves open (D-60 as amended): where only a press goes through, a drag works but a click
+      // or a key does not — the held window's canvas pans, and no node opens. The release of a press that went
+      // through goes through wherever it lands, or a drag let go outside the canvas would never end.
+      const open = current.current?.open
+      if (open?.use && where?.closest(open.use)) return
+      if (open?.press && pressEvents.has(event.type) && where?.closest(open.press)) {
+        pressed = true
+        return
+      }
+      if (pressed && releaseEvents.has(event.type)) {
+        if (event.type === 'mouseup') pressed = false
+        return
+      }
       const target = readyTarget(current.current)
       if (target && where && target.contains(where) && (current.current?.kind ?? 'click') === 'click') {
         // The page acts on the click first; then the tour moves on.

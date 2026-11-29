@@ -4,13 +4,16 @@
 // buttons and out; Enter opens the inspector, Escape gives the focus back to
 // the node; `?node=` selects a node and brings it into view; no two nodes
 // overlap and no node's text is cut off; 步骤列表 lists the same nodes in the
-// same order. Run by `npm run matrix -- --flows canvas-keyboard`.
+// same order; a drag on the bare canvas pans it and the three zoom buttons zoom, on
+// the page and in 功能设置's window. Run by `npm run matrix -- --flows canvas-keyboard`.
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { expect, test, type Page } from '@playwright/test'
 
 import { checkCell, openCell, readPlan, settle } from '../matrix/harness.ts'
+
+import { panAndZoom } from './support.ts'
 
 // 服务时长 in `s2`: thirteen nodes, all seven kinds.
 const ROUTE = '/m/profession.appointments.sub.duration/workflow'
@@ -185,6 +188,26 @@ for (const cell of cells) {
       await expect(page.getByRole('dialog', { name: '条件：偏差超过 30 分钟' })).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(open).toBeFocused()
+    } finally {
+      await context.close()
+    }
+  })
+
+  test(`canvas-keyboard — ${id}: a drag pans, 放大 · 缩小 · 适应画面 zoom — on the page and in 功能设置's window`, async ({ browser }) => {
+    const { context, page } = await openCell(browser, cell, `${ROUTE}?scene=${SCENE}`)
+    const words = { zoomIn: '放大', zoomOut: '缩小', fit: '适应画面' }
+    try {
+      await laidOut(page)
+      await panAndZoom(page, page.getByRole('main'), words)
+      // The same canvas in the window 功能设置 opens (D-52, D-61), reached without the tour.
+      await page.goto('/m/notifications')
+      await page.getByRole('button', { name: '功能设置', exact: true }).click()
+      const window = page.getByRole('dialog', { name: '功能设置' })
+      await expect(window).toBeVisible()
+      await panAndZoom(page, window, words)
+      // The kit's own cursor: an open hand over the bare canvas.
+      const cursor = await window.locator('.react-flow__pane').evaluate((element) => getComputedStyle(element, '::before').cursor)
+      expect(cursor).toBe('grab')
     } finally {
       await context.close()
     }

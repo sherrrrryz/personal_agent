@@ -525,6 +525,39 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
     await userEvent.keyboard('{Escape}')
     expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
+
+    // … but for the window's workflow canvas (D-60 as amended 2026-11-29): a press on it, and that press's
+    // release wherever it lands, reach the page — the library pans on them — while a click or a key on it
+    // stays stopped; its zoom buttons take everything. The rest of the window stays locked.
+    const view = settings.querySelector<HTMLElement>('[data-slot="workflow-canvas-view"]')!
+    const zoom = settings.querySelector<HTMLElement>('[data-slot="workflow-canvas-zoom"]')!
+    const close = within(settings).getByRole('button', { name: '关闭' })
+    const seen: string[] = []
+    const note = (where: string) => (event: Event) => seen.push(`${where} ${event.type}`)
+    for (const type of ['mousedown', 'mouseup', 'click', 'keydown']) {
+      view.addEventListener(type, note('canvas'))
+      zoom.addEventListener(type, note('zoom'))
+      close.addEventListener(type, note('close'))
+      document.body.addEventListener(type, note('page'))
+    }
+    const press = (element: HTMLElement, type: string) =>
+      element.dispatchEvent(type === 'keydown' ? new KeyboardEvent(type, { key: 'Enter', bubbles: true }) : new MouseEvent(type, { bubbles: true }))
+    press(close, 'mouseup')
+    for (const type of ['mousedown', 'click', 'keydown']) press(view, type)
+    press(close, 'mouseup')
+    for (const type of ['mousedown', 'click', 'keydown']) press(close, type)
+    press(within(zoom).getByRole('button', { name: '放大' }), 'click')
+    expect(seen).toEqual([
+      // A release with no press before it is stopped; the canvas's press goes through, its click and key do not.
+      'canvas mousedown',
+      'page mousedown',
+      // The release of that press, let go over 关闭, reaches the page (and 关闭's own `mouseup`, which does nothing).
+      'close mouseup',
+      'page mouseup',
+      // 关闭 itself stays locked; the zoom button's click goes through.
+      'zoom click',
+      'page click',
+    ])
   })
 
   it('lays the steps out under a top bar with the name and the step, the AI portrait slot, and the composer in the bottom bar (D-54)', async () => {

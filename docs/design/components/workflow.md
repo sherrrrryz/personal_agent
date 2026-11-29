@@ -25,7 +25,7 @@ Status: `lofi` · `styled` · `deprecated → <replacement>` (`../COMPONENTS.md`
 
 | Component | Source | Variants | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `WorkflowCanvas` | `dependency` | `mode`: `view` · `diff` | `lofi` | `@xyflow/react` 13.0.3 (D-16): pan and zoom only — nodes are not draggable, connectable or deletable (D-10). Takes `nodes` **in flow order** (`flowOrder`) and `edges`; positions come from `rankLayout` over the sizes the library measured and one step of the spacing scale, never typed coordinates. `selectedId`, `revealId` (the `?node=` deep link: that node in the middle at full size), `onOpenNode`. Zoom is our three `Button`s (放大 · 缩小 · 适应画面); the wheel scrolls the page. `mode: diff` (a comparison): `data-mode` on the root; a node with a `diff` ends its name with the change (条件：…，新); a connector with a `diff` is dashed (added) or dotted (changed) — classes `workflow-edge-added` / `-changed` in `flow.css` — and carries the change's word as its label. Loading and error are the editor's `DataState` around both views, not states of the canvas |
+| `WorkflowCanvas` | `dependency` | `mode`: `view` · `diff` | `lofi` | `@xyflow/react` 13.0.3 (D-16): pan and zoom only — nodes are not draggable, connectable or deletable (D-10). Takes `nodes` **in flow order** (`flowOrder`) and `edges`; positions come from `rankLayout` over the sizes the library measured and one step of the spacing scale, never typed coordinates. `selectedId`, `revealId` (the `?node=` deep link: that node in the middle at full size), `onOpenNode`. Zoom is our three `Button`s (放大 · 缩小 · 适应画面, in a group marked `data-slot="workflow-canvas-zoom"`) and a press-and-drag on the bare canvas pans it, with the library's grab · grabbing cursor (owner, 2026-11-29: both must really work — `e2e/flows/support.ts` `panAndZoom`); the wheel scrolls the page. `mode: diff` (a comparison): `data-mode` on the root; a node with a `diff` ends its name with the change (条件：…，新); a connector with a `diff` is dashed (added) or dotted (changed) — classes `workflow-edge-added` / `-changed` in `flow.css` — and carries the change's word as its label. Loading and error are the editor's `DataState` around both views, not states of the canvas |
 | `WorkflowNode` | `new` | `kind`: `trigger` · `source` · `step` · `condition` · `action` · `output` · `memory`; `selected`; `diff`: `added` · `changed` · `none` | `lofi` | The kit's `Card` (`size: sm`): kind icon + the kind in words, `label`, `lines` (what it holds), an action's `mode` as `BehaviourModeBadge` and 受上限限制 when `capped`, `links`, and the line 接到：… from `connectsTo`. As wide as its container; plain content — the canvas makes it focusable, 步骤列表 passes the opening button as `action`. `diff` (`added` · `changed`): a `ChangeMarker` (新 · 已更新) beside the kind and a border of its own style — dashed for added, dotted for changed — never colour alone; `data-diff` on the card |
 | `WorkflowHandle` | `dependency` | `type`: `target` · `source` | `lofi` | The library's `Handle` as the library draws it, on the start (`target`) or end (`source`) edge of a node. Never connectable; only inside `WorkflowCanvas` |
 
@@ -44,6 +44,11 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
 
 ## Pitfalls
 
+- **Something above the canvas can swallow its pan and zoom.** The library pans on a `mousedown` on its pane and
+  zooms through our buttons' `click`; a listener that stops those events earlier — the guided tour's lock does, in
+  the window's capture phase — leaves a canvas that looks alive and does nothing. The tour's held step names the
+  window's canvas and zoom group in its `open` (D-60 as amended); anything else that locks the page must do the same.
+  `panAndZoom` in `e2e/flows/support.ts` drags and clicks with real pointer input, so it catches this.
 - **The canvas needs a box with a block size.** The library fills its parent; `WorkflowCanvas` brings the box
   (`h-120`, capped at the window's height). Put it in a container with a width.
 - **Text panned out of the box is cut off by design** — the one `data-matrix-allow="clip"` of this family sits on

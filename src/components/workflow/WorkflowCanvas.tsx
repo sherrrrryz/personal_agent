@@ -240,7 +240,7 @@ function Canvas({ nodes, edges, mode = 'view', selectedId = null, revealId = nul
           }}
         />
       </div>
-      <div role="group" aria-label={t('canvas.zoom.label')} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('canvas.zoom.label')} className="flex flex-wrap gap-2" data-slot="workflow-canvas-zoom">
         <Button variant="secondary" size="sm" onClick={() => void flow.zoomIn()}>
           <ZoomInIcon aria-hidden="true" />
           {t('canvas.zoomIn')}

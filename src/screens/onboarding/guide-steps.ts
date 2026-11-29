@@ -30,6 +30,12 @@ export type GuideStep = {
   kind?: 'click' | 'continue' | 'hold'
   /** On the shell (D-60): the regions that stay sharp. Every other region of the shell is blurred and inert. */
   sharp?: GuideRegion[]
+  /**
+   * What stays usable under the step's lock (D-60 as amended 2026-11-29), as CSS selectors. `press`: a
+   * press and its release go through, so a drag works there, but a click and a key are still stopped —
+   * the workflow canvas pans, and no node opens. `use`: everything goes through, as on 继续.
+   */
+  open?: { press?: string; use?: string }
 }
 
 /** A part of the shell the tour can leave sharp or blur (D-60). */
@@ -86,7 +92,20 @@ export const guideSteps: GuideStep[] = [
   { id: 'shell-settings', path: afterOnboarding, target: '[data-guide="module-settings"]', say: 'guide.shell.settings', side: 'bottom', sharp: ['header'] },
   // 功能设置's window is open. The tour pauses with the lock on, the whole shell blurred behind the window:
   // what she may do next is the owner's to say (D-60). The next part of the tour replaces this step.
-  { id: 'shell-hold', path: afterOnboarding, kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: [] },
+  // Only the window's workflow canvas answers: a drag pans it, and its 放大 · 缩小 · 适应画面 zoom (D-60 as amended).
+  {
+    id: 'shell-hold',
+    path: afterOnboarding,
+    kind: 'hold',
+    target: '',
+    say: 'guide.continue',
+    side: 'bottom',
+    sharp: [],
+    open: {
+      press: '[data-slot="module-settings"] [data-slot="workflow-canvas-view"]',
+      use: '[data-slot="module-settings"] [data-slot="workflow-canvas-zoom"]',
+    },
+  },
 ]
 
 /**

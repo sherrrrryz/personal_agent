@@ -4,7 +4,7 @@
 // nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
 // where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
 // the page's content, each with 返回 and 继续, then 功能设置 — and holds there
-// with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// with the lock on, only the window's workflow canvas panning and zooming; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -14,6 +14,8 @@ import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 import { checkCell, openCell, readPlan, settle } from '../matrix/harness.ts'
+
+import { barePoint, canvasViewport, panAndZoom } from './support.ts'
 
 const answers = [
   '我开了一家宠物美容店，我是店长，叫周岚。',
@@ -57,7 +59,11 @@ async function blurred(page: Page): Promise<string[]> {
  * the part it explains sharp and the rest blurred and inert; nothing but 继续 responds; then
  * 功能设置, which opens its window — and the tour holds there, the lock still on.
  */
-async function shellTour(page: Page, words: { proceed: string; back: string; settings: string; close: string }, prefix: string): Promise<void> {
+async function shellTour(
+  page: Page,
+  words: { proceed: string; back: string; settings: string; close: string; zoomIn: string; zoomOut: string; fit: string },
+  prefix: string,
+): Promise<void> {
   await expect(page).toHaveURL(/\/m\/notifications$/)
   const steps: Array<[string, string[]]> = [
     ['shell-base', ['header', 'main', 'chat']],
@@ -121,6 +127,25 @@ async function shellTour(page: Page, words: { proceed: string; back: string; set
   await window.getByRole('button', { name: words.close }).click()
   await page.keyboard.press('Escape')
   await expect(window).toBeVisible()
+  // Under the held lock the window's workflow canvas still pans and zooms (D-60 as amended, 2026-11-29) …
+  await panAndZoom(page, window, words)
+  // A drag let go outside the canvas ends there: the lock lets its release through, so the view stops following the pointer.
+  const start = await barePoint(window)
+  const header = (await window.getByRole('heading', { name: words.settings }).boundingBox())!
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.mouse.move(header.x, header.y, { steps: 6 })
+  await page.mouse.up()
+  const dropped = await canvasViewport(window)
+  await page.mouse.move(header.x + 80, header.y + 80, { steps: 4 })
+  expect(await canvasViewport(window), 'the drag ended where it was let go').toEqual(dropped)
+  // … but a node still opens nothing: a press goes through to pan, its click is stopped.
+  const url = page.url()
+  await window.locator('.react-flow__node').first().click()
+  await page.keyboard.press('Enter')
+  await expect(window).toBeVisible()
+  expect(page.url()).toBe(url)
+  await expect(page.getByRole('dialog')).toHaveCount(1)
   await settle(page)
   await shot(page, `${prefix}-shell-hold`)
 }
@@ -210,7 +235,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '4-notifications')
 
     // The tour goes on over the shell (D-60).
-    await shellTour(page, { proceed: '继续', back: '返回', settings: '功能设置', close: '关闭' }, '5')
+    await shellTour(page, { proceed: '继续', back: '返回', settings: '功能设置', close: '关闭', zoomIn: '放大', zoomOut: '缩小', fit: '适应画面' }, '5')
 
     // Onboarding is shown once: after a reload `/` goes to 通知.
     await page.goto('/')
@@ -238,7 +263,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await tipThen('next', '[data-guide="profession-next"] button')
     await tipThen('confirm', '[data-guide="modules-confirm"]')
     await tipThen('finish', '[data-guide="accounts-finish"]')
-    await shellTour(page, { proceed: 'Continue', back: 'Back', settings: 'Feature settings', close: 'Close' }, 'en-dark')
+    await shellTour(page, { proceed: 'Continue', back: 'Back', settings: 'Feature settings', close: 'Close', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to view' }, 'en-dark')
   } finally {
     await context.close()
   }
