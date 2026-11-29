@@ -178,6 +178,8 @@ type ConversationWords = {
   building: string
   step: string
   groups: string[]
+  /** The run asks for reduced motion: no confetti. */
+  reducedMotion?: boolean
 }
 
 /**
@@ -258,6 +260,17 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await shot(page, `${prefix}-settings-building`)
   await expect(tip('settings-version')).toBeVisible()
   await expect(view).not.toHaveAttribute('aria-busy', 'true')
+  // The task is done: confetti over everything, decorative, taking no clicks — then gone by itself. Under
+  // reduced motion none at all.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await expect(confetti).toHaveCSS('pointer-events', 'none')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-settings-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
   const added = window.locator('.react-flow__node[data-id="group-by-module"]')
   await expect(added).toContainText(words.step)
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
@@ -456,6 +469,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       building: 'Building the new process…',
       step: 'Group by feature',
       groups: ['Appointments (3)', 'Products and stock (2)', 'Clients and pets (1)', 'Shifts (1)', 'Mail (1)'],
+      reducedMotion: true,
     },
       'en-dark',
     )

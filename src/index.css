@@ -51,6 +51,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-canvas: var(--canvas);
   --color-today: var(--today);
+  --color-celebration-1: var(--celebration-1);
+  --color-celebration-2: var(--celebration-2);
+  --color-celebration-3: var(--celebration-3);
+  --color-celebration-4: var(--celebration-4);
+  --color-celebration-5: var(--celebration-5);
   --color-backdrop-from: var(--backdrop-from);
   --color-backdrop-via: var(--backdrop-via);
   --color-backdrop-to: var(--backdrop-to);

@@ -47,6 +47,11 @@ export type GuideStep = {
   type?: string
   /** On the shell (D-63): `false` folds the chat bar's in-place panel away, so the window's canvas and the page have room. */
   panel?: boolean
+  /**
+   * The step comes right after a big task of the tour is done (D-63; owner: "这三个大任务每个大任务完成成功后都需要有一个撒花庆祝动效，就放在用户点击动作之后"):
+   * when its tip first appears — what the click before it started has finished — confetti (`celebrate`).
+   */
+  celebrate?: boolean
 }
 
 /** A part of the shell the tour can leave sharp or blur (D-60). */
@@ -154,6 +159,8 @@ export const guideSteps: GuideStep[] = [
     open: canvasOpen,
     settings: true,
     panel: false,
+    // 接受 completed the task: once version 2 stands on the canvas, confetti.
+    celebrate: true,
   },
   { id: 'settings-close', path: afterOnboarding, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true, panel: false },
   // The new 通知 page, grouped: the tip on its first group says how it differs from the old one.

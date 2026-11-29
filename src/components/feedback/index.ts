@@ -5,6 +5,7 @@ export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 export { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress'
 export { Skeleton } from '@/components/ui/skeleton'
 export { Spinner } from '@/components/ui/spinner'
+export { celebrate } from './Celebration'
 export { DataState } from './DataState'
 export type { DataStateProps } from './DataState'
 export { dataStates } from './data-states'

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/components/actions'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/containers'
+import { celebrate } from '@/components/feedback'
 import { useT } from '@/i18n'
 import { useRuntime, type RuntimeState } from '@/runtime'
 import { ShellTourContext, type ShellTour } from '@/shell'
@@ -131,19 +132,31 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   // a step begins as the click before it acts, with the AI's reply still on its way.
   const runtime = useRuntime()
   const began = useRef(new Map<number, RuntimeState>())
+  const celebrated = useRef(new Set<number>())
   const onReady = useCallback(() => {
-    if (index === null || guideSteps[index]?.sharp === undefined) return
+    if (index === null) return
+    // A big task of the tour is done (D-63): confetti, once the step after its click is ready — once per
+    // time the step is reached (返回 and the click again celebrate again).
+    if (guideSteps[index]?.celebrate && !celebrated.current.has(index)) {
+      celebrated.current.add(index)
+      celebrate()
+    }
+    if (guideSteps[index]?.sharp === undefined) return
     if (!began.current.has(index)) began.current.set(index, runtime.getState())
     bringIntoView(guideSteps[index])
   }, [index, runtime])
   useEffect(() => {
-    if (index === null) began.current.clear()
+    if (index !== null) return
+    began.current.clear()
+    celebrated.current.clear()
   }, [index])
 
   const back = useCallback(() => {
     if (index === null) return
     const to: GuideRewindTo = index === 0 ? 'welcome' : guideSteps[index - 1].id
     const earlier = began.current.get(index - 1)
+    // Reached again, the step celebrates again.
+    celebrated.current.delete(index)
     if (earlier && guideSteps[index].sharp !== undefined) {
       // Forget this step's start: it begins afresh when it is reached again.
       began.current.delete(index)
