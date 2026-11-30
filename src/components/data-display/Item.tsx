@@ -39,14 +39,26 @@ export type ItemProps = Omit<KitItemProps, 'variant'> & {
 }
 
 /**
+ * A row rendered as a button answers the pointer as the kit's link row does
+ * (`[a]:hover:bg-muted`, which matches only links): the `muted` fill on hover
+ * and the pointer cursor (D-66 amended). One marked `aria-disabled` shows
+ * neither. The kit's focus ring already draws on both.
+ */
+const buttonRow = '[button]:not-aria-disabled:cursor-pointer [button]:not-aria-disabled:hover:bg-muted'
+
+/**
  * One record as a row: media, a title and a description, actions. With
- * `render` set to a link the whole row is that link — then nothing inside it
- * is interactive. At least the target size high; its text wraps.
+ * `render` set to a link — or a button — the whole row is that control, and
+ * nothing inside it is interactive. Its text wraps.
  */
 export function Item({ children, variant, ...rest }: ItemProps) {
   const inGroup = useContext(InGroup)
   const item = (
-    <KitItem {...rest} variant={variant === 'card' ? 'outline' : variant} className={variant === 'card' ? 'bg-card text-start' : 'text-start'}>
+    <KitItem
+      {...rest}
+      variant={variant === 'card' ? 'outline' : variant}
+      className={`${variant === 'card' ? 'bg-card ' : ''}text-start ${buttonRow}`}
+    >
       <InGroup value={false}>{children}</InGroup>
     </KitItem>
   )

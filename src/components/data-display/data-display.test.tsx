@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentType, ReactElement } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/actions'
 import { LocaleProvider, LOCALE_STORAGE_KEY, translate, type Locale } from '@/i18n'
@@ -297,6 +297,35 @@ describe('Item', () => {
     expect(second).toHaveFocus()
     // The kit's focus ring is kept.
     expect(first.className).toMatch(/focus-visible:ring-/)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('as a button the row answers the pointer as a link row does; a disabled one does not (D-66 amended)', async () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <>
+        <Item variant="card" render={<button type="button" onClick={onClick} />}>
+          <ItemContent>
+            <ItemTitle>工作</ItemTitle>
+            <ItemDescription>你的店、顾客和每天的经营。</ItemDescription>
+          </ItemContent>
+        </Item>
+        <Item variant="card" render={<button type="button" aria-disabled="true" />}>
+          <ItemContent>
+            <ItemTitle>个人生活</ItemTitle>
+          </ItemContent>
+        </Item>
+      </>,
+    )
+    const work = screen.getByRole('button', { name: /^工作\s*你的店、顾客和每天的经营。$/ })
+    expect(work).toBeEnabled()
+    expect(work).not.toHaveAttribute('aria-disabled')
+    expect(work).toHaveClass('bg-card', '[button]:not-aria-disabled:hover:bg-muted', '[button]:not-aria-disabled:cursor-pointer')
+    expect(work.className).toMatch(/focus-visible:ring-/)
+    await userEvent.click(work)
+    expect(onClick).toHaveBeenCalledOnce()
+    // The disabled card carries the same classes, but `not-aria-disabled` keeps them from matching it.
+    expect(screen.getByRole('button', { name: '个人生活' })).toHaveAttribute('aria-disabled', 'true')
     expect(await axe(container)).toHaveNoViolations()
   })
 

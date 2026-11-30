@@ -126,7 +126,12 @@ describe('onboarding, the first run (B-14)', () => {
     await userEvent.click(life)
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
     expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
+    // 工作 is an enabled button named by what it shows, and answers the pointer (D-66 amended).
+    const work = screen.getByRole('button', { name: /^工作\s*你的店、顾客和每天的经营/ })
+    expect(work).toBeEnabled()
+    expect(work).not.toHaveAttribute('aria-disabled')
+    expect(work).toHaveClass('[button]:not-aria-disabled:hover:bg-muted')
+    await userEvent.click(work)
 
     // The brand step (D-66): the demo upload puts the prepared logo up; a colour re-themes the app at once.
     await heading('让它看起来像你的店')

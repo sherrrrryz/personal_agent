@@ -175,8 +175,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   the text it shows (a name of the title alone fails axe's
   `label-content-name-mismatch`). 个人生活 is `aria-disabled`: still in the
   Tab order and announced, its reason (原型只演示工作方向) a `Badge` inside
-  it, so part of its name; it does nothing.
-  工作 leads to the brand step. `/` and `/onboarding` lead here until
+  it, so part of its name; it does nothing and draws no hover.
+  工作 leads to the brand step; under the pointer it takes the `muted` fill
+  and the pointer cursor, as the kit's link row does (`Item` rendered as a
+  button, `data-display.md` § Deviations from stock; D-66 amended), on the
+  tour's first tip too. `/` and `/onboarding` lead here until
   onboarding is done.
 - **The brand step** (`BrandStep`, `/onboarding/brand`, D-66), a demo: a
   `Grid` of two columns. The first: 店铺 logo — the kit's `Empty` with a
