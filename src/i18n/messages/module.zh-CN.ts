@@ -87,7 +87,7 @@ const messages: Translation<typeof en> = {
   'demo.proposal.second.title': '补货：沐浴露',
   'demo.proposal.second.part': '订购六瓶温和型沐浴露',
 
-  'demo.control.caption': '原型演示：设定上次更新的结果（页头「原型控制」里的状态预览作用相同）：',
+  'demo.control.caption': '原型演示：设定上次更新的结果（地址里的 ?preview= 状态预览作用相同）：',
   'demo.control.label': '上次更新的结果',
   'demo.control.story': '按实际更新',
   'demo.control.account-expired': '失败：授权过期',

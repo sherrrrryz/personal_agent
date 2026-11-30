@@ -16,7 +16,7 @@ const messages: Translation<typeof en> = {
   // 返回上一步 of the guided tour at the header's end (D-71).
   'tour.back': '返回上一步',
 
-  'device.previewing': '原型控制：正在预览「{state}」状态',
+  'device.previewing': '原型状态预览：正在预览「{state}」状态',
   'device.restore': '恢复正常',
   'device.jumped': '已跳到「{scene}」',
   'device.restarted': '已重新开始：回到首次使用',
@@ -29,7 +29,7 @@ const messages: Translation<typeof en> = {
   'preview.long': '超长内容',
 
   'demo.title': '外壳演示',
-  'demo.description': '单独展示应用外壳：侧边栏、页头、原型控制，以及最下面一行的对话栏。',
+  'demo.description': '单独展示应用外壳：侧边栏、页头，以及最下面一行的对话栏。',
   'demo.parts.title': '可以看什么',
   'demo.parts.sidebar': '窗口宽时侧边栏完整展开，中等宽度时收成图标栏，窗口窄时收到画面之外、需要时再滑出。页头最前面的按钮用来切换。',
   'demo.parts.device': '引导进行时，页头末尾是「返回上一步」：退回引导的上一步并重新体验。页面强制显示某种状态（地址里的 ?preview=）时，页头下方会有一行提示，直到恢复正常。',

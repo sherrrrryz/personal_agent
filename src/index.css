@@ -293,3 +293,20 @@
 :has(> [data-slot="tooltip-content"][data-guide-tip]) {
   @apply z-70;
 }
+
+/*
+ * A guide tip that holds no control lets the pointer through (D-71). On the
+ * shell 返回上一步 stands at the end of the header's row, under the tips; a
+ * tip pointing at the docked chat's 全屏 from its left lies over part of it,
+ * and the button must still answer a click anywhere on it. Only 继续 makes a
+ * tip something to press.
+ */
+/* (`:has()` cannot nest inside `:has()`, so the positioner lets everything through and the tip takes it back.) */
+:has(> [data-slot="tooltip-content"][data-guide-tip]),
+[data-slot="tooltip-content"][data-guide-tip] {
+  @apply pointer-events-none;
+}
+
+[data-slot="tooltip-content"][data-guide-tip]:has(button) {
+  @apply pointer-events-auto;
+}

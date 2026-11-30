@@ -299,7 +299,7 @@ few roles change.
 - **At runtime:** the choice is session state (`brand.palette`, action
   `setBrand`, kept in `localStorage` `pa.brand`; `stock` keeps nothing).
   `useBrandPalette` (`src/app/`) sets `data-brand` on `<html>`, and `index.html`
-  sets it before first paint. 重新开始 clears it.
+  sets it before first paint. Clearing the site's data clears it (重新开始, which also did, is gone — D-71).
 - **To add a palette:** a ramp in `primitive/color.json`, the two files under
   `semantic/brand/`, its name in `BRANDS` (`scripts/build-tokens.mjs`), its
   label in `onboarding` `brand.palette.<name>`, then `npm run tokens:build`.

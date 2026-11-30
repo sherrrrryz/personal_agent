@@ -88,7 +88,7 @@ const messages = {
   'demo.proposal.second.title': 'Reorder shampoo',
   'demo.proposal.second.part': 'Order six bottles of the mild shampoo',
 
-  'demo.control.caption': 'Prototype demo — set how the last update ended (the device’s state preview does the same from the header):',
+  'demo.control.caption': 'Prototype demo — set how the last update ended (the state preview, ?preview= in the address, does the same):',
   'demo.control.label': 'How the last update ended',
   'demo.control.story': 'As update',
   'demo.control.account-expired': 'Failed: connection expired',

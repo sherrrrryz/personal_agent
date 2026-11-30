@@ -624,11 +624,11 @@ describe('no prototype controls; 状态预览 from the address (R-08 as amended 
     await screen.findByRole('heading', { level: 1 })
     const line = () => container.querySelector('[data-shell-preview]')
     expect(runtime.getState().preview).toBe('long')
-    expect(line()).toHaveTextContent('原型控制：正在预览「超长内容」状态')
+    expect(line()).toHaveTextContent('原型状态预览：正在预览「超长内容」状态')
 
     await userEvent.click(within(nav()).getByRole('link', { name: '消息' }))
     await screen.findByRole('heading', { level: 1, name: '消息' })
-    expect(line()).toHaveTextContent('原型控制：正在预览「超长内容」状态')
+    expect(line()).toHaveTextContent('原型状态预览：正在预览「超长内容」状态')
 
     await router.navigate('/m/notifications?scene=s2&preview=long&tab=1')
     await screen.findByRole('heading', { level: 1, name: '通知' })
@@ -654,7 +654,7 @@ describe('no prototype controls; 状态预览 from the address (R-08 as amended 
   it('en: the preview line is in English', async () => {
     const { container } = open('/m/notifications', { locale: 'en', runtime: { search: '?scene=s2&preview=error' } })
     await screen.findByRole('heading', { level: 1 })
-    expect(container.querySelector('[data-shell-preview]')).toHaveTextContent('Prototype controls: previewing the “Error” state')
+    expect(container.querySelector('[data-shell-preview]')).toHaveTextContent('Prototype state preview: previewing the “Error” state')
     expect(within(container.querySelector('[data-shell-preview]') as HTMLElement).getByRole('button', { name: 'Back to normal' })).toBeInTheDocument()
   })
 })

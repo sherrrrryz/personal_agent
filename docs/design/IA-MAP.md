@@ -161,7 +161,7 @@ the shell, stands the tour's 返回上一步. What the devices ran on stays:
 - *状态预览* forces every screen into one state — 正常 · 空 · 加载中 · 出错 ·
   超长内容 — so that each state can be reviewed on the real screens; it is
   asked for by the address (`?preview=<state>`), no longer by a menu. While a
-  state is forced the header says so (原型控制：正在预览「出错」状态) and offers
+  state is forced the header says so (原型状态预览：正在预览「出错」状态) and offers
   恢复正常, which takes it out of the address; the navigation stays as it is.
   It ends at a reload without it. Not in the IA confirmed at G-0: added by the
   task-1 spec (`docs/specs/lofi-prototype-shell.md` § Shell) and accepted by

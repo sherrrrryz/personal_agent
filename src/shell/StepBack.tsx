@@ -18,7 +18,8 @@ import { useShellTour } from './tour'
  * rest are inert while a step is not about them), outside what 功能设置's
  * window makes inert (D-62), the lock lets it through (`data-guide-free`), and
  * it is stacked over the kit's overlays and the raised chat bar (`z-70`, with
- * the guide's tips, which come later in the page and so stay over it). Never
+ * the guide's tips, which come later in the page and so stay over it — a tip
+ * with no control in it lets the pointer through, `src/index.css`). Never
  * disabled. Not drawn while no tour runs on the shell: there is no step of
  * the tour to go back to, and the header's 返回 (D-53) is the way back along
  * the screens — a control that does nothing is not offered (D-53 (4)).

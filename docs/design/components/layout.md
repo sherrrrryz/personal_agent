@@ -128,7 +128,9 @@ Before the upload the header is as it was (D-53).
 size class only, the `SidebarTrigger` that opens the sheet (otherwise the
 trigger is at the top of the sidebar — `navigation.md`); **返回**, a ghost
 icon `Button` with `ArrowLeft` named by `common` `action.back`; the
-breadcrumb; then the open screen's slot and the prototype controls. 返回 goes
+breadcrumb; then the open screen's slot (the prototype controls are gone, D-71;
+while the guided tour runs on the shell, its 返回上一步 stands beside the
+header, at the end of the header's row — `StepBack`). 返回 goes
 back to where she came from: one step back along the history when the entry
 before is a screen inside the shell, else up to the breadcrumb's level above,
 replacing the open entry; on a top-level screen with neither it is not drawn.
@@ -268,13 +270,20 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   `Button`, `secondary`, `sm`, on a `bg-background text-foreground` patch:
   the outlined button takes no text colour of its own and would inherit the
   tooltip's inverted one), which takes focus when the tip appears, is
-  described by the live region. Beside it, before it, **返回** (the same
-  button on the same patch; owner: "在继续旁边加一个返回按钮支持返回上一步"):
-  one step back, which plays again with its blur — from the first shell
-  step back across to 完成 on step 3 (`AccountsStep` hands the guide an
-  empty rewinder, so the pending rewind lands there). 返回 and 继续 are the
-  only things that respond. 功能设置 is a `click` step: its tip holds 返回
-  only, and a click on 功能设置 opens its window. In the window the tour goes
+  described by the live region. **返回上一步** is not in the tip (D-71; it was
+  返回 beside 继续, D-60): it stands at the end of the header's row, a ghost
+  `Button` with `Undo2` in a frosted panel of its own beside the header's
+  (`src/shell/StepBack.tsx`, `ShellTour.back`), on every shell step, `hold`
+  included — outside every region a step holds away and what 功能设置's
+  window makes inert, let through by the lock (`data-guide-free`), at `z-70`
+  over the kit's overlays and the raised chat bar; a tip that holds no
+  control lets the pointer through to it (`src/index.css`). One step back,
+  which plays again with its blur — from the first shell step back across to
+  完成 on step 3 (`AccountsStep` hands the guide an empty rewinder, so the
+  pending rewind lands there). 继续 and 返回上一步 are the only things that
+  respond. A tip that holds no control is hidden from assistive technology
+  (the live region says its words). 功能设置 is a `click` step: its tip holds
+  words only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
   the lock still on — since D-65 on 预约确认's page (`confirmations-hold`); the next part of the tour replaces that step. On the
   steps whose tip is on the window's workflow canvas, the canvas still
@@ -286,15 +295,15 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   press that went through goes through wherever it lands, so a drag let go
   outside the canvas ends. The window's close button and Escape do nothing
   while the tour holds it open. On the shell the lock otherwise frees only `[data-guide-free]`
-  (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
-  返回上一步 or ⋯ button. A
+  (继续 in the tip and 返回上一步 at the header's end, D-71) — no dialog or
+  menu — and there is no ⋯ button. A
   shell step drives its page: as the step begins, if she is elsewhere, the
   tour navigates to the step's path — only then, not on every change of
   address, since a step's target may itself leave the page (全屏, 话题,
   D-64). A step's `path` may be a function of the story (`stepPath`): the
   dedicated chat of the conversation the tour started. While `main` is inert, its landmark and `h1` are out of
   the accessibility tree — on purpose; the page is checked where `main` is
-  sharp. Words are drafts (`guide.proceed`, `guide.return`, `guide.shell.*`).
+  sharp. Words are drafts (`guide.proceed`, `guide.shell.*`; 返回上一步 is `shell` `tour.back`).
 - **The tour in 功能设置** (D-63; owner: "然后功能设置引导打开后再加2个引导…对话需要分2-3步，保证ai理解用户意图，对话也是你直接生成然后引导用户点击发送"):
   after 功能设置, nine steps (`guide-steps.ts`): **the workflow**
   (`settings-workflow`, `continue`, the tip above the window's canvas, the

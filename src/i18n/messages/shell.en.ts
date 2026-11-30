@@ -18,7 +18,7 @@ const messages = {
   // 返回上一步 of the guided tour at the header's end (D-71).
   'tour.back': 'Back a step',
 
-  'device.previewing': 'Prototype controls: previewing the “{state}” state',
+  'device.previewing': 'Prototype state preview: previewing the “{state}” state',
   'device.restore': 'Back to normal',
   'device.jumped': 'Now in the scene “{scene}”',
   'device.restarted': 'Started over: back to first use',
@@ -31,7 +31,7 @@ const messages = {
   'preview.long': 'Very long content',
 
   'demo.title': 'Shell demo',
-  'demo.description': 'The app shell on its own: sidebar, header, the prototype controls, and the chat bar in the bottom row.',
+  'demo.description': 'The app shell on its own: sidebar, header, and the chat bar in the bottom row.',
   'demo.parts.title': 'What to look at',
   'demo.parts.sidebar': 'The sidebar is open when the window is wide, an icon rail at medium widths, and a sheet off the canvas when it is narrow. The button at the start of the header switches it.',
   'demo.parts.device': 'While the guided tour runs, the end of the header holds Back a step: it takes the tour one step back to play it again. A state forced on every screen (?preview= in the address) shows a line under the header until you go back to normal.',
