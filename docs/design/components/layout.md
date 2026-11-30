@@ -397,7 +397,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only when she tries them.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
-  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
+  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 alone, the button
+  named 语言 (外观 left it by D-72: always light). At
   1024 px it stays clear of the bottom panel (which is `prose` wide and
   centred).
 

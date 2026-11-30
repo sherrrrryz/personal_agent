@@ -1,7 +1,7 @@
 # Components — navigation
 
 > Status: evergreen — the registry rows and the accessibility contract of
-> the components that move the user between places and switch theme and locale. Contract every component meets, conventions and the
+> the components that move the user between places and switch locale (the theme switch, `ThemeToggle`, was removed by D-72: the interface is always light). Contract every component meets, conventions and the
 > index of families: `../COMPONENTS.md`.
 
 <!--
@@ -9,7 +9,7 @@ HOW TO BUILD THIS FILE
 - Skeleton written by package S1b of task 1; the rows are written by package
   S4 (`docs/specs/lofi-prototype-system.md`, criteria A-14), in the same change
   that adds each component. One writer: nobody else edits this file.
-- Admitted by the spec for this family: `Sidebar`, `Breadcrumb`, `Tabs`, `DropdownMenu`, `ThemeToggle`, `LocaleSelect`.
+- Admitted by the spec for this family: `Sidebar`, `Breadcrumb`, `Tabs`, `DropdownMenu`, `ThemeToggle` (removed by D-72), `LocaleSelect`.
 - A row here and the code must agree — `src/test/registry-parity.test.ts`
   fails otherwise (`../COMPONENTS.md` § Conventions, "One component, one row").
 -->
@@ -61,7 +61,6 @@ Status: `lofi` · `styled` · `deprecated → <replacement>` (`../COMPONENTS.md`
 | `Breadcrumb` | `wrapped` | `items` (`label`, `render`); the last one is the open page | `lofi` | Answers to its container. With room: the whole path, wrapping. Without: one button that opens the path as a menu, then the open page's name on one line, cut short — **the one truncating slot of the system**, and the one `data-matrix-allow="clip"`; the menu holds every level in full. A single level folds nothing and cuts nothing. In a flex row it takes the room that is left |
 | `Tabs` | `wrapped` | `tabs` (`value`, `label`, `icon`, `disabled`, `content`); `value`, `defaultValue` (the first tab), `onValueChange` | `lofi` | Horizontal only. The list fills its container and its tabs run onto further lines; each tab is at the target minimum and its label wraps. Selected is a fill **and** a bar under the label drawn as a border (D-18). Always named (`aria-label` or `aria-labelledby`, type-enforced) |
 | `DropdownMenu` | `wrapped` | `trigger`; `align: start · end`; `side: bottom · top`; `open`, `onOpenChange`. Sub-parts `DropdownMenuItem` (`icon`, `variant: default · danger`, `disabled`, `current`, `render`), `DropdownMenuGroup` (`label`), `DropdownMenuRadioGroup` (`label`, `value`, `onValueChange`), `DropdownMenuRadioItem` (`value`, `disabled`, `lang`), `DropdownMenuSeparator` | `lofi` | Actions or one choice of several, opened from our `Button`. As wide as its items need and never wider than the window; items are at the target minimum and wrap; separates from the page by a border. Not wrapped: sub-menus, checkbox items, shortcuts |
-| `ThemeToggle` | `new` | — | `lofi` | `docs/specs/lofi-prototype-system.md`. A `ToggleGroup` of three — follow the system, light, dark — bound to the `ThemeProvider` (D-19): one stays pressed, each has an icon and words |
 | `LocaleSelect` | `new` | — | `lofi` | `docs/specs/lofi-prototype-system.md`. A `Field` and `Select` bound to the `LocaleProvider` (D-24): each language in its own words; choosing re-renders in place |
 
 ## Accessibility contract
@@ -77,7 +76,6 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
 | `Breadcrumb` | `navigation` (`nav`) with a `list`; the open page is a `link` with `aria-current="page"` and `aria-disabled`; folded, a `button` with a `menu` | The landmark: "You are here" in the user's language, or `aria-label`. A level: its `label`. The button: "Show the full path" | Tab reaches every level; folded, the button opens the menu (Enter, Space, arrows), Escape closes it and returns focus | The focus ring of `actions.md` on every link and on the button | Every link and the button 44 × 44 CSS px | `aria-current="page"`; the menu's `aria-expanded` |
 | `Tabs` | `tablist` of `tab`s, each with a `tabpanel` | The list: `aria-label` / `aria-labelledby` (required). A tab: its `label`. A panel: its tab | One tab stop; the arrows move between tabs, Enter or Space selects; Tab goes on to the panel | The kit's ring on the focused tab; the ring of `actions.md` on the panel | Each tab 44 × 44 CSS px | `aria-selected`; a disabled tab is `aria-disabled` |
 | `DropdownMenu` | `button` with `aria-haspopup="menu"`; `menu` of `menuitem` / `menuitemradio`; `group`s | The menu: its trigger. An item: its text. A group: its `label` | Enter, Space or the arrows open onto the first item; arrows, Home, End and typing move; Enter chooses; Escape closes; focus returns to the trigger | The highlighted item is filled; real focus is on it, so the forced-colours outline applies | Trigger and every item 44 CSS px high | `aria-expanded`; `aria-checked` on a radio item, with a check mark; `aria-disabled`; `aria-current="page"` on a `current` item |
-| `ThemeToggle` | `group` of three `button`s with `aria-pressed` | The group: "Appearance" in the user's language. Each button: its words | As `ToggleGroup`: one tab stop, arrows move, Enter or Space chooses | As `ToggleGroup` | Each button 44 × 44 CSS px | `aria-pressed`; the page changes mode at once |
 | `LocaleSelect` | `combobox` with a `listbox`, inside a labelled field | The field's label: "Language" in the user's language | As `Select` | As `Select` | Trigger and options 44 CSS px high | The chosen language as the trigger's text; each option carries its own `lang`; `<html lang>` follows |
 
 ## Pitfalls

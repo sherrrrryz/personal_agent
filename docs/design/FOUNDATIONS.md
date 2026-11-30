@@ -312,7 +312,7 @@ re-read them from the installed version in task 2.
 | Mode | Required | Notes |
 | --- | --- | --- |
 | Light | yes | |
-| Dark | yes | Designed, not inverted. Follows the system preference; an in-app light/dark toggle overrides it (D-19) |
+| Dark | kept, not shown (D-72) | Designed, not inverted, and kept in the tokens and the code — but the interface is always light: no in-app choice, and the system preference is not followed (D-72 suspends D-19) |
 | High contrast | no (D-18) | `prefers-contrast: more` is not mapped; `forced-colors` must still be usable (`stacks/react-web.md`) |
 | Brand / density variants | no (D-18) | |
 
@@ -324,7 +324,9 @@ done. Reviewers re-run it. Web only; the app column is empty by D-01.
 > **Narrowed by D-44 (2026-11-26) — desktop only, and a light done-check.**
 > Acceptance is at widths of **1024 CSS px and up**: the cells are 1024 and
 > 1440 at the default text size × light / dark × zh-CN / en — **8 per
-> screen** (`--cells full`), 4 in `smoke`, 2 in `stress`; the passes and the
+> screen** (`--cells full`), 4 in `smoke`, 2 in `stress` (**D-72:** a
+> `dark` cell is a visitor who prefers dark, and must show the light
+> interface — dark itself is not accepted); the passes and the
 > forced previews run at 1024 and 1440, light zh-CN; `axe` in the four smoke
 > cells. The 320 and 768 widths, 200% zoom, root 24 px and touch in the
 > table and the list below are **not checked**; a failure only under 1024 px
@@ -337,7 +339,7 @@ done. Reviewers re-run it. Web only; the app column is empty by D-01.
 | --- | --- | --- |
 | Width | 320 · 768 · 1024 · 1440 CSS px | n/a |
 | Text size | 100% · 200% browser zoom; root font size 24px | n/a |
-| Theme | light · dark | n/a |
+| Theme | light · ~~dark~~ (D-72: always light) | n/a |
 | Input | keyboard · pointer · touch · screen reader | n/a |
 | Motion | default · reduced | n/a |
 | Direction | LTR only; both locales (zh-CN, en) checked for text length | n/a |

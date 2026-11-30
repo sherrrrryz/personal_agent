@@ -76,7 +76,8 @@ The policy table is in `../RESPONSIVE.md`. Web specifics:
   utilities or classes are generated from tokens, so a value outside the scale
   cannot be written by accident.
 - User-preference modes: `prefers-color-scheme` sets the default; an explicit
-  user choice overrides it (the in-app toggle, D-19); `prefers-contrast: more` maps to the high-contrast
+  user choice overrides it (the in-app toggle, D-19) — **suspended by D-72:**
+  the interface is held light (`forcedTheme`) and offers no choice; `prefers-contrast: more` maps to the high-contrast
   mode if the product has one; `forced-colors: active` must remain usable —
   do not rely on background colour alone to show state.
 

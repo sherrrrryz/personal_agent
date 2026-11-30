@@ -9,16 +9,21 @@
       // (system · light · dark) wins, otherwise the system preference.
       // Sets the `.dark` class the token modes hang on and `color-scheme`
       // for native controls. src/theme/ keeps both in step after load.
+      // `forced` holds the interface in one mode whatever is stored or
+      // preferred (D-72: always light); it equals `forcedTheme` in
+      // src/theme/theme-context.ts — null in both restores the choice.
       ;(function () {
+        var forced = 'light'
         var choice = null
         try {
           choice = localStorage.getItem('pa.theme')
         } catch (error) {
           // Storage can be blocked; fall back to the system preference.
         }
-        var dark =
-          choice === 'dark' ||
-          (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var dark = forced
+          ? forced === 'dark'
+          : choice === 'dark' ||
+            (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         var root = document.documentElement
         root.classList.toggle('dark', dark)
         root.style.colorScheme = dark ? 'dark' : 'light'

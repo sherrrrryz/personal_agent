@@ -425,15 +425,16 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(await screen.findByText('这个功能还没有内容')).toBeInTheDocument()
   })
 
-  it('the ⋯ button at the corner holds language and appearance (D-54); the language switches the step in place', async () => {
+  it('the ⋯ button at the corner holds the language (D-54), and no appearance (D-72); the language switches the step in place', async () => {
     const { router } = open('/onboarding/profession')
     await heading('先聊聊你的工作')
     // Neither is in the top bar any more.
     expect(screen.queryByRole('combobox', { name: '语言' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     const menu = await screen.findByRole('menu')
-    expect(within(menu).getByRole('group', { name: '外观' })).toBeInTheDocument()
-    expect(within(menu).getByRole('menuitemradio', { name: '跟随系统' })).toBeInTheDocument()
+    expect(within(menu).getByRole('group', { name: '语言' })).toBeInTheDocument()
+    expect(within(menu).getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual(['简体中文', 'English'])
+    expect(within(menu).queryByRole('group', { name: '外观' })).toBeNull()
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
     await heading('Tell me about your work')
     expect(screen.getByText('Step 3 of 5')).toBeInTheDocument()
@@ -453,7 +454,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // The lock: typing into the field does nothing — only the target, 返回上一步 and the ⋯ button respond.
     await userEvent.type(box(), '好')
     expect(box()).toHaveValue(answers[0])
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     expect(await screen.findByRole('menu')).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
