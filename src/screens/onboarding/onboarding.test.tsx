@@ -111,8 +111,8 @@ describe('onboarding, the first run (B-14)', () => {
       '这是一个原型，没有接入 AI',
     ])
     expect(within(welcome).getByText(/引导期间只有它指向的按钮能点/)).toBeInTheDocument()
-    // That she is free once it ends is said by the point's title (D-56), not again in its body.
-    expect(within(welcome).getByText('先跟着引导走，之后自由探索')).toBeInTheDocument()
+    // That she is free once it ends is said by the point's title (D-56), not again in its body (D-70).
+    expect(within(welcome).queryByText(/引导结束后/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
     await closeWelcome()
