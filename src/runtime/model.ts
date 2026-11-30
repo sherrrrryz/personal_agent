@@ -256,7 +256,17 @@ export type ProposalEffect =
   | { action: 'approveWorkflowChange'; input: { workflowId: string } }
   | { action: 'promoteSubModule'; input: { moduleId: string } }
   | { action: 'updateMemory'; input: { patches: MemoryPatch[] } }
+  | { action: 'sendMessages'; input: { messages: OutgoingMessage[] } }
   | { action: 'none' }
+
+/**
+ * A message the AI sends to a customer for her once she has approved it
+ * (D-65): sending cannot be undone, so it is drafted first and sent only
+ * through an accepted proposal. Kept on the conversation as `SentMessage`.
+ */
+export type OutgoingMessage = { appointmentId: string; dogId: string; customer: Text; channel: 'mail' }
+
+export type SentMessage = OutgoingMessage & { at: string }
 
 export type ProposalPart = { id: string; text: Text; state: ProposalPartState }
 
@@ -279,6 +289,12 @@ export type Proposal = {
   applied?: boolean
   /** The story time at which the last part was decided. 通知 keeps a deferred item until that day is over. */
   decidedAt?: string
+  /**
+   * A chat script whose reply the AI gives in the proposal's conversation
+   * once the proposal is accepted (D-65): it reports what it did. No message
+   * of hers comes before it.
+   */
+  acceptedReply?: string
 }
 
 // ── Conversations and topics ────────────────────────────────────────────────
@@ -312,6 +328,8 @@ export type Message = {
   attachments?: MessageAttachment[]
   /** The script that answers — kept so a failed reply can be retried. `null`: the canned reply. */
   script?: string | null
+  /** This reply is the script's `followUp` (D-64): its second part, played in the dedicated chat. */
+  followUp?: true
 }
 
 export type Conversation = {
@@ -325,6 +343,8 @@ export type Conversation = {
   subModuleId?: string
   /** The story template the sub-module is built from when this conversation is made persistent. */
   template?: string
+  /** What the AI sent for her in this conversation, after she approved it (D-65); the sub-module it becomes starts from these. */
+  sent?: SentMessage[]
   title: Text
   startedAt: string
   messages: Message[]
@@ -422,7 +442,13 @@ export type SubModuleTemplate = {
   accounts: string[]
   /** Tables of other modules it reads. */
   reads: string[]
-  build: (context: { moduleId: string; parentId: string; at: string }) => {
+  /**
+   * Where she lands once she has created it from a conversation: its workflow
+   * (the default) or its page (D-65: 预约确认 shows what was just sent).
+   */
+  lands?: 'workflow' | 'page'
+  /** `sent`: what the conversation already sent (D-65) — the first rows of its records; tonight's run is then done. */
+  build: (context: { moduleId: string; parentId: string; at: string; sent: SentMessage[] }) => {
     nodes: WfNode[]
     edges: WfEdge[]
     tables: MemoryTable[]
@@ -447,6 +473,11 @@ export type ChatScript = {
   /** Narrows where it applies — the workflow editor of one module, say. */
   where?: (state: Snapshot, context: ChatContext) => boolean
   /**
+   * Played only when the proposal of another script names it as its
+   * `acceptedReply` (D-65): never offered, never answers what she types.
+   */
+  whenAccepted?: true
+  /**
    * A later turn of a conversation (D-63): answered only as the next message of
    * a conversation whose last reply is this script's; never offered as a
    * suggestion — she says it in answer to the AI's question.
@@ -462,9 +493,23 @@ export type ChatScript = {
   attachments?: (state: Snapshot) => MessageAttachment[]
   proposal?: (state: Snapshot, context: ChatContext) => ProposalSeed | null
   /**
+   * `false`: answered when it is typed, never offered as a suggestion (D-64: the guided tour types it).
+   */
+  offered?: false
+  /**
+   * A reply in two parts (D-64): `reply` answers where she asked; this second
+   * part — the work itself — plays when the conversation is opened in its
+   * dedicated chat (全屏), as a reply of its own: thinking, its steps, its text,
+   * its tables. The topic's summary is written when it is done, not before.
+   */
+  followUp?: ChatReplyPart
+  /**
    * A change to a workflow that waits for the proposal's approval (D-63): it
    * becomes the workflow's `proposed` draft, carried by the proposal, whose
    * `onAccept` is `approveWorkflowChange`.
    */
   workflowChange?: (state: Snapshot, context: ChatContext) => { workflowId: string; draft: Omit<WorkflowDraft, 'proposalId'> } | null
 }
+
+/** The part of a script a reply plays: its steps, its text and what the text carries. */
+export type ChatReplyPart = Pick<ChatScript, 'steps' | 'reply' | 'attachments'>

@@ -139,26 +139,31 @@ const confirmations: SubModuleTemplate = {
   slug: 'confirmations',
   name: tx('预约确认', 'Booking confirmations'),
   description: tx(
-    '每晚 19:00 给第二天有预约的顾客发确认；没回复的交给你决定。',
-    'Every evening at 19:00, confirms tomorrow’s bookings with each customer; no reply is left for you to decide.',
+    '每晚 19:00 给第二天有预约的顾客发确认邮件；没回复的交给你决定。',
+    'Every evening at 19:00, emails each customer booked for the next day a confirmation; no reply is left for you to decide.',
   ),
   icon: 'send',
   reason: tx('由对话「明天的预约确认」创建', 'Created from the conversation “Tomorrow’s confirmations”'),
   nextRunTime: '19:00',
-  accounts: [accountId.wechat],
+  // She lands on what was just sent, not on the workflow (D-65).
+  lands: 'page',
+  // By email (D-65, owner: “需要拟邮件内容”), through the connected Google account.
+  accounts: [accountId.google],
   reads: [tableId.appointments, tableId.dogs],
-  build: ({ moduleId: self, parentId }) => ({
+  build: ({ moduleId: self, parentId, sent }) => ({
     nodes: [
       wf.trigger('evening', tx('每晚 19:00', 'Every evening at 19:00'), 'schedule', { time: '19:00' }),
       wf.source('tomorrow', tx('明天的预约', 'Tomorrow’s bookings'), { targetModuleId: parentId, tables: [tableId.appointments] }),
-      wf.action('send', tx('发确认', 'Send confirmations'), 'autonomous', 'message-customers', { account: accountId.wechat }),
+      // Autonomous with the email she approved in the conversation (D-65: the owner chose this over a nightly approval).
+      wf.action('send', tx('发确认邮件', 'Send confirmation emails'), 'autonomous', 'message-customers', { account: accountId.google }),
       wf.condition('no-reply', tx('两小时内无回复', 'No reply within two hours'), { params: { thresholdMinutes: 120 } }),
       wf.action('remind-me', tx('无回复则提醒我', 'Tell me when there is no reply'), 'deferred', 'message-customers', {
         targetModuleId: moduleId.notifications,
       }),
       wf.memory('memory', tx('资料', 'Records'), [tableId.confirmations]),
       wf.output('out-summary', 'block.summary', 'summary', tx('今晚的确认', 'Tonight’s confirmations')),
-      wf.output('out-list', 'block.list', 'customers', tx('每位顾客', 'Each customer')),
+      wf.output('out-list', 'block.list', 'customers', tx('已发送的确认邮件', 'Confirmation emails sent')),
+      wf.output('out-mail', 'block.text', 'mail', tx('邮件内容', 'The email')),
       wf.output('out-note', 'block.text', 'note', tx('说明', 'Note')),
     ],
     edges: [
@@ -166,6 +171,7 @@ const confirmations: SubModuleTemplate = {
       ...chain('send', 'memory'),
       ...chain('send', 'out-summary'),
       ...chain('send', 'out-list'),
+      ...chain('send', 'out-mail'),
       ...chain('no-reply', 'out-note'),
     ],
     tables: [
@@ -180,7 +186,16 @@ const confirmations: SubModuleTemplate = {
           col('status', 'code', '状态', 'Status', { options: confirmationStatusNames }),
           col('sentAt', 'datetime', '发送时间', 'Sent'),
         ],
-        [],
+        // What the conversation sent before it became this feature: the first rows, each awaiting the customer (D-65).
+        sent.map((message) =>
+          row(`confirm-${message.appointmentId}`, {
+            customer: message.customer,
+            dog: message.dogId,
+            appointment: message.appointmentId,
+            status: 'sent',
+            sentAt: message.at,
+          }),
+        ),
         [moduleId.notifications],
       ),
     ],

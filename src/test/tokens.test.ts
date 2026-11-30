@@ -114,8 +114,8 @@ const FROSTED = ['surface-frosted', 'surface-frosted-shadow']
 /** … the three stops of the onboarding backdrop gradient (D-54) … */
 const BACKDROP = ['backdrop-from', 'backdrop-via', 'backdrop-to']
 /** … and today's row in a schedule (D-65). */
-const CELEBRATION = ['celebration-1', 'celebration-2', 'celebration-3', 'celebration-4', 'celebration-5']
-const OURS = [...FROSTED, 'canvas', ...BACKDROP, 'today', ...CELEBRATION]
+const CELEBRATION = ['celebration-1', 'celebration-2', 'celebration-3', 'celebration-4', 'celebration-5', 'celebration-6']
+const OURS = [...FROSTED, 'canvas', ...BACKDROP, 'today', ...CELEBRATION, 'texture-paws']
 
 /** The roles `docs/design/TOKENS.md` § Changed from stock lists: the owner's colour changes (D-43). */
 function changedRoles(): Set<string> {
@@ -130,7 +130,7 @@ describe('stock theme (D-43)', () => {
     expect(roles('dark').sort()).toEqual(roles('light').sort())
   })
 
-  it('has every shadcn/ui role, and beside them only ours: the frosted surface (D-47), the canvas (D-50), the backdrop (D-54), today (D-65), the celebration (D-63)', () => {
+  it('has every shadcn/ui role, and beside them only ours: the frosted surface (D-47), the canvas (D-50), the backdrop (D-54), today (D-65), the celebration (D-63), the paw texture (D-67)', () => {
     expect(roles('light').sort()).toEqual([...Object.keys(STOCK), ...OURS].map((role) => `color.${role}`).sort())
   })
 
@@ -166,10 +166,25 @@ describe('stock theme (D-43)', () => {
       for (const mode of ['light', 'dark'] as const)
         expect(resolveRawColor(`color.${role}`, mode, tokens).alpha, `color.${role} (${mode}) is opaque`).toBe(1)
     // The grain was removed on the owner's word (D-54 amendment).
-    expect(tokens.filter((token) => token.path.startsWith('texture.') || token.path.startsWith('surface.backdrop'))).toEqual([])
+    expect(tokens.filter((token) => token.path.startsWith('texture.grain') || token.path.startsWith('surface.backdrop'))).toEqual([])
     const backdrop = indexCss.slice(indexCss.indexOf('.surface-backdrop {'))
     for (const name of ['--backdrop-from)', '--backdrop-via)', '--backdrop-to)'])
       expect(backdrop, name).toContain(`var(${name}`)
+  })
+
+  it('the paw texture (D-67) is a mask under a faint colour of its own, read only by `surface-paws`, off without transparency', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const alpha = resolveRawColor('color.texture-paws', mode, tokens).alpha
+      expect(alpha, `color.texture-paws (${mode}) is faint`).toBeGreaterThan(0)
+      expect(alpha, `color.texture-paws (${mode}) is faint`).toBeLessThanOrEqual(0.06)
+    }
+    const rule = indexCss.slice(indexCss.indexOf('.surface-paws::before {'))
+    expect(rule).toContain('background-color: var(--texture-paws)')
+    expect(rule).toContain('mask: var(--surface-paws-tile)')
+    expect(indexCss).toMatch(/\(forced-colors: active\) \{\s*\.surface-paws::before \{\s*content: none;/)
+    // The colour: the Tailwind key every role gets, and the class. The tile: the class's mask and its -webkit- twin.
+    for (const name of ['var(--texture-paws)', 'var(--surface-paws-tile)'])
+      expect(indexCss.split(name).length - 1, `${name} is read by the class only`).toBe(2)
   })
 
   it('the base radius is the stock 0.625rem', () => {

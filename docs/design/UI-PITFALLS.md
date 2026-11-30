@@ -66,6 +66,7 @@ platform/version it was observed.>
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
 | The guided tour skips a step when she clicks the text of a radio option or a checkbox | [§8](#8-tooling-and-the-shell) |
 | 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back | [§8](#8-tooling-and-the-shell) |
+| The walking paws disappear under reduced motion, or the paw texture covers an empty state's words | `components/feedback.md` § Pitfalls |
 
 ## 1. Text scaling
 
@@ -381,6 +382,25 @@ route. In bash the word passes through as written until a file happens to
 match, and then the file's path replaces it. The same holds for `*` and `[`.
 Lines in the task-1 specs written without the quotes are meant with them.
 
+### `npm run matrix -- --flows a,b` runs nothing and still exits 0
+
+**Rule:** name each flow with its own `--flows`: `npm run matrix -- --flows hero-keyboard --flows settings-chat`.
+
+A comma-separated list is read as one flow name; the harness prints
+`there is no e2e/flows/a,b.spec.ts` and exits with 0, so a script that checks
+only the exit code passes without a test having run. Observed in the
+appointments-tour session (D-65).
+
+### A flow waited two minutes on a link that is no longer there
+
+**Rule:** after a change that removes or renames a control, search `e2e/flows/` for it — a flow that is not run on every change keeps the old one.
+
+`view(page, '流程')` in `e2e/flows/support.ts` clicks the 页面 · 流程 · 资料 links
+that D-52 removed from the page; the flow `secondary` stood still on it until
+the test timed out, and its 本次更新 had become 这次带来 meanwhile. The flow
+now opens 功能设置 instead (D-65); `editor-by-chat` still calls
+`view` and was not rerun here.
+
 ### `npm run matrix -- '/chat/conv-1'` reports `route-not-found` for a route that is registered
 
 **Rule:** name the scene with a route whose screen exists only in one: `npm run matrix -- '/chat/conv-1' --scene s2`.
@@ -466,6 +486,18 @@ before the router has moved), and a screen that re-registers its rewinder on
 every render (the interview) took the other page's step: `answer-1` back to
 the brand step's `brand-next` crashed the interview (`Number('brand-next')`).
 Seen on D-66, task 5.
+
+### A guided-tour click that leaves the page bounces back, or 返回 starts the AI's answer again
+
+**Rule:** a shell step drives its page only as the step begins (`GuideProvider`), never on every change of address; a screen that starts work when it opens (the dedicated chat playing a reply's second part) starts it on opening, not whenever the story makes it due.
+
+The click that is a step's target goes through first and the tour moves on
+a moment later (a timeout). If the tour enforced the step's page on every
+change of address, 全屏 — which opens `/chat/<id>` — would be sent back to
+通知 before the next step, which happens in the chat, began. And 返回 puts
+the story back (`Runtime.restore`) while the old page is still mounted: a
+page that plays whatever is due would start the research again under her
+as she leaves. Seen building the topics block of the tour (D-64), task 5.
 
 ## Categories worth checking early
 

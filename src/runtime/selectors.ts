@@ -161,6 +161,11 @@ export function findConversation(state: Snapshot, id: string): Conversation | un
   return state.conversations.find((conversation) => conversation.id === id)
 }
 
+/** The newest conversation in which a script was asked or answered (the guided tour finds its own by it, D-63/D-64). */
+export function conversationWithScript(state: Snapshot, scriptId: string): Conversation | undefined {
+  return state.conversations.findLast((conversation) => conversation.messages.some((message) => message.script === scriptId))
+}
+
 function lastActivity(conversation: Conversation): string {
   return conversation.messages.at(-1)?.at ?? conversation.startedAt
 }

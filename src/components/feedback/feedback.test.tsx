@@ -24,6 +24,7 @@ import {
   ProgressLabel,
   ProgressValue,
   Skeleton,
+  PawLoader,
   Spinner,
 } from './index'
 
@@ -115,6 +116,37 @@ describe('Spinner', () => {
   })
 })
 
+describe('PawLoader', () => {
+  it('named by the caller it is a status, its prints hidden', async () => {
+    const { container } = render(<PawLoader label="正在加载" />)
+    const status = screen.getByRole('status', { name: '正在加载' })
+    expect(status).toHaveAttribute('data-slot', 'paw-loader')
+    expect(status.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(3)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('beside its status text it is decoration: hidden, no name, no role', () => {
+    const { container } = render(
+      <p>
+        <PawLoader />
+        正在加载…
+      </p>,
+    )
+    expect(screen.queryByRole('status')).toBeNull()
+    const loader = container.querySelector('[data-slot="paw-loader"]')
+    expect(loader).toHaveAttribute('aria-hidden', 'true')
+    expect(loader).not.toHaveAttribute('aria-label')
+    expect(loader).toHaveClass('paw-walk')
+  })
+
+  it('walks by the motion tokens, and stands still under reduced motion (src/index.css)', () => {
+    const css = readFileSync(join(import.meta.dirname, '../../index.css'), 'utf8')
+    expect(css).toMatch(/\.paw-walk > \* \{\s*animation: paw-walk var\(--motion-paw-cycle\)/)
+    expect(css).toContain('animation-delay: var(--motion-paw-step)')
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.paw-walk > \* \{\s*animation: none;/)
+  })
+})
+
 describe('Empty', () => {
   it('holds a title, a description and an action', async () => {
     const { container } = render(
@@ -171,10 +203,10 @@ describe('the feedback family as a whole', () => {
     .map((file) => [file, readFileSync(join(import.meta.dirname, file), 'utf8')] as const)
 
   it.each(sources)('%s sets no fixed block size on text, no truncation and no outer margin', (_file, source) => {
-    // A skeleton bar holds no text; its height is its shape.
+    // A skeleton bar holds no text; its height is its shape. Nor does an icon (PawLoader's prints).
     const ours = source
       .split('\n')
-      .filter((line) => !line.includes('<Skeleton '))
+      .filter((line) => !line.includes('<Skeleton ') && !line.includes('<svg '))
       .join('\n')
     expect(ours.match(/(?<![\w-])(?:h|size|max-h)-(?:\d|\[|px|full|screen|dvh|svh|target)[\w./[\]-]*/g) ?? []).toEqual([])
     expect(ours.match(/\b(?:truncate|line-clamp-\d+|overflow-hidden|whitespace-nowrap)\b/g) ?? []).toEqual([])
@@ -185,7 +217,7 @@ describe('the feedback family as a whole', () => {
 
   it('every component of the family has a demo', () => {
     expect(demos.map(([path]) => path).sort()).toEqual(
-      ['Alert', 'Badge', 'DataState', 'Empty', 'Progress', 'Skeleton', 'Sonner', 'Spinner'].map((name) => `./${name}.demo.tsx`),
+      ['Alert', 'Badge', 'DataState', 'Empty', 'PawLoader', 'Progress', 'Skeleton', 'Sonner', 'Spinner'].map((name) => `./${name}.demo.tsx`),
     )
   })
 

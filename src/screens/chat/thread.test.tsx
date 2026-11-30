@@ -135,7 +135,7 @@ describe('chat.thread (R-19)', () => {
     expect(await within(log).findByText('明天有哪些预约？帮我给顾客发确认。')).toBeInTheDocument()
     expect(within(log).getByText('正在思考…')).toBeInTheDocument()
     expect(log.querySelectorAll('[data-author]')).toHaveLength(2)
-    expect(within(log).queryByText(/明天的预约见下表/)).not.toBeInTheDocument()
+    expect(within(log).queryByText(/明天有 4 个预约/)).not.toBeInTheDocument()
   })
 
   it('状态预览 loading: the messages are loading; the header and the composer are there', async () => {
@@ -160,7 +160,7 @@ describe('chat.thread (R-19)', () => {
     expect(await main().findByText('无法载入这段对话')).toBeInTheDocument()
 
     act(() => runtime.actions.setPreview('normal'))
-    expect(await within(await main().findByRole('log')).findByText(/明天的预约见下表/)).toBeInTheDocument()
+    expect(await within(await main().findByRole('log')).findByText(/明天有 4 个预约/)).toBeInTheDocument()
   })
 
   it('状态预览 long: the same chat, sixty messages in main, the last one very long and not cut', async () => {
@@ -197,12 +197,29 @@ describe('chat.thread (R-19)', () => {
   it('has no accessibility violation, in the normal view and with a failed load', async () => {
     const first = open('/chat/conv-1')
     await title()
-    await within(await main().findByRole('log')).findByText(/明天的预约见下表/)
+    await within(await main().findByRole('log')).findByText(/明天有 4 个预约/)
     expect(await axe(first.container)).toHaveNoViolations()
     first.unmount()
 
     const second = open('/chat/conv-1', { preview: 'error' })
     await main().findByText('无法载入这段对话')
     expect(await axe(second.container)).toHaveNoViolations()
+  })
+
+  it('D-64: opening a two-part reply plays its second part here — the research, then 话题 is ready for the tour', async () => {
+    const { runtime, router } = open('/topics/none', { scene: 'e1' })
+    const sent = runtime.actions.sendMessage({ text: '帮我调研现在市场上最流行的低敏香波', context: { moduleId: 'notifications' } })!
+    await act(() => sent.done)
+    await act(() => router.navigate(`/chat/${sent.conversationId}`))
+    expect(await screen.findByRole('heading', { level: 1, name: '低敏香波市场调研' })).toBeInTheDocument()
+    const log = within(await main().findByRole('log'))
+    expect(await log.findByText(/调研完成/)).toBeInTheDocument()
+    expect(await log.findByRole('table', { name: /热门低敏香波对比/ })).toBeInTheDocument()
+    expect(log.getByRole('table', { name: /^给店里的建议/ })).toBeInTheDocument()
+    const topic = main().getByRole('link', { name: '话题：低敏香波调研' })
+    await waitFor(() => expect(topic).toHaveAttribute('data-guide', 'thread-topic'))
+    // Played once: opening it again starts nothing more.
+    const turns = runtime.getState().conversations.find((each) => each.id === sent.conversationId)!.messages.length
+    expect(turns).toBe(3)
   })
 })

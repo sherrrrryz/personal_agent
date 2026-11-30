@@ -171,7 +171,7 @@ export function BlockEntry({ id, title, lead, meta, badges = [], actions = [], h
 /** The empty state of a block: the kit's `Empty` with the block's own sentence. */
 export function BlockEmpty({ title }: { title: string }) {
   return (
-    <Empty>
+    <Empty className="surface-paws">
       <EmptyHeader>
         <EmptyTitle>{title}</EmptyTitle>
       </EmptyHeader>

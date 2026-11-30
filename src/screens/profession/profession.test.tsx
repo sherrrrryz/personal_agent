@@ -229,8 +229,8 @@ describe('the sub-module homes (B-08)', () => {
     expect(h1()).toHaveTextContent('预约确认')
     expect(document.querySelector('[data-route-not-found]')).toBeNull()
     expect(within(screen.getByRole('navigation', { name: '当前位置' })).getByRole('link', { name: '预约' })).toHaveAttribute('href', appointments)
-    expect(await block('概况')).toHaveTextContent('已回复')
-    expect(blocks()).toEqual(['block.summary', 'block.list', 'block.text'])
+    expect(await block('概况')).toHaveTextContent('已确认')
+    expect(blocks()).toEqual(['block.summary', 'block.list', 'block.text', 'block.text'])
   })
 
   it('e1: made persistent, 预约确认 says when it first runs', async () => {
@@ -246,10 +246,32 @@ describe('the sub-module homes (B-08)', () => {
     expect(blocks()).toEqual(['block.empty'])
   })
 
+  it('e1: sent from the conversation, then made persistent — every email sent is listed, each 待确认 (D-65)', async () => {
+    const { runtime, router } = open(appointments, 'e1')
+    const sent = runtime.actions.sendMessage({ text: '明天有哪些预约？帮我给顾客发确认。', context: { moduleId: 'profession.appointments', view: 'page' } })!
+    await act(() => sent.done)
+    const send = runtime.getState().proposals.find((each) => each.conversationId === sent.conversationId)!
+    act(() => {
+      runtime.actions.resolveProposalPart({ proposalId: send.id, partId: 'send', resolution: 'accepted' })
+      runtime.actions.createSubModule({ parentId: 'profession.appointments', conversationId: sent.conversationId })
+    })
+    await act(() => router.navigate(confirmations))
+    expect(await block('概况')).toHaveTextContent(/已发送\s*4.*已确认\s*0.*待确认\s*4/)
+    expect(await block('概况')).not.toHaveTextContent('无回复')
+    const list = await block('已发送的确认邮件')
+    expect(within(list).getAllByText('待确认')).toHaveLength(4)
+    expect(list).toHaveTextContent(/孙先生（雪球）\s*待确认/)
+    expect(list).toHaveTextContent('预约 2026年11月3日 10:00 · 周岚 · 邮件发送于 2026年11月2日 18:30')
+    expect(await block('邮件内容')).toHaveTextContent('主题：明天【时间】【狗】的洗护预约确认')
+    expect(blocks()).toEqual(['block.summary', 'block.list', 'block.text', 'block.text'])
+  })
+
   it('e2: two customers have not replied, as text', async () => {
     open(confirmations, 'e2')
-    const list = await block('每位顾客')
+    const list = await block('已发送的确认邮件')
     expect(within(list).getAllByText('无回复')).toHaveLength(2)
+    // Last night's four, sent from the conversation (D-65), have all been confirmed.
+    expect(within(list).getAllByText('已确认')).toHaveLength(5)
   })
 
   it('walk their states', async () => {

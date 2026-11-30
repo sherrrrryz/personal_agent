@@ -76,7 +76,9 @@ describe('a reply is replayed as a process (D-45)', () => {
   it('every scripted answer names steps in both languages, and a scene built from scripts holds no unfinished turn', () => {
     for (const script of chatScripts) {
       expect(script.steps?.length, script.id).toBeGreaterThan(0)
-      for (const step of script.steps ?? []) expect(step['zh-CN'] !== '' && step.en !== '', script.id).toBe(true)
+      for (const step of [...(script.steps ?? []), ...(script.followUp?.steps ?? [])])
+        expect(step['zh-CN'] !== '' && step.en !== '', script.id).toBe(true)
+      if (script.followUp) expect(script.followUp.steps?.length, script.id).toBeGreaterThan(0)
     }
     for (const ref of sceneRefs) {
       const turns = runtimeIn(ref).getState().conversations.flatMap((conversation) => conversation.messages)
@@ -164,6 +166,54 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     expect(runtime.actions.sendMessage({ text: '', conversationId: failing.conversationId, retry: true })).toBeNull()
   },
 
+  async playFollowUp() {
+    // D-64: the tour's research is answered in two parts — a short answer where she asked, then,
+    // once the conversation is opened in its dedicated chat, the research itself.
+    const runtime = runtimeIn('e1')
+    const notifications = { moduleId: moduleId.notifications, view: 'page' } as const
+    // Typed, not offered: it is never one of the bar's suggestions.
+    expect(suggestedPrompts(runtime.getState(), notifications).map((script) => script.id)).not.toContain(scriptId.research)
+    const sent = runtime.actions.sendMessage({ text: prompt(scriptId.research), context: notifications })!
+    expect(sent.surface).toBe('in-place')
+    // Not due while the first part is still being written.
+    expect(runtime.actions.playFollowUp(sent.conversationId)).toBeNull()
+    await sent.done
+    const conversation = () => runtime.getState().conversations.find((each) => each.id === sent.conversationId)!
+    const topic = () => runtime.getState().topics.find((each) => each.id === conversation().topicId)!
+    expect(conversation().messages.map((message) => message.author)).toEqual(['user', 'ai'])
+    // The topic is summed up only once the research is done.
+    expect(topic().summary).toBeNull()
+
+    const played = runtime.actions.playFollowUp(sent.conversationId)!
+    // Begun once: a second call while it plays starts nothing.
+    expect(runtime.actions.playFollowUp(sent.conversationId)).toBeNull()
+    expect(conversation().messages.at(-1)).toMatchObject({ author: 'ai', status: 'streaming', phase: 'thinking', followUp: true })
+    await played
+    const research = conversation().messages.at(-1)!
+    expect(research.status).toBe('done')
+    expect(research.steps).toHaveLength(6)
+    expect(research.attachments?.map((attachment) => attachment.kind)).toEqual(['table', 'table'])
+    expect(runtime.getState().proposals.filter((proposal) => proposal.conversationId === sent.conversationId)).toEqual([])
+    expect(topic()).toMatchObject({ id: 'shampoo-research', moduleIds: [moduleId.inventory] })
+    expect(topic().summary?.['zh-CN']).toContain('绒舒燕麦低敏香波')
+    expect(runtime.actions.playFollowUp(sent.conversationId)).toBeNull()
+
+    // A failed research is asked for again as the research, not as the first part.
+    const again = runtime.actions.sendMessage({ text: prompt(scriptId.research), context: notifications })!
+    await again.done
+    runtime.actions.setPreview('error')
+    await runtime.actions.playFollowUp(again.conversationId)
+    runtime.actions.setPreview('normal')
+    await runtime.actions.sendMessage({ text: '', conversationId: again.conversationId, retry: true })!.done
+    const retried = runtime.getState().conversations.find((each) => each.id === again.conversationId)!.messages
+    expect(retried.map((message) => [message.status, message.followUp ?? false])).toEqual([
+      ['done', false],
+      ['done', false],
+      ['done', true],
+    ])
+    expect(retried.at(-1)?.attachments).toHaveLength(2)
+  },
+
   async createSubModule() {
     const runtime = runtimeIn('e1')
     const { conversationId } = await ask(runtime, scriptId.confirmations)
@@ -176,7 +226,7 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     expect(workflowOf(state, id!)?.versions).toHaveLength(1)
     expect(tableOf(state, tableId.confirmations)?.ownerModuleId).toBe(id)
     expect(tableOf(state, tableId.appointments)?.readers).toContain(id)
-    expect(state.accounts.find((account) => account.id === accountId.wechat)?.feeds).toContain(id)
+    expect(state.accounts.find((account) => account.id === accountId.google)?.feeds).toContain(id)
     expect(state.conversations.find((each) => each.id === conversationId)).toMatchObject({ persistence: 'persistent', subModuleId: id })
 
     // A conversation with no story behind it becomes a stub sub-module under the module given.
@@ -254,7 +304,8 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
 
     // `e2`: a deferred no-reply item, accepted, marks the customer as reminded.
     const evening = runtimeIn('e2')
-    const [first] = evening.getState().proposals
+    // (The first evening's send, approved in the conversation, is already applied — D-65.)
+    const first = evening.getState().proposals.find((proposal) => !proposal.applied)!
     const patched = first.onAccept.action === 'updateMemory' ? first.onAccept.input.patches[0].rowId : ''
     evening.actions.resolveProposalPart({ proposalId: first.id, partId: first.parts[0].id, resolution: 'accepted' })
     expect(rowOf(tableOf(evening.getState(), tableId.confirmations), patched)?.cells.status).toBe('reminded')
@@ -420,13 +471,17 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     const runtime = runtimeIn('s1')
     runtime.actions.disconnectAccount(accountId.wechat)
     expect(runtime.getState().accounts.find((account) => account.id === accountId.wechat)?.status).toBe('disconnected')
-    // The dependent modules' next run fails with `account-missing:<account>`…
-    for (const dependent of [moduleId.messages, moduleId.confirmations]) {
+    // The dependent modules' next run fails with `account-missing:<account>` — 预约确认 sends by email (D-65)…
+    runtime.actions.disconnectAccount(accountId.google)
+    for (const [dependent, account] of [
+      [moduleId.messages, accountId.wechat],
+      [moduleId.confirmations, accountId.google],
+    ]) {
       expect(latestRun(runtime.getState(), dependent)?.result, dependent).toBe('ok')
       await runtime.actions.runModule(dependent)
       const run = latestRun(runtime.getState(), dependent)!
       expect(run.result, dependent).toBe('failed')
-      expect(formatReason(run.reason!), dependent).toBe('account-missing:wechat')
+      expect(formatReason(run.reason!), dependent).toBe(`account-missing:${account}`)
     }
     // …and a module that does not draw on it still runs.
     await runtime.actions.runModule(moduleId.inventory)
@@ -565,11 +620,12 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
 }
 
 describe('runtime actions (R-01)', () => {
-  it('are the nineteen of the spec, and setBrand (D-66), and every one has its test', () => {
+  // The spec's nineteen, `playFollowUp` (D-64) and `setBrand` (D-66).
+  it('are the twenty of the spec and D-64, setBrand (D-66), and every one has its test', () => {
     const runtime = runtimeIn('e1')
     expect(Object.keys(runtime.actions).sort()).toEqual([...runtimeActionNames].sort())
     expect(Object.keys(effects).sort()).toEqual([...runtimeActionNames].sort())
-    expect(runtimeActionNames).toHaveLength(20)
+    expect(runtimeActionNames).toHaveLength(21)
   })
 
   it.each(runtimeActionNames)('%s', async (name) => {

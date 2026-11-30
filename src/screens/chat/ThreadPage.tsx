@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { NotFound } from '@/app/NotFound'
@@ -9,7 +9,16 @@ import { topicPath } from '@/chat/paths'
 import { ChatMessageList } from '@/components/chat'
 import { Page, Stack } from '@/components/layout'
 import { useLocale, useT } from '@/i18n'
-import { findConversation, findModule, findTopic, useActions, useResource, useRuntimeState, type Conversation } from '@/runtime'
+import {
+  findConversation,
+  findModule,
+  findTopic,
+  followUpDue,
+  useActions,
+  useResource,
+  useRuntimeState,
+  type Conversation,
+} from '@/runtime'
 import { modulePath } from '@/shell'
 
 const linkClass = 'inline-flex items-center underline underline-offset-4 wrap-anywhere'
@@ -21,6 +30,9 @@ const linkClass = 'inline-flex items-center underline underline-offset-4 wrap-an
  * (the kit's `MessageScroller`). Its composer is the shell's bottom row
  * (`ChatBar`).
  *
+ * A two-part reply's second part (D-64) starts here: opening the conversation
+ * — 全屏 from the bar's panel, or a topic's 继续对话 — plays it.
+ *
  * The header reads the state itself — like the breadcrumb above it — and only
  * the messages follow 状态预览: a forced error leaves her knowing which chat
  * failed to load.
@@ -30,8 +42,29 @@ export function ThreadPage() {
   const t = useT('chat')
   const { locale } = useLocale()
   const state = useRuntimeState()
+  const actions = useActions()
   const conversation = findConversation(state, id)
+  // A two-part reply (D-64): its second part — the work itself — plays once the conversation is open
+  // here, as soon as the first part is done (she may have come in while it was still being written).
+  // Only when she opens it, or as the first part finishes while she is here — not when the story is put
+  // back to before the follow-up under her (the guided tour's 返回, D-64): that leaves the page.
+  const due = followUpDue(conversation)
+  const firstPartWriting = conversation?.messages.at(-1)?.status === 'streaming' && !conversation.messages.at(-1)?.followUp
+  const waiting = useRef(true)
+  useEffect(() => {
+    waiting.current = true
+  }, [id])
+  useEffect(() => {
+    if (firstPartWriting) waiting.current = true
+  }, [firstPartWriting])
+  useEffect(() => {
+    if (!due || !waiting.current) return
+    waiting.current = false
+    actions.playFollowUp(id)
+  }, [due, id, actions])
   if (!conversation) return <NotFound />
+  // Nothing is being answered: the conversation is as it stands (the guided tour's 话题 waits for this, D-64).
+  const settled = conversation.messages.every((message) => message.status !== 'streaming') && !due
 
   const topic = findTopic(state, conversation.topicId)
   const module = findModule(state, conversation.subModuleId ?? conversation.moduleId ?? '')
@@ -42,7 +75,7 @@ export function ThreadPage() {
         <ul aria-label={t('thread.details')} className="flex min-w-0 flex-wrap gap-x-6">
           {topic && (
             <li className="min-w-0">
-              <Link to={topicPath(topic.id)} className={linkClass}>
+              <Link to={topicPath(topic.id)} className={linkClass} data-guide={settled ? 'thread-topic' : undefined}>
                 {t('thread.topic', { topic: topic.title[locale] })}
               </Link>
             </li>

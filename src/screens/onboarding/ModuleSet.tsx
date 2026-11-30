@@ -164,7 +164,7 @@ export function ModuleSet({
   return (
     <Stack gap="md">
       {modules.length === 0 ? (
-        <Empty>
+        <Empty className="surface-paws">
           <EmptyHeader>
             <EmptyTitle>{t('set.empty.title')}</EmptyTitle>
             <EmptyDescription>{t('set.empty.body')}</EmptyDescription>

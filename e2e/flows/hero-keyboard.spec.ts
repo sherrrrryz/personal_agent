@@ -53,7 +53,10 @@ for (const width of widths) {
       // 第一晚: ask, read the answer in place, make it persistent.
       await goTo(page, '预约')
       await press(page, chip(page, '明天有哪些预约？帮我给顾客发确认。'), 'the suggestion')
-      await expect(bar(page)).toContainText('明天的预约见下表')
+      await expect(bar(page)).toContainText('主题：明天 10:00 雪球的洗护预约确认')
+      // Nothing is sent until 接受 (D-65); then the AI says what it sent.
+      await press(page, bar(page).getByRole('button', { name: '接受' }), '接受 the drafted emails')
+      await expect(bar(page)).toContainText('已发送 4 封确认邮件')
       await press(page, bar(page).getByRole('switch', { name: /设为长期/ }), 'the switch 设为长期', 'Space')
       await press(page, bar(page).getByRole('button', { name: '创建', exact: true }), '创建')
       await expect(sidebar(page).getByRole('link', { name: '预约确认', exact: true })).toBeVisible()

@@ -8,8 +8,9 @@
 // the page's content, each with 返回 and 继续, then 功能设置; in its window (D-63)
 // the workflow (its canvas panning and zooming under the lock), the conversation
 // in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
-// and the new 通知 page — 返回 at every step — and the tour holds there with
-// the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// and the new 通知 page; then topics (D-64): the research typed into the bar and
+// sent, opened 全屏, played in the dedicated chat, 话题 and the topic page's
+// summary — 返回 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -180,6 +181,10 @@ type ConversationWords = {
   building: string
   step: string
   groups: string[]
+  /** The topics block (D-64). */
+  research: { sentence: string; fullScreen: string; topic: string; tables: [string, string]; summary: string; continue: string }
+  /** The 预约 block (D-65). */
+  appointments: { chip: string; subject: string; sent: string; switch: string; create: string; waiting: string }
   /** The run asks for reduced motion: no confetti. */
   reducedMotion?: boolean
 }
@@ -306,15 +311,198 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await expect(tip('settings-close')).toBeVisible()
   await window.locator('[data-slot="dialog-close"]').click()
   await fresh.getByRole('button', { name: words.proceed }).click()
+  await topicsResearch(page, words, prefix)
+}
 
-  // The tour holds (D-63): no tip, the page in view, the lock on.
+/**
+ * The topics block (D-64): the research types itself into the bar and is sent; its short answer is opened
+ * 全屏; the research plays in the dedicated chat; 话题 opens its topic page, whose summary the last tip
+ * explains; then the hold. 返回 from each step plays the one before again, across the three addresses.
+ */
+async function topicsResearch(page: Page, words: ConversationWords, prefix: string): Promise<void> {
+  const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
+  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  const bar = page.locator('[data-shell-bar]')
+  const field = bar.getByRole('textbox')
+  const panel = bar.locator('[data-chat-panel]')
+  const send = bar.locator('button[type="submit"]')
+  const fullScreen = panel.getByRole('button', { name: words.research.fullScreen, exact: true })
+  const main = page.locator('main#main')
+  const topicLink = main.getByRole('link', { name: words.research.topic })
+
+  // 发送: the sentence typed in for her, the bar sharp, the panel closed.
+  await expect(tip('topics-send')).toBeVisible()
+  await expect(field).toHaveValue(words.research.sentence)
+  await expect(panel).toHaveCount(0)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main'])
+  await settle(page)
+  await shot(page, `${prefix}-topics-send`)
+  // 返回: the new 通知 page again; on again.
+  await back('topics-send')
+  await expect(tip('notifications-new')).toBeVisible()
+  await expect(field).toHaveValue('')
+  await tip('notifications-new').getByRole('button', { name: words.proceed }).click()
+  await expect(field).toHaveValue(words.research.sentence)
+  await send.click()
+
+  // 全屏, once the short answer is whole.
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await expect(fullScreen).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-topics-full-screen`)
+  await back('topics-full-screen')
+  await expect(tip('topics-send')).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await expect(field).toHaveValue(words.research.sentence)
+  await send.click()
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await fullScreen.click()
+
+  // The dedicated chat: the research plays, the page sharp and no tip; then 话题.
+  await expect(page).toHaveURL(/\/chat\/[^/]+$/)
+  const thread = page.url()
+  await expect(main.locator('[data-phase="working"]')).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+  await shot(page, `${prefix}-topics-researching`)
+  await expect(tip('topics-topic')).toBeVisible({ timeout: 20_000 })
+  for (const name of words.research.tables) await expect(main.getByRole('table', { name: new RegExp(`^${name}`) })).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-topics-topic`)
+  // 返回: 通知 with the panel and 全屏, the research not begun; 全屏 plays it again.
+  await back('topics-topic')
+  await expect(page).toHaveURL(/\/m\/notifications$/)
+  await expect(tip('topics-full-screen')).toBeVisible()
+  await fullScreen.click()
+  await expect(tip('topics-topic')).toBeVisible({ timeout: 20_000 })
+  expect(page.url()).toBe(thread)
+  await topicLink.click()
+
+  // The topic page: the AI's summary, the way back into the conversation; the tip with 返回 and 继续.
+  await expect(page).toHaveURL(/\/topics\/shampoo-research$/)
+  const summary = tip('topics-summary')
+  await expect(summary).toBeVisible()
+  // The block is done (D-64): confetti as the topic page comes in — none under reduced motion.
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-topics-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
+  await expect(main).toContainText(words.research.summary)
+  await expect(main.getByRole('link', { name: words.research.continue })).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await settle(page)
+  await shot(page, `${prefix}-topics-summary`)
+  await back('topics-summary')
+  await expect(page).toHaveURL(thread)
+  await expect(tip('topics-topic')).toBeVisible()
+  await topicLink.click()
+  await expect(summary).toBeVisible()
+  await summary.getByRole('button', { name: words.proceed }).click()
+
+  await appointmentsConfirmations(page, words, prefix)
+}
+
+/**
+ * The 预约 block (D-65): 预约 in the sidebar, its page explained, the suggestion, 接受 on the drafted
+ * emails, 设为长期 and 创建 once the AI has said what it sent, confetti and 预约确认's page; then the
+ * hold. 返回 from the steps that change something plays the one before again.
+ */
+async function appointmentsConfirmations(page: Page, words: ConversationWords, prefix: string): Promise<void> {
+  const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
+  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  const main = page.getByRole('main')
+  const bar = page.locator('[data-shell-bar]')
+  const panel = bar.locator('[data-chat-panel]')
+
+  // From the topic page: 预约 in the sidebar, the sidebar sharp.
+  await expect(tip('appointments-nav')).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['header', 'main', 'chat'])
+  await settle(page)
+  await shot(page, `${prefix}-appointments-nav`)
+  await page.locator('[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]').click()
+
+  // The page explained: the week by groomer, portraits, today tinted.
+  await expect(page).toHaveURL(/\/m\/profession\.appointments$/)
+  const explained = tip('appointments-page')
+  await expect(explained).toBeVisible()
+  await expect(main.locator('[data-today]').first()).toBeVisible()
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await clean(page, 'appointments-page')
+  await shot(page, `${prefix}-appointments-page`)
+  await explained.getByRole('button', { name: words.proceed }).click()
+
+  // The suggestion; the AI drafts and waits for 接受.
+  await expect(tip('appointments-suggest')).toBeVisible()
+  const chip = bar.locator('[data-suggestion="tomorrow-confirmations"]')
+  await expect(chip).toHaveText(words.appointments.chip)
+  await settle(page)
+  await shot(page, `${prefix}-appointments-suggest`)
+  await chip.click()
+  await expect(tip('appointments-accept')).toBeVisible({ timeout: 20_000 })
+  await expect(panel).toContainText(words.appointments.subject)
+  await settle(page)
+  await shot(page, `${prefix}-appointments-accept`)
+  // 返回: the suggestion again, nothing drafted.
+  await back('appointments-accept')
+  await expect(tip('appointments-suggest')).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await chip.click()
+  await expect(tip('appointments-accept')).toBeVisible({ timeout: 20_000 })
+  await panel.getByRole('button', { name: words.accept, exact: true }).click()
+
+  // Sent: the AI says so, then 设为长期 and 创建.
+  await expect(tip('appointments-persist')).toBeVisible({ timeout: 20_000 })
+  await expect(panel).toContainText(words.appointments.sent)
+  await settle(page)
+  await shot(page, `${prefix}-appointments-persist`)
+  await panel.getByRole('switch', { name: words.appointments.switch }).click()
+  await expect(tip('appointments-create')).toBeVisible()
+  await settle(page)
+  await shot(page, `${prefix}-appointments-create`)
+  // 返回: the switch shut again.
+  await back('appointments-create')
+  await expect(tip('appointments-persist')).toBeVisible()
+  await expect(panel.getByRole('button', { name: words.appointments.create, exact: true })).toHaveCount(0)
+  await panel.getByRole('switch', { name: words.appointments.switch }).click()
+  await expect(tip('appointments-create')).toBeVisible()
+  await panel.getByRole('button', { name: words.appointments.create, exact: true }).click()
+
+  // 预约确认's page, not its workflow: confetti, the emails just sent, each 待确认.
+  await expect(page).toHaveURL(/\/m\/profession\.appointments\.sub\.confirmations$/)
+  const landed = tip('confirmations-page')
+  await expect(landed).toBeVisible()
+  const confetti = page.locator('canvas[data-slot="celebration"]')
+  if (words.reducedMotion) await expect(confetti).toHaveCount(0)
+  else {
+    await expect(confetti).toHaveAttribute('aria-hidden', 'true')
+    await page.waitForTimeout(600)
+    await shot(page, `${prefix}-confirmations-celebration`)
+    await expect(confetti).toHaveCount(0, { timeout: 4000 })
+  }
+  await expect(main.locator('[data-block-key="customers"]').getByText(words.appointments.waiting, { exact: true })).toHaveCount(4)
+  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await clean(page, 'confirmations-page')
+  await shot(page, `${prefix}-confirmations-page`)
+  // 返回: 预约 with the confirmation open, nothing created; 创建 again.
+  await back('confirmations-page')
+  await expect(page).toHaveURL(/\/m\/profession\.appointments$/)
+  await expect(tip('appointments-create')).toBeVisible()
+  await panel.getByRole('button', { name: words.appointments.create, exact: true }).click()
+  await expect(landed).toBeVisible()
+  await landed.getByRole('button', { name: words.proceed }).click()
+
+  // The tour holds (D-65): no tip, 预约确认 in view, the lock on — its link leads nowhere.
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
   await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
   const url = page.url()
-  await groups.first().getByRole('link').first().click()
+  await main.locator('[data-block-key="note"] a').first().click()
   expect(page.url()).toBe(url)
   await settle(page)
-  await shot(page, `${prefix}-notifications-hold`)
+  await shot(page, `${prefix}-confirmations-hold`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
@@ -454,6 +642,22 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       building: '正在生成新的流程…',
       step: '按功能分组',
       groups: ['预约（3）', '商品与库存（2）', '顾客与宠物（1）', '排班（1）', '邮件（1）'],
+      research: {
+        sentence: '帮我调研现在市场上最流行的低敏香波',
+        fullScreen: '全屏',
+        topic: '话题：低敏香波调研',
+        tables: ['热门低敏香波对比', '给店里的建议'],
+        summary: 'AI 建议补货时优先考虑「绒舒燕麦低敏香波」',
+        continue: '继续对话',
+      },
+      appointments: {
+        chip: '明天有哪些预约？帮我给顾客发确认。',
+        subject: '主题：明天 10:00 雪球的洗护预约确认',
+        sent: '已发送 4 封确认邮件',
+        switch: '设为长期',
+        create: '创建',
+        waiting: '待确认',
+      },
     },
       '5',
     )
@@ -511,6 +715,22 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       building: 'Building the new process…',
       step: 'Group by feature',
       groups: ['Appointments (3)', 'Products and stock (2)', 'Clients and pets (1)', 'Shifts (1)', 'Mail (1)'],
+      research: {
+        sentence: 'Research the most popular hypoallergenic shampoos on the market right now',
+        fullScreen: 'Full screen',
+        topic: 'Topic: Hypoallergenic shampoo research',
+        tables: ['Popular hypoallergenic shampoos compared', 'Suggestions for the shop'],
+        summary: 'The AI suggests Rongshu Oat when restocking',
+        continue: 'Continue this conversation',
+      },
+      appointments: {
+        chip: 'What is booked for tomorrow? Send the customers a confirmation for me.',
+        subject: 'Subject: Xueqiu’s grooming tomorrow at 10:00 — please confirm',
+        sent: 'I have sent 4 confirmation emails',
+        switch: 'Keep as a feature',
+        create: 'Create',
+        waiting: 'Awaiting reply',
+      },
       reducedMotion: true,
     },
       'en-dark',

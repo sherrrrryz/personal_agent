@@ -1,5 +1,5 @@
 import type { SceneHalf, SceneId, Snapshot } from '@/runtime/model'
-import { createSubModule, finishRun, replayScript, resolveProposalPart, startRun, updateMemory } from '@/runtime/reduce'
+import { beginAcceptedReply, createSubModule, finishReply, finishRun, replayScript, resolveProposalPart, startRun, updateMemory } from '@/runtime/reduce'
 import { findModule, tableOf } from '@/runtime/selectors'
 import { tx, type Text } from '@/runtime/text'
 import { addDays, datePart, nextAt } from '@/runtime/time'
@@ -42,6 +42,12 @@ const a = column.appointments
 /** `e2` 第二晚 — she made the confirmations persistent; tonight it ran for the first time. */
 function secondEvening(draft: Snapshot): void {
   const conversation = replayScript(draft, scriptId.confirmations, { moduleId: moduleId.appointments, view: 'page' })
+  // She approved the drafted emails (D-65): they went out, and the AI said so.
+  const send = draft.proposals.find((each) => each.conversationId === conversation)
+  if (send) {
+    for (const part of send.parts) resolveProposalPart(draft, { proposalId: send.id, partId: part.id, resolution: 'accepted' })
+    if (beginAcceptedReply(draft, send.id)) finishReply(draft, conversation)
+  }
   // She turned the switch on that conversation: 设为长期.
   createSubModule(draft, { parentId: moduleId.appointments, conversationId: conversation })
 
@@ -54,6 +60,8 @@ function secondEvening(draft: Snapshot): void {
   const bookings = [booking('maiya', tomorrow, '10:00', 'chen'), booking('naicha', tomorrow, '13:30', 'jie'), booking('lucky', tomorrow, '15:30', 'lan')]
   tableOf(draft, tableId.appointments)?.rows.push(...bookings)
 
+  // Last night's customers all confirmed, and came today.
+  for (const each of tableOf(draft, tableId.confirmations)?.rows ?? []) each.cells.status = 'replied'
   const sentAt = `${today}T19:00`
   const statuses = ['replied', 'no-reply', 'no-reply']
   updateMemory(

@@ -48,6 +48,11 @@ const messages: Translation<typeof en> = {
   'skeleton.demo.lines': '几行文字',
   'skeleton.demo.row': '带头像的一行',
 
+  'pawLoader.demo.named': '单独使用时有名称',
+  'pawLoader.demo.label': '正在载入今天的预约',
+  'pawLoader.demo.beside': '放在状态文字旁边',
+  'pawLoader.demo.text': '正在思考…',
+
   'spinner.demo.named': '单独使用时有名称',
   'spinner.demo.label': '正在发送提醒',
   'spinner.demo.beside': '放在状态文字旁边',

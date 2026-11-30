@@ -129,14 +129,18 @@ const messages = {
   'duration.empty.body': 'Press Done on a booking and enter the time it took.',
 
   'confirmations.summary.sent': 'Sent',
-  'confirmations.summary.replied': 'Replied',
+  'confirmations.summary.replied': 'Confirmed',
+  'confirmations.summary.waiting': 'Awaiting reply',
   'confirmations.summary.noReply': 'No reply',
-  'confirmations.customers.title': 'Each customer',
+  'confirmations.customers.title': 'Confirmation emails sent',
   'confirmations.customer.title': '{customer} ({dog})',
-  'confirmations.customer.meta': 'Booking {booking} · sent {sent}',
+  'confirmations.customer.meta': 'Booking {booking} · {groomer} · emailed {sent}',
+  'confirmations.mail.title': 'The email',
+  'confirmations.mail.body':
+    'Subject: [Dog]’s grooming tomorrow at [time] — please confirm\n\nDear [customer],\n[Dog] is booked for [service] tomorrow ([date]) at [time], about [duration], with [groomer].\nIf the time suits you, just reply “Confirm”; to change it, reply to this email and let us know.\n— Zhou Lan Pet Grooming\n\nEach email fills in the bracketed parts from its own booking.',
   'confirmations.note.title': 'Note',
   'confirmations.note.body':
-    'Every evening at 19:00 each customer booked for the next day gets a confirmation. A customer who has not answered within two hours is left for you to decide.',
+    'Every evening at 19:00 each customer booked for the next day gets a confirmation email. A customer who has not answered within two hours is left for you to decide.',
   'confirmations.note.workflow': 'Open the process',
   'confirmations.empty.section': 'Tonight’s confirmations',
   'confirmations.empty.title': 'First update tonight at {time}',

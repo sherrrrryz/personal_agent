@@ -17,7 +17,9 @@ import type { BehaviourMode, ChangeKind } from '@/lib/vocab'
 import type {
   CellValue,
   ChatContext,
+  ChatReplyPart,
   ChatScript,
+  Conversation,
   CreateSubModuleInput,
   MemoryPatch,
   MemoryRow,
@@ -181,7 +183,8 @@ export function createSubModule(draft: Snapshot, input: CreateSubModuleInput): s
   if (existing) {
     existing.archived = false
   } else {
-    const built = template?.build({ moduleId: id, parentId: parent.id, at: draft.storyTime })
+    const sent = conversation?.sent ?? []
+    const built = template?.build({ moduleId: id, parentId: parent.id, at: draft.storyTime, sent })
     const module: Module = {
       id,
       kind: 'sub',
@@ -192,7 +195,10 @@ export function createSubModule(draft: Snapshot, input: CreateSubModuleInput): s
       workflowId: `wf:${id}`,
       memoryTableIds: built?.tables.map((table) => table.id) ?? [],
       aliases: [],
-      ...(template?.nextRunTime ? { nextRunAt: nextAt(draft.storyTime, template.nextRunTime) } : {}),
+      // What the conversation already sent tonight was tonight's run: the first scheduled one is tomorrow's (D-65).
+      ...(template?.nextRunTime
+        ? { nextRunAt: nextAt(sent.length > 0 ? `${datePart(draft.storyTime)}T23:59` : draft.storyTime, template.nextRunTime) }
+        : {}),
       ...(template ? {} : { custom: true }),
     }
     // After the parent's last sub-module, so navigation keeps the family together.
@@ -413,6 +419,12 @@ function runEffect(draft: Snapshot, proposal: Proposal): string | null {
       updateMemory(draft, patches)
       return null
     }
+    case 'sendMessages': {
+      // Sent now, for her: the conversation keeps what went out (D-65).
+      const conversation = proposal.conversationId ? findConversation(draft, proposal.conversationId) : undefined
+      if (conversation) conversation.sent = [...(conversation.sent ?? []), ...effect.input.messages.map((message) => ({ ...message, at: draft.storyTime }))]
+      return null
+    }
     default:
       return null
   }
@@ -441,6 +453,29 @@ export function resolveProposalPart(
     if (workflow?.proposed?.proposalId === proposal.id) delete workflow.proposed
   }
   return proposal.parts.some((each) => each.state === 'accepted') ? runEffect(draft, proposal) : null
+}
+
+/**
+ * An accepted proposal with an `acceptedReply` (D-65): the AI answers again in
+ * its conversation, reporting what it did — a reply with no message of hers
+ * before it, replayed like any other. Returns the conversation, or `null` when
+ * there is nothing to answer (not accepted, no reply named, already answered).
+ */
+export function beginAcceptedReply(draft: Snapshot, proposalId: string): string | null {
+  const proposal = draft.proposals.find((each) => each.id === proposalId)
+  if (!proposal?.applied || !proposal.acceptedReply || !proposal.parts.some((part) => part.state === 'accepted')) return null
+  const conversation = proposal.conversationId ? findConversation(draft, proposal.conversationId) : undefined
+  if (!conversation || conversation.messages.some((message) => message.script === proposal.acceptedReply)) return null
+  conversation.messages.push({
+    id: newId(draft, 'msg'),
+    author: 'ai',
+    text: tx('', ''),
+    at: draft.storyTime,
+    status: 'streaming',
+    phase: 'thinking',
+    script: proposal.acceptedReply,
+  })
+  return conversation.id
 }
 
 // ── Runs ────────────────────────────────────────────────────────────────────
@@ -598,6 +633,7 @@ export function findScript(state: Snapshot, text: string, context: ChatContext, 
     chatScripts.find(
       (script) =>
         script.scenes.includes(state.scene) &&
+        !script.whenAccepted &&
         (script.follows === undefined || script.follows === last) &&
         (same(text, script.prompt['zh-CN']) || same(text, script.prompt.en)) &&
         (script.where?.(state, context) ?? true),
@@ -621,7 +657,12 @@ export function suggestedPrompts(state: Snapshot, context: ChatContext): ChatScr
   return chatScripts
     .filter(
       (script) =>
-        script.follows === undefined && script.scenes.includes(state.scene) && !alreadyBuilt(state, script) && (script.where?.(state, context) ?? true),
+        script.offered !== false &&
+        script.follows === undefined &&
+        !script.whenAccepted &&
+        script.scenes.includes(state.scene) &&
+        !alreadyBuilt(state, script) &&
+        (script.where?.(state, context) ?? true),
     )
     .slice(0, 3)
 }
@@ -648,11 +689,13 @@ export function beginMessage(
   const context = input.context ?? {}
   let conversation = input.conversationId ? findConversation(draft, input.conversationId) : undefined
   let script: ChatScript | null
+  let followUp: true | undefined
 
   if (input.retry) {
     const failed = conversation?.messages.at(-1)
     if (!conversation || !failed || failed.author !== 'ai' || failed.status === 'done') return null
     script = chatScripts.find((each) => each.id === failed.script) ?? null
+    followUp = failed.followUp
     conversation.messages.pop()
   } else {
     const last = conversation?.messages.findLast((message) => message.author === 'ai')?.script ?? null
@@ -687,10 +730,45 @@ export function beginMessage(
     status: 'streaming',
     phase: 'thinking',
     script: script?.id ?? null,
+    ...(followUp ? { followUp } : {}),
   })
   const topic = draft.topics.find((each) => each.id === conversation.topicId)
   if (topic) topic.lastActivityAt = draft.storyTime
   return { conversationId: conversation.id, surface: conversation.surface }
+}
+
+/**
+ * The script of a conversation whose second part is due (D-64): its last
+ * message is the first part of a script with a `followUp`, done, and the
+ * follow-up has not begun.
+ */
+export function followUpDue(conversation: Conversation | undefined): boolean {
+  const last = conversation?.messages.at(-1)
+  if (!last || last.author !== 'ai' || last.status !== 'done' || last.followUp) return false
+  return chatScripts.find((each) => each.id === last.script)?.followUp !== undefined
+}
+
+/**
+ * The second part of a two-part reply begins (D-64): a new AI message,
+ * `streaming`, `thinking`, marked `followUp`. `false` when it is not due.
+ */
+export function beginFollowUp(draft: Snapshot, conversationId: string): boolean {
+  const conversation = findConversation(draft, conversationId)
+  if (!conversation || !followUpDue(conversation)) return false
+  const script = conversation.messages.at(-1)?.script ?? null
+  conversation.messages.push({
+    id: newId(draft, 'msg'),
+    author: 'ai',
+    text: tx('', ''),
+    at: draft.storyTime,
+    status: 'streaming',
+    phase: 'thinking',
+    script,
+    followUp: true,
+  })
+  const topic = draft.topics.find((each) => each.id === conversation.topicId)
+  if (topic) topic.lastActivityAt = draft.storyTime
+  return true
 }
 
 function pendingReply(draft: Snapshot, conversationId: string) {
@@ -698,7 +776,9 @@ function pendingReply(draft: Snapshot, conversationId: string) {
   const message = conversation?.messages.at(-1)
   if (!conversation || !message || message.author !== 'ai' || message.status !== 'streaming') return null
   const script = chatScripts.find((each) => each.id === message.script) ?? null
-  return { conversation, message, script, reply: script?.reply ?? cannedReply }
+  // The part this reply plays: the script itself, or its follow-up (D-64).
+  const part: ChatReplyPart | null = (message.followUp ? script?.followUp : script) ?? null
+  return { conversation, message, script, part, reply: part?.reply ?? cannedReply }
 }
 
 /**
@@ -709,7 +789,7 @@ function pendingReply(draft: Snapshot, conversationId: string) {
 export function stepReply(draft: Snapshot, conversationId: string): boolean {
   const pending = pendingReply(draft, conversationId)
   const begun = pending?.message.steps?.length ?? 0
-  const next = pending?.script?.steps?.[begun]
+  const next = pending?.part?.steps?.[begun]
   if (!pending || !next) return false
   pending.message.steps = [...(pending.message.steps ?? []), next]
   pending.message.phase = 'working'
@@ -733,10 +813,10 @@ export function streamReply(draft: Snapshot, conversationId: string, fraction: n
 export function attachReply(draft: Snapshot, conversationId: string): boolean {
   const pending = pendingReply(draft, conversationId)
   if (!pending) return false
-  const { message, script, reply } = pending
+  const { message, part, reply } = pending
   message.text = reply
   message.phase = 'attaching'
-  const tables = script?.attachments?.(draft) ?? []
+  const tables = part?.attachments?.(draft) ?? []
   if (tables.length === 0) return false
   message.attachments = tables
   return true
@@ -746,14 +826,15 @@ export function attachReply(draft: Snapshot, conversationId: string): boolean {
 export function finishReply(draft: Snapshot, conversationId: string, context: ChatContext = {}): void {
   const pending = pendingReply(draft, conversationId)
   if (!pending) return
-  const { conversation, message, script, reply } = pending
+  const { conversation, message, script, part, reply } = pending
   message.text = reply
   message.status = 'done'
   delete message.phase
   // The steps stay with the answer: a record shows what was done, folded away.
-  if (script?.steps?.length) message.steps = [...script.steps]
-  const attachments = [...(script?.attachments?.(draft) ?? [])]
-  const seed = script?.proposal?.(draft, { moduleId: conversation.moduleId, ...context })
+  if (part?.steps?.length) message.steps = [...part.steps]
+  const attachments = [...(part?.attachments?.(draft) ?? [])]
+  // A proposal belongs to the script's own reply, not to its follow-up.
+  const seed = message.followUp ? null : script?.proposal?.(draft, { moduleId: conversation.moduleId, ...context })
   if (seed) {
     const proposal: Proposal = { ...structuredClone(seed), id: newId(draft, 'proposal'), at: draft.storyTime, conversationId }
     draft.proposals.push(proposal)
@@ -766,7 +847,8 @@ export function finishReply(draft: Snapshot, conversationId: string, context: Ch
   if (attachments.length > 0) message.attachments = attachments
   else delete message.attachments
   const topic = draft.topics.find((each) => each.id === conversation.topicId)
-  if (topic && script) {
+  // A two-part reply is summed up once its second part is done (D-64).
+  if (topic && script && (!script.followUp || message.followUp)) {
     topic.summary = script.topic.summary
     topic.summaryAt = draft.storyTime
   }

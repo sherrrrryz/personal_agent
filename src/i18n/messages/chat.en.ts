@@ -13,7 +13,7 @@ const messages = {
   'panel.screen.view': '{module} · {view}',
   'panel.screen.unnamed': 'this screen',
   'panel.log': 'This conversation',
-  'panel.openThread': 'Open in a dedicated chat',
+  'panel.fullScreen': 'Full screen',
   'panel.close': 'Close',
   'panel.archived': 'Filed under the topic “{topic}”',
   'panel.archived.open': 'Open the topic',

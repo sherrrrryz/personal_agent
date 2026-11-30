@@ -244,7 +244,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only things that respond. 功能设置 is a `click` step: its tip holds 返回
   only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
-  the lock still on; the next part of the tour replaces that step. On the
+  the lock still on — since D-65 on 预约确认's page (`confirmations-hold`); the next part of the tour replaces that step. On the
   steps whose tip is on the window's workflow canvas, the canvas still
   answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
@@ -256,8 +256,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   while the tour holds it open. On the shell the lock otherwise frees only `[data-guide-free]`
   (返回 and 继续 in the tip) — no dialog or menu — and there is no corner
   返回上一步 or ⋯ button. A
-  shell step drives its page: if she is elsewhere, the tour navigates to
-  the step's path. While `main` is inert, its landmark and `h1` are out of
+  shell step drives its page: as the step begins, if she is elsewhere, the
+  tour navigates to the step's path — only then, not on every change of
+  address, since a step's target may itself leave the page (全屏, 话题,
+  D-64). A step's `path` may be a function of the story (`stepPath`): the
+  dedicated chat of the conversation the tour started. While `main` is inert, its landmark and `h1` are out of
   the accessibility tree — on purpose; the page is checked where `main` is
   sharp. Words are drafts (`guide.proceed`, `guide.return`, `guide.shell.*`).
 - **The tour in 功能设置** (D-63; owner: "然后功能设置引导打开后再加2个引导…对话需要分2-3步，保证ai理解用户意图，对话也是你直接生成然后引导用户点击发送"):
@@ -276,7 +279,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   window's close button); **the new 通知 page** (`notifications-new`,
   `continue`, on its first group, `main` sharp) — how it differs from the
   old page (owner: "当用户看到新的通知后，加一个引导提示用户这是新的通知界面，解释新旧对比");
-  then the hold (`notifications-hold`, `main` sharp). From the suggestion
+  then the topics block (below, D-64), which replaced D-63's hold. From the suggestion
   to 接受 the chat bar is sharp; only the step's target in it responds
   (the lock as above): a free field would let her send words no script
   answers. **The window and the bar follow the step** (`ShellTour`,
@@ -296,6 +299,50 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   conversation, the proposal and the workflow are as they were; the bar
   drops words it typed for a step she has gone back from. Words are drafts
   (`guide.settings.*`, `guide.notifications.new`).
+- **The topics block** (D-64; owner: "下一个大引导板块是针对话题的…显示完成后引导用户点击话题按钮。点击后加一个引导气泡说明ai会根据用户聊过的话题，总结核心内容到这里。同时也可以回去继续对话。"):
+  after the new 通知 page, four steps and a hold (`guide-steps.ts`):
+  **发送** (`topics-send`, the bar sharp): 帮我调研现在市场上最流行的低敏香波
+  types itself into the bar's field (`type`) with the in-place panel
+  closed (`chat: null`), so it starts a conversation of its own; **全屏**
+  (`topics-full-screen`) in the panel, once the short answer is whole (the
+  panel is `data-settled` while nothing is being answered); then, in the
+  dedicated chat (`path` from the story, `main` sharp), the research plays
+  with no tip — its second part starts as the page opens (`chat.md` § The
+  replay of a reply) — and **话题** (`topics-topic`) is the conversation's
+  topic link, marked `data-guide="thread-topic"` only once nothing is being
+  answered; **the summary** (`topics-summary`, `continue`, on the topic
+  page's AI 摘要, `data-guide="topic-summary"` once shown, `celebrate`:
+  confetti as the page comes in, the block done): the AI sums up
+  what she has talked about here, and 继续对话 takes her back; then the hold
+  (`topics-hold`, the topic page, `main` sharp). **Which conversation the
+  panel holds follows the step** (`ShellTour.chat`, a script id: the newest
+  conversation it answered — set on D-63's steps too — or `null`, closed;
+  the bar derives its panel from it, so 返回 from the dedicated chat finds
+  the panel and 全屏 again on 通知). 返回 crosses the three addresses with
+  the story put back; the dedicated chat does not play the research again
+  when the story is put back under it (only on opening, or when the first
+  part finishes while she is there). Words are drafts (`guide.topics.*`).
+  Since D-65 the 预约 block replaces its hold.
+- **The 预约 block** (D-65; owner: "在话题引导完成后，要引导用户点击预约板块，点击后显示一个引导气泡解释预约板块的内容，点击完气泡上的继续后，引导用户点击明天有哪些预约？帮我给顾客发确认。…引导用户确认后，再引导用户点击设为长期，引导用户点击创建。然后此时自动跳到预约确认栏（不跳到工作流）。…这里也需要一个引导气泡来解释新增的模块。"):
+  after the topic page's summary, seven steps and a hold: **预约**
+  (`appointments-nav`, the sidebar sharp; its link in 我的店); **the page**
+  (`appointments-page`, `continue`, on 按美容师排的预约, `main` sharp): the
+  week by groomer, the portraits, today tinted; **the suggestion**
+  (`appointments-suggest`, the bar sharp, `chat: null`) 明天有哪些预约？帮我给顾客发确认。,
+  which the AI answers with drafted emails and sends nothing (`chat.md` §
+  The replay of a reply); **接受** (`appointments-accept`, on the pending
+  part `send` of 发送确认邮件): sending cannot be taken back; the AI then
+  reports what it sent in a reply of its own; **设为长期**
+  (`appointments-persist`, the switch in the panel, once it is settled
+  again) and **创建** (`appointments-create`, in its confirmation) — each
+  sets the switch as it needs it (`ShellTour.persistence`: `one-off`, or
+  `confirming` with the name and the parent filled in; the bar remounts the
+  switch with it), so 返回 finds it shut or open as it was; 创建 lands on
+  **预约确认's page** (`confirmations-page`, `continue`, `celebrate`:
+  confetti, the block done; on 已发送的确认邮件, `main` sharp): the emails just
+  sent, each 待确认; then the hold (`confirmations-hold`). 返回 from the page
+  goes back to 预约 with the confirmation open and nothing created. Words
+  are drafts (`guide.appointments.*`, `guide.confirmations.page`).
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能

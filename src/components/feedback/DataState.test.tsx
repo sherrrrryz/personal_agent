@@ -39,9 +39,9 @@ describe('DataState', () => {
     const skeletons = container.querySelectorAll('[data-slot="skeleton"]')
     expect(skeletons.length).toBeGreaterThan(0)
     for (const skeleton of skeletons) expect(skeleton.closest('[aria-hidden="true"]')).not.toBeNull()
-    // The spinner is decoration beside the text: no second status role, no name of its own.
+    // The walking paws (D-67) are decoration beside the text: no second status role, no name of their own.
     expect(screen.getAllByRole('status')).toHaveLength(1)
-    expect(container.querySelector('[data-slot="spinner"]')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('[data-slot="paw-loader"]')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('loading: takes its own label and a skeleton shaped like the content', () => {

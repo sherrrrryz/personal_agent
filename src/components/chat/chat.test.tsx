@@ -221,6 +221,13 @@ describe('ChatMessageList', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('anchors an AI turn that follows its own, as a turn of hers (a two-part reply, D-64)', () => {
+    const twoPart = [...conversation, { id: 'm3', author: 'ai' as const, text: '调研完成。', status: 'done' as const }]
+    zh(<ChatMessageList messages={twoPart} />)
+    const items = [...screen.getByRole('log').querySelectorAll<HTMLElement>('[data-author]')]
+    expect(items.map((item) => item.getAttribute('data-scroll-anchor'))).toEqual(['true', 'false', 'true'])
+  })
+
   it('takes other names for the log and the two authors', () => {
     zh(<ChatMessageList label="入门访谈" userName="周岚" aiName="访谈助手" messages={conversation} />)
     const log = screen.getByRole('log', { name: '入门访谈' })
@@ -496,6 +503,20 @@ describe('PersistenceSwitch', () => {
     expect(container.querySelector('[data-state="one-off"]')).not.toBeNull()
     expect(screen.queryByRole('group', { name: '创建子功能' })).toBeNull()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('defaultConfirming: it mounts with the confirmation open, prefilled — and never once persistent (D-65)', () => {
+    const { container, unmount } = zh(
+      <PersistenceSwitch persistent={false} defaultName="预约确认" parents={parents} defaultConfirming onCreate={() => undefined} onArchive={() => undefined} />,
+    )
+    expect(screen.getByRole('switch', { name: '设为长期' })).toBeChecked()
+    expect(container.querySelector('[data-state="confirming"]')).not.toBeNull()
+    expect(within(screen.getByRole('group', { name: '创建子功能' })).getByRole('textbox', { name: '名称' })).toHaveValue('预约确认')
+    unmount()
+    const persistent = zh(
+      <PersistenceSwitch persistent defaultName="预约确认" parents={parents} defaultConfirming onCreate={() => undefined} onArchive={() => undefined} />,
+    )
+    expect(persistent.container.querySelector('[data-state="persistent"]')).not.toBeNull()
   })
 
   it('confirming: turning it on asks for name and parent, prefilled, and creates only on 创建', async () => {

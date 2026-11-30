@@ -1,8 +1,8 @@
-import { Check, CircleAlert, ListChecks, MessagesSquare } from 'lucide-react'
+import { Check, CircleAlert, ListChecks, MessagesSquare, PawPrint } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/actions'
-import { DataState, type DataStateValue } from '@/components/feedback'
+import { DataState, PawLoader, type DataStateValue } from '@/components/feedback'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Message, MessageContent, MessageHeader } from '@/components/ui/message'
@@ -15,7 +15,6 @@ import {
   MessageScrollerViewport,
 } from '@/components/ui/message-scroller'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import {
   Trace,
   TraceCollapsible,
@@ -98,8 +97,9 @@ export type ChatMessageListProps<Attachment = unknown> = {
   errorTitle?: ReactNode
   error?: ReactNode
   /**
-   * Keeps the newest exchange in view: a new turn of hers goes to the top of
-   * the list's viewport and the answer arrives under it (the kit's
+   * Keeps the newest exchange in view: a new turn of hers — or an AI turn
+   * right after another, a two-part reply's second part (D-64) — goes to the
+   * top of the list's viewport and the answer arrives under it (the kit's
    * `scrollAnchor`), so an answer is read from its first line. Default: on,
    * off when `readOnly`. It only ever moves the list's own viewport: a
    * surface that gives the list no limited height — the page scrolls
@@ -170,7 +170,7 @@ export function ChatMessageList<Attachment = unknown>({
         loading={<MessageSkeleton />}
         empty={
           empty ?? (
-            <Empty>
+            <Empty className="surface-paws">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <MessagesSquare aria-hidden="true" />
@@ -191,7 +191,7 @@ export function ChatMessageList<Attachment = unknown>({
             {/* The viewport's built-in name is English: it takes the log's own. */}
             <MessageScrollerViewport aria-label={name}>
               <MessageScrollerContent aria-label={name} aria-live={readOnly ? 'off' : 'polite'}>
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                   const status = message.status ?? 'done'
                   const mine = message.author === 'user'
                   const phase = status === 'streaming' ? (message.phase ?? (message.text === '' ? 'thinking' : 'writing')) : null
@@ -201,10 +201,11 @@ export function ChatMessageList<Attachment = unknown>({
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
-                      // A new turn of hers is where the newest exchange starts — only where the list
-                      // follows: the kit makes room under an anchored turn, and in a box with no
+                      // A new turn of hers is where the newest exchange starts — and so is a turn of the
+                      // AI's that follows its own (a two-part reply's second part, D-64; the report after 接受, D-65). Only where the
+                      // list follows: the kit makes room under an anchored turn, and in a box with no
                       // limit that room would grow without end (§ Pitfalls).
-                      scrollAnchor={mine && follow}
+                      scrollAnchor={(mine || messages[index - 1]?.author === 'ai') && follow}
                       data-author={message.author}
                       data-status={status}
                       data-phase={phase ?? undefined}
@@ -296,11 +297,9 @@ function MessageStatus({ failed, streamingText, failedText, retryLabel, onRetry 
             <span className="min-w-0 wrap-anywhere">{failedText}</span>
           </>
         ) : (
-          // The kit's running line: a spinner, and the words shimmer (not with reduced motion).
+          // The kit's running line: walking paw prints (D-67), and the words shimmer (not with reduced motion).
           <TraceLine status="running">
-            <TraceIcon>
-              <Spinner role={undefined} aria-hidden="true" />
-            </TraceIcon>
+            <PawLoader />
             <TraceTitle className={traceTitleClass}>{streamingText}</TraceTitle>
           </TraceLine>
         )}
@@ -394,7 +393,13 @@ function MessageSteps({ steps, running, runningTitle, doneTitle }: MessageStepsP
       <TraceCollapsible open={chosen ?? running} onOpenChange={(open) => setChosen(open)}>
         <TraceCollapsibleTrigger>
           <TraceLine status={running ? 'running' : undefined}>
-            <TraceIcon>{running ? <Spinner role={undefined} aria-hidden="true" /> : <ListChecks />}</TraceIcon>
+            {running ? (
+              <PawLoader />
+            ) : (
+              <TraceIcon>
+                <ListChecks />
+              </TraceIcon>
+            )}
             <TraceTitle className={traceTitleClass}>{running ? runningTitle : doneTitle}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -405,7 +410,8 @@ function MessageSteps({ steps, running, runningTitle, doneTitle }: MessageStepsP
               return (
                 // The steps have no identity but their order, which is fixed.
                 <TraceLine key={index} status={active ? 'running' : undefined}>
-                  <TraceIcon>{active ? <Spinner role={undefined} aria-hidden="true" /> : <Check />}</TraceIcon>
+                  {/* The step under way: one paw print in the icon's place, so the steps stay aligned (D-67). */}
+                  <TraceIcon>{active ? <PawPrint /> : <Check />}</TraceIcon>
                   <TraceTitle className={traceTitleClass}>{step}</TraceTitle>
                 </TraceLine>
               )

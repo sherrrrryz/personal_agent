@@ -8,7 +8,7 @@ import {
   type NodeProps,
   type OnNodesChange,
 } from '@xyflow/react'
-import { CheckIcon, MaximizeIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
+import { CheckIcon, MaximizeIcon, PawPrintIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 // The library's own stylesheet, from the package (D-16) — then ours, which only points its variables at tokens.
@@ -17,7 +17,7 @@ import './flow.css'
 
 import { Button } from '@/components/actions'
 import { focusRing } from '@/components/actions/focus-ring'
-import { Skeleton, Spinner } from '@/components/feedback'
+import { PawLoader, Skeleton } from '@/components/feedback'
 import { Trace, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace'
 import { useT } from '@/i18n'
 import { behaviourMode, changeKind } from '@/lib/vocab'
@@ -296,9 +296,7 @@ function BuildingSteps({ building }: { building: WorkflowCanvasBuilding }) {
     >
       <Trace>
         <TraceLine status="running">
-          <TraceIcon>
-            <Spinner role={undefined} aria-hidden="true" />
-          </TraceIcon>
+          <PawLoader />
           <TraceTitle className={traceTitleClass}>{building.title}</TraceTitle>
         </TraceLine>
         {building.steps.slice(0, building.at + 1).map((step, index) => {
@@ -306,7 +304,8 @@ function BuildingSteps({ building }: { building: WorkflowCanvasBuilding }) {
           return (
             // The steps have no identity but their order, which is fixed.
             <TraceLine key={index} status={running ? 'running' : undefined}>
-              <TraceIcon>{running ? <Spinner role={undefined} aria-hidden="true" /> : <CheckIcon aria-hidden="true" />}</TraceIcon>
+              {/* The step under way: one paw print in the icon's place, so the steps stay aligned (D-67). */}
+              <TraceIcon>{running ? <PawPrintIcon aria-hidden="true" /> : <CheckIcon aria-hidden="true" />}</TraceIcon>
               <TraceTitle className={traceTitleClass}>{step}</TraceTitle>
             </TraceLine>
           )

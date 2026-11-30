@@ -72,7 +72,8 @@ describe('scenes', () => {
     expect(waiting).toHaveLength(2)
     for (const proposal of waiting) expect(proposal).toMatchObject({ moduleId: moduleId.confirmations, mode: 'deferred' })
     expect(awaitingCount(state)).toBe(2)
-    expect(tableOf(state, tableId.confirmations)?.rows.map((row) => row.cells.status)).toEqual(['replied', 'no-reply', 'no-reply'])
+    // Last night's four (sent from the conversation, D-65), then tonight's three.
+    expect(tableOf(state, tableId.confirmations)?.rows.map((row) => row.cells.status)).toEqual(['replied', 'replied', 'replied', 'replied', 'replied', 'no-reply', 'no-reply'])
     expect(state.runs.filter((run) => run.moduleId === moduleId.confirmations)).toMatchObject([{ result: 'ok', at: '2026-11-03T19:00' }])
     expect(state.conversations).toMatchObject([{ persistence: 'persistent', subModuleId: moduleId.confirmations, surface: 'in-place' }])
   })

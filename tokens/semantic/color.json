@@ -25,11 +25,12 @@
     "chart-3": { "$value": "{color.warm.600}" },
     "chart-4": { "$value": "{color.warm.700}" },
     "chart-5": { "$value": "{color.warm.800}" },
-    "celebration-1": { "$value": "{color.red.400}", "$description": "The confetti of a celebration (D-63, Celebration): five colours, drawn on a canvas. Existing hues only — a brighter one is a new primitive, the owner's call." },
-    "celebration-2": { "$value": "{color.blue.700}" },
-    "celebration-3": { "$value": "{color.warm.300}" },
-    "celebration-4": { "$value": "{color.red.600}" },
-    "celebration-5": { "$value": "{color.warm.600}" },
+    "celebration-1": { "$value": "{color.red.400}", "$description": "The confetti of a celebration (D-63, Celebration): six bright colours, the same in both modes, drawn on a canvas." },
+    "celebration-2": { "$value": "{color.festive.amber-400}" },
+    "celebration-3": { "$value": "{color.festive.emerald-400}" },
+    "celebration-4": { "$value": "{color.festive.sky-400}" },
+    "celebration-5": { "$value": "{color.festive.pink-400}" },
+    "celebration-6": { "$value": "{color.festive.violet-500}" },
     "sidebar": { "$value": "{color.warm.50}" },
     "sidebar-foreground": { "$value": "{color.warm.950}" },
     "sidebar-primary": { "$value": "{color.warm.900}" },
@@ -57,6 +58,10 @@
     "backdrop-to": {
       "$value": "{color.lilac.50}",
       "$description": "End of the onboarding backdrop gradient (D-54), at the bottom end corner."
+    },
+    "texture-paws": {
+      "$value": "{color.warm-alpha.900-05}",
+      "$description": "The colour of the faint paw-print texture behind empty states (D-67): a warm near-black at 5 %, so it barely shows. Used only by the `surface-paws` class in src/index.css."
     },
     "surface-frosted": {
       "$value": "{color.warm-alpha.0-70}",

@@ -52,7 +52,9 @@ for (const width of widths) {
       // A send from the bar is answered in its panel; the window stays open above it.
       await bar(page).getByRole('button', { name: prompt }).click()
       const panel = bar(page).getByRole('group', { name: '关于：通知' })
-      await expect(panel.getByRole('log', { name: '这段对话' })).toContainText('明天的预约见下表')
+      await expect(panel.getByRole('log', { name: '这段对话' })).toContainText('明天有 4 个预约')
+      // Measured once the reply is whole: its table and proposal still grow the panel after the text (D-65).
+      await expect(panel.locator('[data-author="ai"][data-status="done"]')).toHaveCount(1)
       await expect(settings).toBeVisible()
       await expectApart(page, 'answered')
       await shot(page, flow, 'answered')

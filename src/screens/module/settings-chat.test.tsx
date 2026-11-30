@@ -63,7 +63,7 @@ describe('the chat bar beside 功能设置 (D-62)', () => {
     await userEvent.click(within(bar()).getByRole('button', { name: prompt }))
     const panel = await within(bar()).findByRole('group', { name: '关于：通知' }, { timeout: 5000 })
     const log = within(panel).getByRole('log', { name: '这段对话' })
-    await waitFor(() => expect(log).toHaveTextContent('明天的预约见下表'), { timeout: 5000 })
+    await waitFor(() => expect(log).toHaveTextContent('明天有 4 个预约'), { timeout: 5000 })
     expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
   })
 

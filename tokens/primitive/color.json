@@ -140,7 +140,9 @@
       "$type": "color",
       "$description": "Warm steps at an opacity (D-50): the frosted surface over the warm canvas. Named by the warm step and the opacity in percent.",
       "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.7 } }
+      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.7 } },
+      "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.06 }, "$description": "The faint paw-print texture on the dark canvas (D-67, owner: “按方案做”)." },
+      "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.05 }, "$description": "The faint paw-print texture on the light canvas (D-67)." }
     },
     "black-alpha": {
       "$type": "color",
@@ -158,6 +160,15 @@
       "$type": "color",
       "$description": "The blue of the stock dark theme's sidebar-primary role. Step name follows Tailwind's blue scale.",
       "700": { "$value": { "colorSpace": "oklch", "components": [0.488, 0.243, 264.376] } }
+    },
+    "festive": {
+      "$type": "color",
+      "$description": "Bright hues for the confetti of a celebration only (D-63; owner: \"更鲜艳有节日感\"). Tailwind's stock values, named by its scales; red.400 serves beside them.",
+      "amber-400": { "$value": { "colorSpace": "oklch", "components": [0.828, 0.189, 84.429] } },
+      "emerald-400": { "$value": { "colorSpace": "oklch", "components": [0.765, 0.177, 163.223] } },
+      "sky-400": { "$value": { "colorSpace": "oklch", "components": [0.746, 0.16, 232.661] } },
+      "pink-400": { "$value": { "colorSpace": "oklch", "components": [0.718, 0.202, 349.761] } },
+      "violet-500": { "$value": { "colorSpace": "oklch", "components": [0.606, 0.25, 292.717] } }
     },
     "system": {
       "$type": "string",

@@ -199,7 +199,8 @@ describe('the facade', () => {
     const notifications = await module(moduleId.notifications)
     expect(notifications).toMatchObject({ state: 'error', reason: { code: 'source-failed', moduleId: moduleId.shifts }, partial: true })
     if (notifications.state === 'error') {
-      expect(notifications.data?.view.proposals).toHaveLength(2)
+      // The two open ones; the first evening's send was decided the day before (D-65).
+      expect(notifications.data?.view.proposals.filter((proposal) => !proposal.applied)).toHaveLength(2)
       expect(notifications.data?.view.memory.some((table) => table.ownerModuleId === moduleId.shifts)).toBe(false)
       expect(notifications.data?.view.memory.some((table) => table.id === tableId.notices)).toBe(true)
     }

@@ -51,6 +51,11 @@ const messages = {
   'skeleton.demo.lines': 'Lines of text',
   'skeleton.demo.row': 'A row with an avatar',
 
+  'pawLoader.demo.named': 'Named on its own',
+  'pawLoader.demo.label': 'Loading today’s bookings',
+  'pawLoader.demo.beside': 'Beside its status text',
+  'pawLoader.demo.text': 'Thinking…',
+
   'spinner.demo.named': 'Named on its own',
   'spinner.demo.label': 'Sending the reminder',
   'spinner.demo.beside': 'Beside its status text',
