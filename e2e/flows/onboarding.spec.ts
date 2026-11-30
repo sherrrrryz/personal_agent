@@ -529,7 +529,8 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.getByRole('button', { name: '返回上一步' })).toBeVisible()
     await clean(page, 'welcome step')
     await shot(page, '0-welcome-step')
-    await page.getByRole('button', { name: /^个人生活/ }).click()
+    // Playwright waits for an `aria-disabled` control to be enabled: force the click, which must do nothing.
+    await page.getByRole('button', { name: /^个人生活/ }).click({ force: true })
     await expect(page).toHaveURL(/\/onboarding\/welcome$/)
     await page.getByRole('button', { name: /^工作/ }).click()
 
