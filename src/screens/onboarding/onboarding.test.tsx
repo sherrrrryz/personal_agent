@@ -520,7 +520,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
   it('the ⋯ menu closes on a press outside it, and the press still reaches what it landed on', async () => {
     const { runtime } = open('/onboarding/brand')
     await heading('让它看起来像你的店')
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     expect(await screen.findByRole('menu')).toBeInTheDocument()
     // Not modal: the page is not hidden from a reader while it is open.
     expect(screen.getByRole('button', { name: '选择文件' })).toBeInTheDocument()
@@ -528,7 +528,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(runtime.getState().brand.logo).toBe(true)
     // The button itself still toggles it, and a choice in it still counts.
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     await userEvent.click(within(await screen.findByRole('menu')).getByRole('menuitemradio', { name: 'English' }))
     await heading('Make it look like your shop')
   })
@@ -538,14 +538,14 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const { router } = open('/onboarding/welcome')
     await closeWelcome()
     await heading('你好，我是你的 AI 助手')
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     expect(await screen.findByRole('menu')).toBeInTheDocument()
     // Off the target: the menu closes, and the lock stops the press (个人生活 would be refused anyway; the heading is plain).
     await userEvent.click(screen.getByRole('heading', { level: 1, name: '你好，我是你的 AI 助手' }))
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(touring()).toBe('welcome-work')
     // On the target: the menu closes and the press goes through — 工作 leads on, and the tour with it.
-    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(screen.getByRole('button', { name: '语言' }))
     expect(await screen.findByRole('menu')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
     await heading('让它看起来像你的店')
