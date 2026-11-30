@@ -517,6 +517,18 @@ reload has lost. The e2e flow now records every tip drawn and fails unless
 each step of `guideSteps` showed one, in order. Seen in the owner's test
 after D-66, task 5 (D-66 as amended 2026-11-30).
 
+### A pet shows the paw on one page and its portrait on another
+
+**Rule:** a dog's picture comes only from `petAvatar(dogId)` (`src/screens/profession/pet-portraits.ts`); portraits live in the bundle and are fetched once at start (`preloadPetPortraits`).
+
+The kit's `Avatar` (Base UI) draws its fallback — our paw — until its image
+has loaded, and for good when the load fails; an image the page has loaded
+before is drawn at once. So the first page to show a set of portraits
+painted paws while they fetched, and a dev server that did not serve
+`public/` (a checkout without the folder) answered every portrait with the
+app's HTML, which never loads as an image. The owner saw paws on 预约's week
+beside portraits in 顾客与宠物 (D-65, amended). Seen in task 5.
+
 ## Categories worth checking early
 
 Use as a review prompt on the first few components; add an entry only once a
