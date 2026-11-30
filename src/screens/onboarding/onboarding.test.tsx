@@ -56,6 +56,11 @@ const nextButton = () => {
 }
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+/**
+ * The tour's step while it runs on onboarding, else null: the place it keeps for the tab. (Its tip needs
+ * layout, which jsdom has not; 返回上一步 is no sign of it — it is there outside the tour too, D-57 amended.)
+ */
+const touring = () => window.sessionStorage.getItem('pa.tour')
 const rows = () => within(screen.getByRole('list', { name: '职业功能' })).getAllByRole('listitem')
 
 /** The welcome over a first run's first step (D-56; on the welcome step, D-66): she reads it and presses 开始体验. */
@@ -240,7 +245,7 @@ describe('onboarding, the first run (B-14)', () => {
     for (const bubble of mine) expect(bubble).toHaveAttribute('data-variant', 'outline')
   })
 
-  it('step 2 in its states: generating, failed with 重试 and 上一步, empty with the reason, twelve modules', async () => {
+  it('step 2 in its states: generating, failed with 重试 and 返回上一步, empty with the reason, twelve modules', async () => {
     const loading = open('/onboarding/modules', { search: '?preview=loading' })
     await heading('你的功能')
     expect(screen.getByText('正在生成功能建议…')).toBeInTheDocument()
@@ -249,7 +254,7 @@ describe('onboarding, the first run (B-14)', () => {
     const failed = open('/onboarding/modules', { search: '?preview=error' })
     expect(await screen.findByText('生成失败')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '上一步' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: '返回上一步' })).toBeEnabled()
     expect(screen.getByRole('button', { name: '确认并生成' })).toHaveAttribute('aria-disabled', 'true')
     failed.unmount()
 
@@ -349,22 +354,21 @@ describe('onboarding, the first run (B-14)', () => {
     await waitFor(() => expect(window.sessionStorage.getItem('pa.tour')).toBe('welcome-work'))
     first.unmount()
 
-    // 你的功能 again, the tour under way: it goes on there, its step 确认并生成 — and 上一步 is locked.
+    // 你的功能 again, the tour under way: it goes on there, its step 确认并生成, which leads on to step 3.
     window.sessionStorage.setItem('pa.tour', 'confirm')
     const again = open('/onboarding/modules')
     await heading('你的功能')
-    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '上一步' }))
-    expect(again.router.state.location.pathname).toBe('/onboarding/modules')
+    expect(touring()).toBe('confirm')
+    await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
+    await waitFor(() => expect(touring()).toBe('finish'))
     again.unmount()
 
     // The interview starts over, and the tour with it, at its first answer.
     window.sessionStorage.setItem('pa.tour', 'answer-3')
     open('/onboarding/profession')
     await heading('先聊聊你的工作')
-    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('textbox', { name: '你的回答' })).toHaveValue(answers[0]))
-    await waitFor(() => expect(window.sessionStorage.getItem('pa.tour')).toBe('answer-1'))
+    await waitFor(() => expect(touring()).toBe('answer-1'))
   })
 
   it.each([
@@ -376,7 +380,8 @@ describe('onboarding, the first run (B-14)', () => {
     if (kept) window.sessionStorage.setItem('pa.tour', kept)
     open(path)
     await heading('你的功能')
-    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(touring()).toBeNull()
   })
 })
 
@@ -385,9 +390,9 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const { router } = open(reentryPath, { search: '?scene=s2' })
     await heading('先聊聊你的工作')
     expect(screen.getByText('第 3 步，共 5 步')).toBeInTheDocument()
-    // Re-entry starts at the interview: no welcome, no brand step, and 取消 instead of 上一步.
+    // Re-entry starts at the interview: no welcome, no brand step, and 取消 instead of a way back (D-57 amended).
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.queryByRole('button', { name: '上一步' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /上一步/ })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: '取消' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/profession'))
   })
@@ -439,6 +444,107 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(screen.getByText('Step 3 of 5')).toBeInTheDocument()
     expect(screen.getByText('Hello — let me get to know your work first. What do you do?')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/onboarding/profession')
+  })
+
+  // D-57 as amended 2026-11-29 (owner: "这一步里有两个返回上一步，只保留右下角的返回上一步，其他onboarding流程也一样").
+  it('outside the tour, 返回上一步 at the corner is every step\'s one way back; the steps draw no 上一步 of their own', async () => {
+    const { router } = open('/onboarding/accounts')
+    const backs = () => screen.queryAllByRole('button', { name: /上一步/, hidden: true })
+    const walk: Array<[string, string]> = [
+      ['连接账号', '/onboarding/modules'],
+      ['你的功能', '/onboarding/profession'],
+      ['先聊聊你的工作', '/onboarding/brand'],
+      ['让它看起来像你的店', '/onboarding/welcome'],
+    ]
+    for (const [title, before] of walk) {
+      await heading(title)
+      expect(backs()).toHaveLength(1)
+      expect(backs()[0]).toHaveAccessibleName('返回上一步')
+      await userEvent.click(backs()[0])
+      await waitFor(() => expect(router.state.location.pathname).toBe(before))
+    }
+    // The first step has none (its welcome dialog opens over it in a first run, hiding the page from a reader).
+    await screen.findByRole('heading', { level: 1, name: '你好，我是你的 AI 助手', hidden: true })
+    expect(backs()).toHaveLength(0)
+    expect(touring()).toBeNull()
+  })
+
+  it('re-entry keeps its mark going back: from step 3 to step 2, from step 2 to the interview, which has only 取消', async () => {
+    const { router } = open('/onboarding/accounts?from=settings')
+    await heading('连接账号')
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await heading('你的功能')
+    expect(router.state.location.search).toBe('?from=settings')
+    expect(screen.getAllByRole('button', { name: /上一步/ })).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: '返回上一步' }))
+    await heading('先聊聊你的工作')
+    expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(reentryPath)
+    expect(screen.queryByRole('button', { name: /上一步/ })).toBeNull()
+    expect(screen.getByRole('button', { name: '取消' })).toBeInTheDocument()
+  })
+
+  // D-66 as amended 2026-11-29 (owner: "选择颜色不需要显示单选按钮，只要显示选中态就好了").
+  it('the colours are cards with no radio circle: the chosen one tinted and ticked, still one radio group', async () => {
+    const { container } = open('/onboarding/brand')
+    await heading('让它看起来像你的店')
+    const group = screen.getByRole('radiogroup', { name: '店铺颜色' })
+    const radios = within(group).getAllByRole('radio')
+    expect(radios).toHaveLength(9)
+    // The kit's radio is there for the keys and a reader, out of sight; the card carries the look.
+    for (const radio of radios) expect(radio.parentElement).toHaveClass('sr-only')
+    const ticks = () => [...group.querySelectorAll('[data-radio-check]')]
+    expect(ticks()).toHaveLength(9)
+    for (const tick of ticks()) {
+      expect(tick).toHaveAttribute('aria-hidden', 'true')
+      expect(tick).toHaveClass('invisible', 'group-has-data-checked/field-label:visible')
+    }
+    expect(screen.getByRole('radio', { name: '默认' })).toBeChecked()
+    await userEvent.click(screen.getByText('青'))
+    expect(screen.getByRole('radio', { name: '青' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '默认' })).not.toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'cyan')
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('radio', { name: '绿' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'green')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  // D-54 as amended 2026-11-29 (owner: "点击右下角fab，点击其他地方要能自动关掉fab弹窗，不要阻挡其他点击").
+  it('the ⋯ menu closes on a press outside it, and the press still reaches what it landed on', async () => {
+    const { runtime } = open('/onboarding/brand')
+    await heading('让它看起来像你的店')
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    // Not modal: the page is not hidden from a reader while it is open.
+    expect(screen.getByRole('button', { name: '选择文件' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '选择文件' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(runtime.getState().brand.logo).toBe(true)
+    // The button itself still toggles it, and a choice in it still counts.
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    await userEvent.click(within(await screen.findByRole('menu')).getByRole('menuitemradio', { name: 'English' }))
+    await heading('Make it look like your shop')
+  })
+
+  it('in the tour, a press outside the ⋯ menu closes it too, and the lock still holds what it holds', async () => {
+    setMediaQuery('(prefers-reduced-motion: reduce)', true)
+    const { router } = open('/onboarding/welcome')
+    await closeWelcome()
+    await heading('你好，我是你的 AI 助手')
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    // Off the target: the menu closes, and the lock stops the press (个人生活 would be refused anyway; the heading is plain).
+    await userEvent.click(screen.getByRole('heading', { level: 1, name: '你好，我是你的 AI 助手' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(touring()).toBe('welcome-work')
+    // On the target: the menu closes and the press goes through — 工作 leads on, and the tour with it.
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
+    await heading('让它看起来像你的店')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(router.state.location.pathname).toBe('/onboarding/brand')
+    await waitFor(() => expect(touring()).toBe('brand-upload'))
   })
 
   it('the guided tour (D-57): only 发送, 返回上一步 and the ⋯ button respond; 返回上一步 plays the step again', async () => {

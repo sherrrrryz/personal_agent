@@ -33,9 +33,9 @@
     "sidebar-foreground": { "$value": "{color.tint-blue.950}" },
     "sidebar-border": { "$value": "{color.tint-blue.200}" },
     "canvas": { "$value": "{color.tint-blue.100}" },
-    "backdrop-from": { "$value": "{color.tint-blue.100}" },
-    "backdrop-via": { "$value": "{color.tint-blue.50}" },
-    "backdrop-to": { "$value": "{color.bright-blue.100}" },
+    "backdrop-from": { "$value": "{color.tint-blue.50}" },
+    "backdrop-via": { "$value": "{color.tint-blue.0}" },
+    "backdrop-to": { "$value": "{color.tint-blue.100}" },
     "texture-paws": { "$value": "{color.tint-blue.900-05}" },
     "surface-frosted": { "$value": "{color.tint-blue.0-70}" },
     "today": { "$value": "{color.bright-blue.100}" }

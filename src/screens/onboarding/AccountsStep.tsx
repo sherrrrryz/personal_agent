@@ -8,7 +8,7 @@ import { useActions } from '@/runtime'
 
 import { ConnectorList } from './ConnectorList'
 import { useGuide } from './guide-steps'
-import { afterOnboarding, onboardingPaths, settingsPaths, useReentry } from './paths'
+import { afterOnboarding, settingsPaths, useReentry } from './paths'
 
 /**
  * `onboarding.accounts` — step 3 (D-30): the accounts the confirmed modules
@@ -21,7 +21,7 @@ export function AccountsStep() {
   const t = useT('onboarding')
   const navigate = useNavigate()
   const actions = useActions()
-  const { reentry, to } = useReentry()
+  const { reentry } = useReentry()
 
   // The tour's 返回 from the shell's first step comes back here to 完成 (D-60): nothing on this
   // step needs putting back, but the guide waits for a rewinder from the page it returns to.
@@ -41,12 +41,9 @@ export function AccountsStep() {
     <Page title={t('accounts.title')} description={t('accounts.description')} width="wide">
       <ConnectorList variant="onboarding" />
       <Inline gap="sm">
-        {/* The guided tour's last step points here (D-59). */}
+        {/* The guided tour's last step points here (D-59). Back is the corner's 返回上一步 (D-57 as amended 2026-11-29). */}
         <Button onClick={finish} data-guide="accounts-finish">
           {t('accounts.finish')}
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(to(onboardingPaths.modules))}>
-          {t('action.back')}
         </Button>
       </Inline>
     </Page>

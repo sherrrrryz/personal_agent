@@ -1,3 +1,4 @@
+import { CheckIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 import { FieldContent, FieldDescription, FieldLabel, FieldTitle, Field as KitField } from '@/components/ui/field'
@@ -30,6 +31,14 @@ export type RadioGroupProps<Value extends string = string> = {
   name?: string
   /** Options side by side, as many to a row (D-66: the nine shop colours, three a row). Unset: one a row. */
   columns?: 2 | 3
+  /**
+   * How the chosen option is marked. `dot` (default): the kit's radio circle at the row's start.
+   * `check` (D-66 as amended 2026-11-29): no circle — the kit's chosen-card look (its border and
+   * fill) and a check mark at the row's end. The radio is still there, visually hidden (in an
+   * `sr-only` wrapper), so the
+   * group keeps its role, its arrow keys and its checked state; the card shows its focus ring.
+   */
+  indicator?: 'dot' | 'check'
 }
 
 // The option rows, `columns` to a row; the kit's grid keeps its gap.
@@ -44,6 +53,7 @@ export function RadioGroup<Value extends string = string>({
   onValueChange,
   disabled,
   columns,
+  indicator = 'dot',
   ...rest
 }: RadioGroupProps<Value>) {
   const id = useId()
@@ -70,13 +80,26 @@ export function RadioGroup<Value extends string = string>({
           return (
             <FieldLabel key={option.value} className={choiceRow}>
               <KitField orientation="horizontal" data-disabled={disabled || option.disabled || undefined}>
-                <RadioGroupItem
-                  value={option.value}
-                  disabled={option.disabled}
-                  aria-labelledby={`${id}-${index}-title`}
-                  aria-describedby={optionDescriptionId}
-                  className={choiceHitBox}
-                />
+                {indicator === 'check' ? (
+                  // Out of sight in a wrapper of its own: `sr-only` on the kit item loses to its `relative` and
+                  // `size-4`, which would leave an empty circle's room at the row's start (UI-PITFALLS § 5).
+                  <span className="sr-only">
+                    <RadioGroupItem
+                      value={option.value}
+                      disabled={option.disabled}
+                      aria-labelledby={`${id}-${index}-title`}
+                      aria-describedby={optionDescriptionId}
+                    />
+                  </span>
+                ) : (
+                  <RadioGroupItem
+                    value={option.value}
+                    disabled={option.disabled}
+                    aria-labelledby={`${id}-${index}-title`}
+                    aria-describedby={optionDescriptionId}
+                    className={choiceHitBox}
+                  />
+                )}
                 <FieldContent>
                   <FieldTitle id={`${id}-${index}-title`} className="wrap-anywhere">
                     {option.label}
@@ -85,6 +108,14 @@ export function RadioGroup<Value extends string = string>({
                     <FieldDescription id={optionDescriptionId}>{option.description}</FieldDescription>
                   )}
                 </FieldContent>
+                {/* Shape as well as the card's tint (hard rule 13); the radio's checked state says it to a reader. */}
+                {indicator === 'check' && (
+                  <CheckIcon
+                    aria-hidden="true"
+                    data-radio-check=""
+                    className="invisible size-4 shrink-0 self-center group-has-data-checked/field-label:visible"
+                  />
+                )}
               </KitField>
             </FieldLabel>
           )

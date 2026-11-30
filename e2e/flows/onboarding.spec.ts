@@ -628,7 +628,8 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
     const primary = () => page.getByRole('button', { name: '下一步' }).evaluate((button) => getComputedStyle(button).backgroundColor)
     const stock = await primary()
-    await page.getByRole('radio', { name: '橙' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: '橙' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'orange')
     await expect.poll(primary).not.toBe(stock)
     await expect(page.locator('[data-guide-tip="brand-next"]')).toBeVisible()
@@ -762,7 +763,8 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
   }
 })
 
-// At 1440: at 1024 the English 返回上一步 (Back a step) covers 发送 on step 1 — a defect of D-57's corner, listed, not this flow's.
+// At 1440. (At 1024 the English 返回上一步, Back a step, used to cover 发送 on step 1; since D-57's amendment of
+// 2026-11-29 the bottom bar keeps the corner's width clear on both sides.)
 test('onboarding — w1440-100-dark-en: the tour over the shell in English and dark, with reduced motion (D-60)', async ({ browser }) => {
   test.setTimeout(300_000)
   const { context, page } = await openCell(browser, { width: 1440, theme: 'dark', locale: 'en' }, '/', { reducedMotion: true })
@@ -779,7 +781,8 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await tipThen('welcome-work', '[data-guide="welcome-work"]')
     await tipThen('brand-upload', '[data-guide="brand-upload"]')
     await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
-    await page.getByRole('radio', { name: 'Blue' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: 'Blue' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'blue')
     await shot(page, '0-brand-step-dark-en')
     await tipThen('brand-next', '[data-guide="brand-next"]')
@@ -852,7 +855,8 @@ test('onboarding — w1440-100: a reload mid-tour picks the tour up on the page 
     await expect(page.locator('[data-brand-logo]')).toHaveCount(0)
     await tipThen('brand-upload', '[data-guide="brand-upload"]')
     await expect(tip('brand-colour')).toBeVisible()
-    await page.getByRole('radio', { name: '蓝' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: '蓝' }).click()
     await tipThen('brand-next', '[data-guide="brand-next"]')
     // The interview, two answers in: it starts over, and the tour at its first answer.
     await tipThen('answer-1', '[data-guide="send"] button[type="submit"]')

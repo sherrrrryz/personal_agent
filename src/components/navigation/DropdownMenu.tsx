@@ -20,6 +20,12 @@ export type DropdownMenuProps = {
   side?: 'bottom' | 'top'
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * `true` (default, the kit's): while open, the rest of the page takes no pointer input — a press
+   * outside only closes the menu. `false`: a press outside closes it and still reaches what was
+   * pressed (onboarding's ⋯ button, D-54 as amended 2026-11-29).
+   */
+  modal?: boolean
   /** `DropdownMenuItem`, `DropdownMenuGroup`, `DropdownMenuRadioGroup`, `DropdownMenuSeparator`. */
   children: ReactNode
 }
@@ -31,9 +37,9 @@ export type DropdownMenuProps = {
 const contentClass = 'surface-frosted w-auto max-w-(--available-width)'
 
 /** A list of actions or choices that opens from a button. */
-export function DropdownMenu({ trigger, align = 'start', side = 'bottom', open, onOpenChange, children }: DropdownMenuProps) {
+export function DropdownMenu({ trigger, align = 'start', side = 'bottom', open, onOpenChange, modal, children }: DropdownMenuProps) {
   return (
-    <KitDropdownMenu open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
+    <KitDropdownMenu open={open} modal={modal} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
       <DropdownMenuTrigger render={trigger} />
       <DropdownMenuContent align={align} side={side} className={contentClass}>
         {children}

@@ -494,17 +494,20 @@ function GuideTip({
 }
 
 /**
- * 返回上一步 (D-57): while the tour runs, at the bottom end corner beside the ⋯
- * button and frosted like it. It takes her back one step, which plays again;
- * from the first step, back to the welcome.
+ * 返回上一步 (D-57): at the bottom end corner beside the ⋯ button and frosted
+ * like it — onboarding's one way back (D-57 as amended 2026-11-29). While the
+ * tour runs it takes her back one step, which plays again; from the first
+ * step, back to the welcome. Otherwise it does `fallback` (the step before);
+ * with neither, there is no button.
  */
-export function GuideBack() {
+export function GuideBack({ fallback }: { fallback?: (() => void) | null }) {
   const t = useT('onboarding')
   const { step, back } = useGuide()
-  if (!step) return null
+  const onBack = step ? back : fallback
+  if (!onBack) return null
   return (
     <div {...guideFree} className="surface-frosted pointer-events-auto rounded-full bg-background p-1 ring-1 ring-foreground/10">
-      <Button variant="ghost" onClick={back}>
+      <Button variant="ghost" onClick={onBack}>
         <Undo2Icon aria-hidden="true" />
         {t('guide.back')}
       </Button>

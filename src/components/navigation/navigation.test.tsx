@@ -354,6 +354,24 @@ describe('DropdownMenu', () => {
     )
   }
 
+  it('modal={false} (D-54 amended): a press outside closes it and still reaches what it landed on', async () => {
+    const onPress = vi.fn()
+    render(
+      <>
+        <DropdownMenu modal={false} trigger={<Button variant="secondary">语言和外观</Button>}>
+          <DropdownMenuItem>修改时间</DropdownMenuItem>
+        </DropdownMenu>
+        <Button onClick={onPress}>选择文件</Button>
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    // The page behind is not hidden from a reader while it is open.
+    await userEvent.click(screen.getByRole('button', { name: '选择文件' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  })
+
   it('opens from our button; items are at the target minimum and wrap; groups are named', async () => {
     render(<Example />)
     const trigger = screen.getByRole('button', { name: '预约操作' })

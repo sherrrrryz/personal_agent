@@ -280,8 +280,9 @@ few roles change.
   - **Light:** sidebar accent 100 with text 800. The grounds take the tint
     step the base theme takes from warm (background, cards and popovers 0,
     text 950, secondary · muted · accent · canvas 100, border and input 200,
-    sidebar 50, muted text 500); the onboarding backdrop runs tint 100 →
-    tint 50 → bright 100; the frosted bars are tint 0-70, the paws tint
+    sidebar 50, muted text 500); the onboarding backdrop runs tint 50 →
+    tint 0 → tint 100 (lightened 2026-11-29, owner: "改颜色之后背景的颜色还是有点重，再轻一点";
+    it ran tint 100 → tint 50 → bright 100); the frosted bars are tint 0-70, the paws tint
     900-05. Today's row is bright 100 — the palette's own pale colour in place
     of D-65's pale yellow (still yellow under 黄 and 默认).
   - **Dark:** sidebar accent 900 with text 100. Grounds: background and
