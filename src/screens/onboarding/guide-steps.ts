@@ -151,7 +151,8 @@ const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
  * the topic page's summary. Then 预约 (D-65): its page explained, the
  * suggestion that asks for tomorrow's confirmations, 接受 on the drafted
  * emails, 设为长期 and 创建 once the AI has said what it sent, and the new
- * 预约确认 page; there the tour holds, the lock still on.
+ * 预约确认 page, whose 完成 ends the tour (D-69): the owner's words open, and once
+ * they close she explores freely.
  */
 export const guideSteps: GuideStep[] = [
   // The start (D-66): 工作 on the welcome step, then the brand step — 上传, a colour (any of them), 下一步.
@@ -343,7 +344,8 @@ export const guideSteps: GuideStep[] = [
     sharp: ['chat'],
     persistence: 'confirming',
   },
-  // 创建 lands on 预约确认's page (D-65 (7)): confetti, and what the new feature holds.
+  // 创建 lands on 预约确认's page (D-65 (7)): confetti, and what the new feature holds. The tour's last
+  // step (D-69): its tip holds 完成 in place of 继续, which ends the tour and opens the owner's words.
   {
     id: 'confirmations-page',
     path: confirmationsPage,
@@ -354,9 +356,6 @@ export const guideSteps: GuideStep[] = [
     side: 'bottom',
     sharp: ['main'],
   },
-  // The tour pauses with the lock on, 预约确认 in view: what she may do next is the owner's to say
-  // (D-60, D-63, D-64, D-65). The next part of the tour replaces this step.
-  { id: 'confirmations-hold', path: confirmationsPage, kind: 'hold', target: '', say: 'guide.continue', side: 'bottom', sharp: ['main'] },
 ]
 
 /**

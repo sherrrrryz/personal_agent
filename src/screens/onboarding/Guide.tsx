@@ -21,6 +21,7 @@ import {
   type GuideRewindTo,
   type GuideStep,
 } from './guide-steps'
+import { TourEndDialog } from './TourEndDialog'
 
 // Every way of using the page with the pointer or the keys. Tab and Shift+Tab still move focus.
 const lockedEvents = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'keydown'] as const
@@ -274,6 +275,13 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [step, navigate, runtime])
   useGuideBlur(step?.sharp, step?.blur === true)
   const proceed = useCallback(() => setIndex((at) => (at === null ? null : at + 1)), [])
+  // 完成 on the last step (D-69): the tour is over — no lock, nothing held away, no place kept — and the
+  // owner's words open over the page. Held in memory only, so a reload brings back neither.
+  const [ended, setEnded] = useState(false)
+  const finish = useCallback(() => {
+    setIndex(null)
+    setEnded(true)
+  }, [])
 
   // The lock. Listening on the window, in the capture phase, it sees every event before the page does.
   const current = useRef(step)
@@ -331,7 +339,8 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     <GuideContext value={guide}>
       <ShellTourContext value={shellTour}>
         {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-        <GuideTip step={step} onContinue={proceed} onBack={back} onReady={onReady} />
+        <GuideTip step={step} onContinue={proceed} onFinish={finish} onBack={back} onReady={onReady} />
+        <TourEndDialog open={ended} onClose={() => setEnded(false)} />
         {children}
       </ShellTourContext>
     </GuideContext>
@@ -410,17 +419,20 @@ export function PointingTip({
  * On the shell (D-60) the tip holds buttons under the words: 返回, which goes
  * back one step as 返回上一步 does (from the first shell step, to 完成 on
  * onboarding's step 3), and on a `continue` step 继续, which takes focus when
- * the tip appears. Both are described by the live region. A `hold` step shows
- * nothing.
+ * the tip appears — on the tour's last step 完成, which ends it (D-69). Both
+ * are described by the live region. A `hold` step shows nothing.
  */
 function GuideTip({
   step,
   onContinue,
+  onFinish,
   onBack,
   onReady,
 }: {
   step: GuideStep | null
   onContinue: () => void
+  /** 完成, in place of 继续 on the tour's last step (D-69). */
+  onFinish: () => void
   onBack: () => void
   /** The step's target is ready and its tip is up. */
   onReady: () => void
@@ -451,6 +463,7 @@ function GuideTip({
   }, [ready, onReady])
 
   const kind = step?.kind ?? 'click'
+  const last = step !== null && step === guideSteps.at(-1)
   const words = step && ready && kind !== 'hold' ? t(step.say) : ''
   return (
     <>
@@ -480,8 +493,8 @@ function GuideTip({
               </div>
               {kind === 'continue' && (
                 <div className="rounded-lg bg-background text-foreground">
-                  <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
-                    {t('guide.proceed')}
+                  <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={last ? onFinish : onContinue}>
+                    {t(last ? 'guide.done' : 'guide.proceed')}
                   </Button>
                 </div>
               )}

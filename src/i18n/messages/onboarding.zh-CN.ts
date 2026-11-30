@@ -69,6 +69,7 @@ const messages: Translation<typeof en> = {
   'guide.finish': '点「完成」，进入你的工作台。',
   'guide.proceed': '继续',
   'guide.return': '返回',
+  'guide.done': '完成',
   'guide.shell.base': '这是侧边栏。「基础」是人人都有的功能，「话题」收着你和 AI 聊过的每件事。',
   'guide.shell.shop': '「我的店」里是你刚确认的功能。每个功能背后都有一个流程，按时自动运行、更新页面。',
   'guide.shell.chat': '每个页面底部都有对话框。想问什么、想让 AI 做什么、想改功能和流程，打字告诉它就行。',
@@ -91,6 +92,9 @@ const messages: Translation<typeof en> = {
   'guide.appointments.accept': '邮件发出后不能撤回，所以 AI 先拟好、等你同意。看过收件人和内容，点「接受」才会发送。',
   'guide.appointments.persist': '这件事每晚都要做。点「设为长期」，把它变成一个长期功能。',
   'guide.appointments.create': '名称和所属功能已经填好，点「创建」。',
+  'guide.end.title': '引导结束',
+  'guide.end.body': '感谢体验，接下来你可以自由体验。我大概使用16小时跟ai对话搭了这个原型，没有在figma上画过稿子。还是有很多逻辑并没有时间细化，ui也没什么时间优化，只能大概提供一个设想。',
+  'guide.end.close': '自由体验',
   'guide.confirmations.page': '这是新建的「预约确认」，刚发出的 4 封邮件都在这里，顾客回复后由「待确认」变成「已确认」。以后每晚 19:00 它自动给第二天有预约的顾客发确认，两小时没回复的交给你决定。',
 
   'profession.title': '先聊聊你的工作',

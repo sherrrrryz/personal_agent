@@ -289,7 +289,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only things that respond. 功能设置 is a `click` step: its tip holds 返回
   only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
-  the lock still on — since D-65 on 预约确认's page (`confirmations-hold`); the next part of the tour replaces that step. On the
+  the lock still on — on 预约确认's page since D-65, until D-69 ended the tour there instead (**The tour's end** below). On the
   steps whose tip is on the window's workflow canvas, the canvas still
   answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
@@ -379,7 +379,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   part finishes while she is there). Words are drafts (`guide.topics.*`).
   Since D-65 the 预约 block replaces its hold.
 - **The 预约 block** (D-65; owner: "在话题引导完成后，要引导用户点击预约板块，点击后显示一个引导气泡解释预约板块的内容，点击完气泡上的继续后，引导用户点击明天有哪些预约？帮我给顾客发确认。…引导用户确认后，再引导用户点击设为长期，引导用户点击创建。然后此时自动跳到预约确认栏（不跳到工作流）。…这里也需要一个引导气泡来解释新增的模块。"):
-  after the topic page's summary, seven steps and a hold: **预约**
+  after the topic page's summary, seven steps (the hold that followed them is gone since D-69): **预约**
   (`appointments-nav`, the sidebar sharp; its link in 我的店); **the page**
   (`appointments-page`, `continue`, on 按美容师排的预约, `main` sharp): the
   week by groomer, the portraits, today tinted; **the suggestion**
@@ -395,9 +395,25 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   switch with it), so 返回 finds it shut or open as it was; 创建 lands on
   **预约确认's page** (`confirmations-page`, `continue`, `celebrate`:
   confetti, the block done; on 已发送的确认邮件, `main` sharp): the emails just
-  sent, each 待确认; then the hold (`confirmations-hold`). 返回 from the page
+  sent, each 待确认. 返回 from the page
   goes back to 预约 with the confirmation open and nothing created. Words
   are drafts (`guide.appointments.*`, `guide.confirmations.page`).
+- **The tour's end** (D-69; owner: "在引导的最后一步把继续按钮改成完成。点击完成后会跳出一个弹窗，放我对观看人的话……用户关掉弹窗后所有按钮都可以自由点击。"):
+  预约确认's page is the tour's last step (the hold after it is gone). Its
+  tip holds 返回 and, in place of 继续, **完成** (`guide.done`; whichever
+  step is last in `guideSteps` gets it — the same button, focused when the
+  tip appears, described by the live region). 完成 ends the tour at once —
+  no step, so no lock, nothing inert or blurred, no `ShellTour`, nothing
+  kept in `pa.tour` — and opens **`TourEndDialog`**: our `Dialog`, default
+  size, titled 引导结束 / Tour complete, its description the owner's words
+  to whoever is trying the prototype, word for word (`guide.end.body`;
+  English translated for meaning), one button **自由体验** / Explore freely (the title and the button confirmed by the owner, D-69).
+  Every way of closing it (the button, the kit's 关闭, Escape, a press on
+  the scrim) just closes it: she explores freely, focus on the page's
+  heading (`returnFocus`: 完成, which opened it, is gone). Whether it is open is
+  held in memory only, and a reload does not restart the shell's part of the
+  tour (D-66 (9)), so after a reload neither the tour nor the dialog comes
+  back. The `hold` kind stays in `GuideStep` for a later part; no step uses it.
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能
