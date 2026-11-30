@@ -117,7 +117,7 @@ history of this file.
 | ~~Primitive~~ | ~~`color.neutral.0 … 950`~~ | shadcn/ui's neutral ramp, OKLCH, chroma 0 — **replaced by `color.warm` (D-50)**; its values are the Stock column of § Changed from stock |
 | Primitive | `color.warm.0 … 950` — twelve steps | The warm ramp (D-50): the neutral ramp's lightness with chroma 0.004–0.016 toward amber; every role that was a neutral step points here (§ Changed from stock) |
 | Primitive | `color.white-alpha.10`, `.15` | White at 10% and 15%: the stock dark theme's borders |
-| Primitive | `color.warm-alpha.0-70` · `color.warm-alpha.900-70` (D-50; were `white-alpha.70` · `neutral-900-alpha.70`) · `color.black-alpha.10`, `.40` · `blur.sm` (8px), `blur.md` (12px) | The frosted surface (D-47, § Frosted surface). The blur steps are named after Tailwind's blur scale; fixed unit by the allowlist (`RESPONSIVE.md` § Unit policy) |
+| Primitive | `color.warm-alpha.0-85` · `color.warm-alpha.900-85` (D-75; were `.0-70` · `.900-70`, D-50, and before them `white-alpha.70` · `neutral-900-alpha.70`) · `color.black-alpha.10`, `.40` · `blur.sm` (8px), `blur.xl` (24px; D-75, was `blur.md`, 12px) | The frosted surface (D-47, § Frosted surface). The blur steps are named after Tailwind's blur scale; fixed unit by the allowlist (`RESPONSIVE.md` § Unit policy) |
 | Primitive | `color.red.400`, `.600` · `color.blue.700` | The stock theme's `destructive` (dark, light) and its dark `sidebar-primary`; named after Tailwind's scales |
 | Primitive | `color.system.highlight` | The CSS system colour `Highlight`, a string token |
 | Primitive | `border.width.2` (2px) | A step of Tailwind's shipped border-width scale |
@@ -175,15 +175,23 @@ holds any of it.
 
 | Token (semantic) | Light → primitive | Dark → primitive | CSS | What it is |
 | --- | --- | --- | --- | --- |
-| `color.surface-frosted` | `color.warm-alpha.0-70` | `color.warm-alpha.900-70` | `--surface-frosted` | The surface's background. Dark is the stock raised surface (`card`, `popover`) let through, not the page colour: raised surfaces get lighter |
+| `color.surface-frosted` | `color.warm-alpha.0-85` | `color.warm-alpha.900-85` | `--surface-frosted` | The surface's background. Dark is the stock raised surface (`card`, `popover`) let through, not the page colour: raised surfaces get lighter |
 | `color.surface-frosted-shadow` | `color.black-alpha.10` | `color.black-alpha.40` | `--surface-frosted-shadow` | Colour of the small shadow |
-| `surface.frosted.blur` | `blur.md` (12px) | — (no mode) | `--surface-frosted-blur` | Radius of the backdrop blur |
+| `surface.frosted.blur` | `blur.xl` (24px) | — (no mode) | `--surface-frosted-blur` | Radius of the backdrop blur |
 | `surface.frosted.shadow.blur` | `blur.sm` (8px) | — (no mode) | `--surface-frosted-shadow-blur` | Blur radius of the shadow; it has no offset, so it reads the same under the top bar and above the bottom one |
 
-- **Stronger or weaker:** more see-through = a lower opacity step for
-  `color.surface-frosted` (add the primitive, e.g. `color.white-alpha.60`,
-  point the role at it in both mode files); more blur = point
-  `surface.frosted.blur` at a larger `blur.*` step.
+- **How dense (D-75):** 85 % with a 24 px blur, so text beneath the surface
+  is a soft patch of colour, never legible (owner: "浮窗和弹窗的模糊有点不够多，或者透明度有点太低，所以阅读有点影响";
+  D-47's first values, 70 % and 12 px, let it show through). Every palette
+  carries its own step at that opacity (§ Brand palettes), so a change of
+  opacity is a change of the 18 aliases — stock light and dark, and both
+  modes of each of the eight palettes — and of their primitives; a test
+  pins them all at one value. More see-through = a lower step (add the
+  primitives, re-point the aliases, delete the old steps); more or less blur
+  = point `surface.frosted.blur` at another `blur.*` step of Tailwind's scale.
+- **The dialog scrim is the kit's** (`bg-black/10`, `backdrop-blur-xs`, in
+  `src/components/ui/`, D-06) and is not a token: what keeps the page's text
+  out of a dialog's is the dialog's own frosted surface (D-75 checked it).
 - **The class:** `surface-frosted` in `src/index.css`, the only reader of the
   three tokens (`src/test/tokens.test.ts` pins that). It is **unlayered**, so
   it replaces a kit surface's own `bg-popover` and `shadow-*` from our wrapper
@@ -260,7 +268,7 @@ few roles change.
   chroma at the palette's hue (0.006 at 0 up to 0.03 at 400–500, capped at
   90 % of the sRGB edge — so near white red, blue and purple are almost
   neutral, and the tint shows in the sidebar, the canvas and the muted
-  grounds). Steps 0-70, 900-70, 0-06 and 900-05 are 0 and 900 at that
+  grounds). Steps 0-85, 900-85 (D-75; were 0-70, 900-70), 0-06 and 900-05 are 0 and 900 at that
   opacity, as `color.warm-alpha` has them, for the frosted bars and the paw
   texture.
 - **A palette** is a pair of files on the semantic tier,
@@ -287,14 +295,14 @@ few roles change.
     text 950, secondary · muted · accent · canvas 100, border and input 200,
     sidebar 50, muted text 500); the onboarding backdrop runs tint 50 →
     tint 0 → tint 100 (lightened 2026-11-29, owner: "改颜色之后背景的颜色还是有点重，再轻一点";
-    it ran tint 100 → tint 50 → bright 100); the frosted bars are tint 0-70, the paws tint
+    it ran tint 100 → tint 50 → bright 100); the frosted bars are tint 0-85, the paws tint
     900-05. Today's row is bright 100 — the palette's own pale colour in place
     of D-65's pale yellow (still yellow under 黄 and 默认).
   - **Dark:** sidebar accent 900 with text 100. Grounds: background and
     canvas tint 950, cards, popovers and sidebar 900, secondary · muted ·
     accent 800, text 50, muted text 400; borders and inputs keep the base's
     white at 10 % and 15 %; backdrop tint 900 → 950 → 900; frosted bars tint
-    900-70, paws tint 0-06; today's row bright 950.
+    900-85, paws tint 0-06; today's row bright 950.
 - **CSS:** the build emits, after `.dark`, `[data-brand="<name>"] { … }` and
   `.dark[data-brand="<name>"], .dark [data-brand="<name>"] { … }` for each
   palette, plus `stock`, which puts back the base values of the 37 roles.

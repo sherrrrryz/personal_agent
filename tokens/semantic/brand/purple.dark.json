@@ -37,7 +37,7 @@
     "backdrop-via": { "$value": "{color.tint-purple.950}" },
     "backdrop-to": { "$value": "{color.tint-purple.900}" },
     "texture-paws": { "$value": "{color.tint-purple.0-06}" },
-    "surface-frosted": { "$value": "{color.tint-purple.900-70}" },
+    "surface-frosted": { "$value": "{color.tint-purple.900-85}" },
     "today": { "$value": "{color.bright-purple.950}" }
   }
 }

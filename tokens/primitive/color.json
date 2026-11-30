@@ -49,7 +49,7 @@
     },
     "tint-red": {
       "$type": "color",
-      "$description": "The neutral ramp tinted red (D-66, 红; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “red”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted red (D-66, 红; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “red”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 22] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.007, 22] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.014, 22] } },
@@ -59,8 +59,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 22] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 22] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 22] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 22], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 22], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 22], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 22], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 22], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 22], "alpha": 0.05 } }
     },
@@ -79,7 +79,7 @@
     },
     "tint-orange": {
       "$type": "color",
-      "$description": "The neutral ramp tinted orange (D-66, 橙; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “orange”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted orange (D-66, 橙; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “orange”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.003, 55] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.008, 55] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.017, 55] } },
@@ -89,8 +89,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 55] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 55] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 55] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.003, 55], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 55], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.003, 55], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 55], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.003, 55], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 55], "alpha": 0.05 } }
     },
@@ -109,7 +109,7 @@
     },
     "tint-yellow": {
       "$type": "color",
-      "$description": "The neutral ramp tinted yellow (D-66, 黄; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “yellow”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted yellow (D-66, 黄; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “yellow”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 92] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.012, 92] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.02, 92] } },
@@ -119,8 +119,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 92] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 92] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 92] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 92], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 92], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 92], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 92], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 92], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 92], "alpha": 0.05 } }
     },
@@ -139,7 +139,7 @@
     },
     "tint-green": {
       "$type": "color",
-      "$description": "The neutral ramp tinted green (D-66, 绿; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “green”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted green (D-66, 绿; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “green”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 150] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.012, 150] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.02, 150] } },
@@ -149,8 +149,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 150] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 150] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 150] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 150], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 150], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 150], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 150], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.006, 150], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 150], "alpha": 0.05 } }
     },
@@ -169,7 +169,7 @@
     },
     "tint-cyan": {
       "$type": "color",
-      "$description": "The neutral ramp tinted cyan (D-66, 青; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “cyan”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted cyan (D-66, 青; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “cyan”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.005, 205] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.012, 205] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.02, 205] } },
@@ -179,8 +179,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 205] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 205] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 205] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.005, 205], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 205], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.005, 205], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 205], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.005, 205], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 205], "alpha": 0.05 } }
     },
@@ -199,7 +199,7 @@
     },
     "tint-blue": {
       "$type": "color",
-      "$description": "The neutral ramp tinted blue (D-66, 蓝; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “blue”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted blue (D-66, 蓝; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “blue”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 245] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.007, 245] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.015, 245] } },
@@ -209,8 +209,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 245] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 245] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 245] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 245], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 245], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 245], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 245], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 245], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 245], "alpha": 0.05 } }
     },
@@ -229,7 +229,7 @@
     },
     "tint-purple": {
       "$type": "color",
-      "$description": "The neutral ramp tinted purple (D-66, 紫; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “purple”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted purple (D-66, 紫; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “purple”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 300] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.007, 300] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.016, 300] } },
@@ -239,8 +239,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 300] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 300] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 300] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 300], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 300], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 300], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 300], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 300], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 300], "alpha": 0.05 } }
     },
@@ -259,7 +259,7 @@
     },
     "tint-pink": {
       "$type": "color",
-      "$description": "The neutral ramp tinted pink (D-66, 粉; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “pink”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-70, 900-70, 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
+      "$description": "The neutral ramp tinted pink (D-66, 粉; owner: “底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮”): the surfaces, text and borders of brand palette “pink”. Same lightness as color.warm step for step (only the steps the palettes use), a faint chroma at the palette's hue (capped at 90 % of the sRGB edge). The steps 0-85, 900-85 (0-70, 900-70 until D-75), 0-06 and 900-05 are steps 0 and 900 at that opacity, as color.warm-alpha has them: the frosted surface and the paw texture.",
       "0": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 355] } },
       "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.007, 355] } },
       "100": { "$value": { "colorSpace": "oklch", "components": [0.968, 0.016, 355] } },
@@ -269,8 +269,8 @@
       "800": { "$value": { "colorSpace": "oklch", "components": [0.269, 0.02, 355] } },
       "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 355] } },
       "950": { "$value": { "colorSpace": "oklch", "components": [0.145, 0.014, 355] } },
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 355], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 355], "alpha": 0.7 } },
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 355], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 355], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.002, 355], "alpha": 0.06 } },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.018, 355], "alpha": 0.05 } }
     },
@@ -282,9 +282,9 @@
     },
     "warm-alpha": {
       "$type": "color",
-      "$description": "Warm steps at an opacity (D-50): the frosted surface over the warm canvas. Named by the warm step and the opacity in percent.",
-      "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.7 } },
+      "$description": "Warm steps at an opacity (D-50): the frosted surface over the warm canvas — 85 % since D-75 (was 70 %). Named by the warm step and the opacity in percent.",
+      "0-85": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.85 } },
+      "900-85": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.85 } },
       "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.06 }, "$description": "The faint paw-print texture on the dark canvas (D-67, owner: “按方案做”)." },
       "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.05 }, "$description": "The faint paw-print texture on the light canvas (D-67)." }
     },

@@ -64,8 +64,8 @@
       "$description": "The colour of the faint paw-print texture behind empty states (D-67): a warm near-black at 5 %, so it barely shows. Used only by the `surface-paws` class in src/index.css."
     },
     "surface-frosted": {
-      "$value": "{color.warm-alpha.0-70}",
-      "$description": "Background of a surface of ours that floats or sticks over scrolling content (D-47): translucent, drawn with the backdrop blur surface.frosted.blur. Its text is the role the surface already carries (foreground, popover-foreground). Used only by the `surface-frosted` class in src/index.css."
+      "$value": "{color.warm-alpha.0-85}",
+      "$description": "Background of a surface of ours that floats or sticks over scrolling content (D-47): translucent (85 % since D-75, was 70 %: text beneath must not show through), drawn with the backdrop blur surface.frosted.blur. Its text is the role the surface already carries (foreground, popover-foreground). Used only by the `surface-frosted` class in src/index.css."
     },
     "surface-frosted-shadow": {
       "$value": "{color.black-alpha.10}",

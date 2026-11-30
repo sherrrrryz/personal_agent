@@ -27,8 +27,8 @@ Design tokens in the W3C DTCG JSON format (2025.10). Rules:
 ```text
 tokens/
   primitive/   raw values, named for what they are; no alias, no mode
-    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.bright-red … bright-pink .100–.950 · color.tint-red … tint-pink .0–.950 (D-66) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70, .0-06, .900-05 (D-67) · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
-    dimension.json   border.width.2 · blur.sm, .md · radius.lg · breakpoint.md, .lg
+    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.bright-red … bright-pink .100–.950 · color.tint-red … tint-pink .0–.950 (D-66) · color.white-alpha.10, .15 · color.warm-alpha.0-85, .900-85 (D-75; were .0-70, .900-70), .0-06, .900-05 (D-67) · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
+    dimension.json   border.width.2 · blur.sm, .xl (D-75; was .md) · radius.lg · breakpoint.md, .lg
     font.json        font.stack.sans
     motion.json      duration.120, .300, .500, .1000, .1200 (ms)
     texture.json     texture.paw.tile (a CSS url(), string; D-67)

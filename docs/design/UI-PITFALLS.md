@@ -58,6 +58,7 @@ platform/version it was observed.>
 | A conversation gets taller and taller by itself after she sends a message, or an answer is cut at its beginning | [§5](#5-ui-kit) |
 | Cells that should line up across columns are staggered | [§2](#2-layout-and-reflow) |
 | A line of a kit part ends in an ellipsis although our class says it may wrap | [§5](#5-ui-kit) |
+| The text under a floating bar or a dialog shows through it and gets in the way of reading | [§4](#4-elevation-and-blur) |
 | A test of the built CSS says a utility has no rule, and the rule is there | [§6](#6-token-pipeline) |
 | A page title has a grey box round it after a dialog closes or the screen changes | [§5](#5-ui-kit) |
 | `axe` reports content outside landmarks while an icon button has the keyboard focus | [§5](#5-ui-kit) |
@@ -177,6 +178,12 @@ colour — the harness's forced-colours pass checks that). Seen in the C7
 passes run, task 1; a fix would be a restyle of kit controls, which D-43 rules out.
 
 ## 4. Elevation and blur
+
+### The text under a floating bar or a dialog shows through it and gets in the way of reading
+
+**Rule:** change the density in the token source only — `color.surface-frosted` (in every palette, light and dark) and `surface.frosted.blur` — never with a class or an opacity on one surface; D-75 set them at 85 % and 24 px.
+
+A backdrop blur smaller than the text's stroke spacing (D-47's 12 px over 14 px text) leaves each line as a readable grey band, and at 70 % that band is strong enough to sit under the surface's own words — the owner saw it on the onboarding composer, the welcome and end-of-tour dialogs and the shell's header (Chromium, 2026-11-30). The dialog scrim is not the cause and is the kit's: the dialog's own surface is what hides the page. Each brand palette (D-66) has its own step at that opacity, so changing only the stock alias leaves the shop's colour looking as before.
 
 ## 5. UI kit
 

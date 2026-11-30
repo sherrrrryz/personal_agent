@@ -139,11 +139,21 @@ describe('stock theme (D-43)', () => {
       for (const mode of ['light', 'dark'] as const)
         expect(resolveRawColor(`color.${role}`, mode, tokens).alpha, `color.${role} (${mode}) is translucent`).toBeLessThan(1)
     const alias = (path: string) => semantic.find((token) => token.path === path)?.value
-    expect(alias('surface.frosted.blur')).toBe('{blur.md}')
+    expect(alias('surface.frosted.blur')).toBe('{blur.xl}')
     expect(alias('surface.frosted.shadow.blur')).toBe('{blur.sm}')
     // One place for the look: the class in src/index.css reads all four, and nothing else in src/ does.
     for (const name of ['--surface-frosted)', '--surface-frosted-shadow)', '--surface-frosted-blur)', '--surface-frosted-shadow-blur)'])
       expect(indexCss.slice(indexCss.indexOf('.surface-frosted {')), name).toContain(`var(${name}`)
+  })
+
+  it('the frosted surface is dense enough that text beneath it cannot be read (D-75): 85 % in every palette and mode', () => {
+    const frosted = semantic.filter((token) => token.path === 'color.surface-frosted')
+    // The stock light and dark, and the eight brand palettes in both modes.
+    expect(frosted).toHaveLength(18)
+    for (const token of frosted) {
+      const primitive = primitiveByPath.get(aliasTarget(token.value)!)?.value as { alpha?: number }
+      expect(primitive.alpha, `${token.brand ?? 'stock'} (${token.mode})`).toBe(0.85)
+    }
   })
 
   it('every colour role holds its stock value in both modes, unless TOKENS.md § Changed from stock lists it', () => {
