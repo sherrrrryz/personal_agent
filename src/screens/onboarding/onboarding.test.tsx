@@ -212,6 +212,11 @@ describe('onboarding, the first run (B-14)', () => {
   it('a reload after onboarding opens 通知, not step 1', async () => {
     const { router } = open('/', { storage: memoryStorage({ [storageKeys.onboarded]: '1' }) })
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
+    // Nor the tour, nor its end (D-69): no tip, no lock, no dialog.
+    await heading('通知')
+    expect(document.querySelector('[data-guide-tip]')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.querySelector('[inert]')).toBeNull()
   })
 
   it('step 1 in its states: a reply arriving, a reply that failed with retry, and the long interview', async () => {
@@ -578,7 +583,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
   })
 
-  it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, the research filed under a topic (D-64), 预约 and the confirmations it sends on 接受 (D-65), and it holds there', async () => {
+  it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, the research filed under a topic (D-64), 预约 and the confirmations it sends on 接受 (D-65), and 完成 on its last step ends it (D-69)', async () => {
     const { router, runtime } = open('/onboarding/welcome')
     await throughStart()
     await interview()
@@ -906,15 +911,39 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(runtime.getState().modules.some((module) => module.id === 'profession.appointments.sub.confirmations')).toBe(false)
     await userEvent.click(within(bar).getByRole('button', { name: '创建' }))
     await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
-    await userEvent.click(proceed())
 
-    // The tour holds on 预约确认: no tip, the page sharp, the lock on — its links lead nowhere.
-    await waitFor(() => expect(document.querySelector('[data-guide-tip]')).toBeNull())
+    // The last step (D-69): 完成 in place of 继续, with the focus and the guide's words as its description.
+    const lastTip = document.querySelector<HTMLElement>('[data-guide-tip="confirmations-page"]')!
+    const done = within(lastTip).getByRole('button', { name: '完成' })
+    expect(within(lastTip).queryByRole('button', { name: '继续' })).toBeNull()
+    await waitFor(() => expect(done).toHaveFocus())
+    expect(done).toHaveAccessibleDescription(/这是新建的「预约确认」/)
+    await userEvent.click(done)
+
+    // The owner's words, word for word, in a dialog; under it the tour is over: no tip, no lock, nothing held away.
+    const end = await screen.findByRole('dialog', { name: '引导结束' })
+    expect(end).toHaveAccessibleDescription(
+      '感谢体验，接下来你可以自由体验。我大概使用16小时跟ai对话搭了这个原型，没有在figma上画过稿子。还是有很多逻辑并没有时间细化，ui也没什么时间优化，只能大概提供一个设想。',
+    )
+    expect(within(end).getByRole('button', { name: '自由体验' })).toBeInTheDocument()
+    expect(document.querySelector('[data-guide-tip]')).toBeNull()
     expect(live()).toHaveTextContent('')
-    expect(away()).toEqual(['sidebar', 'header', 'chat'])
+    await waitFor(() => expect(away()).toEqual([]))
     expect(blur()).toBe(false)
+    // Escape closes it (as do 自由体验, its close button and a press outside: TourEndDialog.test.tsx).
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // Focus lands on the page's heading (完成, which opened it, is gone), and nothing is left inert or hidden.
+    await waitFor(() => expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: '预约确认' })).toHaveFocus())
+    expect(document.querySelector('[inert], [data-guide-away], #root [aria-hidden="true"]:has(main)')).toBeNull()
+
+    // Free: a link on the page leads where it says, and the sidebar's links answer too.
     await userEvent.click(screen.getByRole('link', { name: '打开流程' }))
-    expect(router.state.location.pathname).toBe(confirmationsPath)
+    await waitFor(() => expect(router.state.location.pathname).not.toBe(confirmationsPath))
+    await userEvent.click(screen.getAllByRole('link', { name: '预约' })[0])
+    await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
+    expect(document.querySelector('[data-guide-tip]')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     // The whole walk, with version 2 built twice on the canvas's own pace.
   }, 90_000)
 

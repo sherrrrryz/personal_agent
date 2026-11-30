@@ -70,6 +70,7 @@ const messages: Translation<typeof en> = {
   'guide.finish': '账号可以现在连，也可以之后在「设置」里连。点「完成」，开始使用你的工作台。',
   'guide.proceed': '继续',
   'guide.return': '返回',
+  'guide.done': '完成',
   'guide.shell.base': '这是侧边栏。「基础」里是每个人都有的功能：通知、消息、日程、待办、邮件和文件；「话题」收着你和 AI 聊过的每件事。',
   'guide.shell.shop': '「我的店」里是 AI 按你的回答为店里生成、你刚刚确认的功能。每个功能背后都有一个流程，会按时自己运行，把结果更新到页面上。',
   'guide.shell.chat': '这是对话框，每个页面底部都有。想问什么、想让 AI 做什么，直接打字告诉它：它会就在当前页面回答，或为这件事开一个新的对话。想改功能和流程，也跟它说就行。',
@@ -92,6 +93,9 @@ const messages: Translation<typeof en> = {
   'guide.appointments.accept': '确认发出后不能撤回，所以 AI 先拟好邮件、等你同意。看过收件人和内容后，点击「接受」，AI 才会发送。',
   'guide.appointments.persist': '这件事每天晚上都要做。点击「设为长期」，把这次对话变成一个长期功能。',
   'guide.appointments.create': '名称和所属功能已经填好：「预约确认」，属于「预约」。点击「创建」。',
+  'guide.end.title': '引导结束',
+  'guide.end.body': '感谢体验，接下来你可以自由体验。我大概使用16小时跟ai对话搭了这个原型，没有在figma上画过稿子。还是有很多逻辑并没有时间细化，ui也没什么时间优化，只能大概提供一个设想。',
+  'guide.end.close': '自由体验',
   'guide.confirmations.page': '这是新建的「预约确认」。刚发出的 4 封确认邮件都在这里：还没回复的标着「待确认」，顾客确认后会变成「已确认」。以后每晚 19:00 它会自动给第二天有预约的顾客发确认，两小时没回复的会交给你决定。',
 
   'profession.title': '先聊聊你的工作',

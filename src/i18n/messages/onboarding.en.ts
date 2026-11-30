@@ -82,6 +82,7 @@ const messages = {
   // The main page (D-60): 继续, and what the guide says about each part of the shell.
   'guide.proceed': 'Continue',
   'guide.return': 'Back',
+  'guide.done': 'Done',
   'guide.shell.base':
     'This is the sidebar. Under Base are the features everyone has: notifications, messages, calendar, to-do, mail and files. Topics keeps everything you have talked over with the AI.',
   'guide.shell.shop':
@@ -112,6 +113,9 @@ const messages = {
   'guide.appointments.accept': 'A confirmation cannot be taken back once it is sent, so the AI drafts the emails first and waits for you. Once you have looked over who gets them and what they say, click Accept — only then does the AI send them.',
   'guide.appointments.persist': 'This needs doing every evening. Click Keep as a feature to turn this conversation into a standing feature.',
   'guide.appointments.create': 'The name and the feature it belongs to are filled in: Booking confirmations, under Appointments. Click Create.',
+  'guide.end.title': 'Tour complete',
+  'guide.end.body': 'Thanks for trying it out. From here on, explore freely. I built this prototype in about 16 hours of talking with AI, without drawing a single mockup in Figma. A lot of the logic has not had time to be worked out in detail, and the UI has had little time for polish, so it can only give a rough picture of the idea.',
+  'guide.end.close': 'Explore freely',
   'guide.confirmations.page': 'This is the new Booking confirmations. The 4 confirmation emails just sent are all here: those not yet answered say Awaiting reply, and turn Confirmed when the customer confirms. From now on, every evening at 19:00 it confirms the next day’s bookings on its own, and leaves anyone who has not replied within two hours for you to decide.',
 
   // Step 1 — the profession interview.

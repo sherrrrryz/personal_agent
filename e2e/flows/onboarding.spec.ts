@@ -10,7 +10,8 @@
 // in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
 // and the new 通知 page; then topics (D-64): the research typed into the bar and
 // sent, opened 全屏, played in the dedicated chat, 话题 and the topic page's
-// summary — 返回 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// summary — 返回 at every step — then 预约 and 预约确认 (D-65), whose 完成 ends the tour: the owner's words in a dialog, and once it
+// closes every button answers (D-69); after a reload `/` no longer shows onboarding, and neither the tour nor the dialog comes back.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -234,6 +235,8 @@ async function shellTour(
 /** What the steps after 功能设置 say and show (D-63), in one language. */
 type ConversationWords = {
   proceed: string
+  /** The tour's end (D-69): 完成 on the last step, and the dialog it opens. */
+  end: { done: string; title: string; close: string }
   back: string
   settings: string
   chip: string
@@ -487,8 +490,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
 
 /**
  * The 预约 block (D-65): 预约 in the sidebar, its page explained, the suggestion, 接受 on the drafted
- * emails, 设为长期 and 创建 once the AI has said what it sent, confetti and 预约确认's page; then the
- * hold. 返回 from the steps that change something plays the one before again.
+ * emails, 设为长期 and 创建 once the AI has said what it sent, confetti and 预约确认's page; then 完成,
+ * the tour's end (D-69). 返回 from the steps that change something plays the one before again.
  */
 async function appointmentsConfirmations(page: Page, words: ConversationWords, prefix: string): Promise<void> {
   const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
@@ -576,17 +579,31 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
   await expect(tip('appointments-create')).toBeVisible()
   await panel.getByRole('button', { name: words.appointments.create, exact: true }).click()
   await expect(landed).toBeVisible()
-  await landed.getByRole('button', { name: words.proceed }).click()
+  // The last step (D-69): 完成 in place of 继续.
+  await expect(landed.getByRole('button', { name: words.proceed, exact: true })).toHaveCount(0)
+  await landed.getByRole('button', { name: words.end.done, exact: true }).click()
 
-  // The tour holds (D-65): no tip, 预约确认 in view, the lock on — its link leads nowhere.
+  // The owner's words; under them the tour is over — no tip, nothing held away.
+  const end = page.getByRole('dialog', { name: words.end.title })
+  await expect(end).toBeVisible()
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
-  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
-  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
+  await expect.poll(() => away(page)).toEqual([])
+  await settle(page)
+  await shot(page, `${prefix}-tour-end`)
+  await end.getByRole('button', { name: words.end.close, exact: true }).click()
+  await expect(end).toBeHidden()
+  // Focus on the page's heading: 完成, which opened it, is gone.
+  await expect(main.locator('h1')).toBeFocused()
+
+  // Free: the page's link leads where it says, and so does the sidebar.
   const url = page.url()
   await main.locator('[data-block-key="note"] a').first().click()
-  expect(page.url()).toBe(url)
+  await expect.poll(() => page.url()).not.toBe(url)
+  await page.locator(`[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]`).click()
+  await expect(page).toHaveURL(/\/m\/profession\.appointments$/)
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
   await settle(page)
-  await shot(page, `${prefix}-confirmations-hold`)
+  await shot(page, `${prefix}-free`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
@@ -714,6 +731,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       page,
       {
       proceed: '继续',
+      end: { done: '完成', title: '引导结束', close: '自由体验' },
       back: '返回',
       settings: '功能设置',
       close: '关闭',
@@ -757,6 +775,9 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await page.reload()
     await expect(page).toHaveURL(/\/m\/notifications$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // Nor the tour, nor its end (D-69).
+    await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   } finally {
     await context.close()
   }
@@ -791,6 +812,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       page,
       {
       proceed: 'Continue',
+      end: { done: 'Done', title: 'Tour complete', close: 'Explore freely' },
       back: 'Back',
       settings: 'Feature settings',
       close: 'Close',
