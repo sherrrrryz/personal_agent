@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentType, ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/actions'
 import { compactQuery } from '@/hooks/use-mobile'
@@ -87,19 +87,29 @@ describe('Sidebar', () => {
     )
   }
 
-  it('open: a named nav of named lists, drawn as the kit draws it; a long label wraps; the current item is aria-current', async () => {
+  it('open: a named nav of named lists, drawn as the kit draws it; a label is one line, cut short; the current item is aria-current', async () => {
     const { container } = render(<Example />)
     const nav = screen.getByRole('navigation', { name: '主导航' })
     expect(within(nav).getByRole('list', { name: '基础' })).toBeInTheDocument()
     const item = within(nav).getByRole('link', { name: /通知/ })
     expect(item).toHaveAccessibleName(expect.stringMatching(/^通知\s*3$/))
-    // The kit's height as a minimum, so a label that does not fit wraps instead of being cut.
+    // The kit's height as a minimum, not a fixed height (rule 10); one line of the default size is the kit's height.
     expect(item).toHaveClass('min-h-8', 'h-auto')
     expect(item.className).not.toMatch(/-target\b/)
     expect(tokens(item).filter((token) => /^h-\d/.test(token))).toEqual([])
-    expect(within(item).getByText('通知')).toHaveClass('whitespace-normal!', 'overflow-visible!')
-    // The count is drawn by the kit's badge and stays in the item's name.
-    expect(item.parentElement!.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent('3')
+    // One line, cut short with an ellipsis (D-76): the label is the cut element, and says so to the matrix.
+    const label = within(item).getByText('通知')
+    expect(label).toHaveClass('truncate', 'min-w-0', 'flex-1')
+    expect(label).toHaveAttribute('data-matrix-allow', 'clip')
+    expect(label.className).not.toMatch(/whitespace-normal|overflow-visible|wrap-anywhere/)
+    // The count is drawn by the kit's badge, inside the button after the label — in the row's flow, so the label is
+    // cut before it instead of running under it (D-76) — hidden from assistive technology, and in the item's name.
+    const badge = item.querySelector('[data-slot="sidebar-menu-badge"]')!
+    expect(badge).toHaveTextContent('3')
+    expect(badge).toHaveAttribute('aria-hidden', 'true')
+    expect(badge.previousElementSibling).toBe(label)
+    expect(badge).toHaveClass('static', 'shrink-0', 'text-inherit')
+    expect(badge).not.toHaveClass('absolute')
     const current = within(nav).getByRole('link', { name: '日程' })
     expect(current).toHaveAttribute('aria-current', 'page')
     // Current is the kit's own fill (D-43): no bar of ours.
@@ -109,6 +119,9 @@ describe('Sidebar', () => {
     // One level of sub-items, each a link.
     expect(within(nav).getByRole('link', { name: '美容时长' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: '美容时长' })).toHaveClass('min-h-7', 'h-auto')
+    // A sub-item's label is the kit's last span, which the kit itself cuts to one line.
+    expect(within(nav).getByText('美容时长')).toHaveAttribute('data-matrix-allow', 'clip')
+    expect(within(nav).getByRole('link', { name: '美容时长' })).toHaveClass('[&>span:last-child]:truncate')
     // Disabled: said, and it does nothing.
     expect(within(nav).getByRole('button', { name: '库存' })).toHaveAttribute('aria-disabled', 'true')
     expect(await axe(container)).toHaveNoViolations()
@@ -116,12 +129,72 @@ describe('Sidebar', () => {
 
   it('keyboard: Tab walks the items in reading order', async () => {
     render(<Example />)
-    const order: string[] = []
+    const order: Element[] = []
     for (let step = 0; step < 4; step += 1) {
       await userEvent.tab()
-      order.push(document.activeElement?.textContent ?? '')
+      order.push(document.activeElement!)
     }
-    expect(order).toEqual(['通知 3', '日程', '预约', '美容时长'])
+    // The badge drawn inside the first item is hidden; its count is read once, from the label.
+    const names = [/^通知\s*3$/, '日程', '预约', '美容时长']
+    order.forEach((element, index) => expect(element).toHaveAccessibleName(names[index]))
+  })
+
+  describe('a label cut short shows whole in the kit tooltip (D-76)', () => {
+    // jsdom lays nothing out; a label is cut when its content is wider than its box.
+    function widths(cut: (element: HTMLElement) => boolean) {
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return cut(this) ? 200 : 100
+      })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100)
+    }
+    const tooltip = () => document.querySelector('[data-slot="tooltip-content"]')
+    afterEach(() => vi.restoreAllMocks())
+
+    it('an item: on hover and on focus, with the whole label and not its badge', async () => {
+      widths((element) => element.textContent?.startsWith('调整周六的预约') ?? false)
+      render(<Example defaultOpen />)
+      await userEvent.click(screen.getByRole('button', { name: '最近对话' }))
+      const long = screen.getByRole('link', { name: '调整周六的预约' })
+      await userEvent.hover(long)
+      await waitFor(() => expect(tooltip()).toHaveTextContent('调整周六的预约'))
+      expect(tooltip()).not.toHaveAttribute('hidden')
+      await userEvent.unhover(long)
+      // Keyboard: focus alone shows it.
+      long.focus()
+      await waitFor(() => expect(tooltip()).not.toHaveAttribute('hidden'))
+      expect(tooltip()).toHaveTextContent('调整周六的预约')
+    })
+
+    it('an item whose label fits shows none', async () => {
+      widths(() => false)
+      render(<Example defaultOpen />)
+      const fits = screen.getByRole('link', { name: /^通知\s*3$/ })
+      await userEvent.hover(fits)
+      fits.focus()
+      await waitFor(() => expect(fits).toHaveFocus())
+      const shown = [...document.querySelectorAll('[data-slot="tooltip-content"]')].filter((node) => !node.hasAttribute('hidden'))
+      expect(shown).toEqual([])
+    })
+
+    it('a sub-item: the same, though the kit gives its sub-item no tooltip', async () => {
+      widths((element) => element.textContent === '美容时长')
+      render(<Example defaultOpen />)
+      const sub = screen.getByRole('link', { name: '美容时长' })
+      await userEvent.hover(sub)
+      await waitFor(() => expect(tooltip()).toHaveTextContent('美容时长'))
+      expect(tooltip()).not.toHaveAttribute('hidden')
+    })
+
+    it('the compact sheet has none: there the first Escape closes the sheet', async () => {
+      setMediaQuery(compactQuery, true)
+      widths(() => true)
+      render(<Example />)
+      await userEvent.click(screen.getByRole('button', { name: '展开或收起侧边栏' }))
+      const sheet = await screen.findByRole('dialog', { name: '主导航' })
+      await userEvent.hover(within(sheet).getByRole('link', { name: /^通知\s*3$/ }))
+      await userEvent.hover(within(sheet).getByRole('link', { name: '美容时长' }))
+      expect(tooltip()).toBeNull()
+    })
   })
 
   it('a collapsible group: its heading is our button, which shows and hides the list', async () => {
@@ -145,6 +218,7 @@ describe('Sidebar', () => {
     const nav = screen.getByRole('navigation', { name: '主导航' })
     const item = within(nav).getByRole('link', { name: /^通知\s*3$/ })
     expect(within(item).getByText('通知')).toHaveClass('sr-only')
+    expect(within(item).getByText('通知')).not.toHaveAttribute('data-matrix-allow')
     // The kit's rail: its own square, nothing of ours over it (D-43).
     expect(tokens(item)).toContain('group-data-[collapsible=icon]:size-8!')
     expect(tokens(item)).not.toContain('group-data-[collapsible=icon]:size-auto!')
@@ -454,12 +528,15 @@ describe('the navigation family as a whole', () => {
     .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.') && !file.includes('.demo.'))
     .map((file) => [file, readFileSync(join(import.meta.dirname, file), 'utf8')] as const)
 
-  it.each(sources)('%s sets no fixed block size and no outer margin; only the breadcrumb cuts text', (file, source) => {
+  // The cuts of the family: the folded breadcrumb, and the sidebar's one-line labels (D-76).
+  const cutting: Record<string, string[]> = { 'Breadcrumb.tsx': ['truncate'], 'Sidebar.tsx': ['truncate'] }
+
+  it.each(sources)('%s sets no fixed block size and no outer margin; only the breadcrumb and the sidebar cut text', (file, source) => {
     expect(source.match(/(?<![\w-:])(?:h|size|max-h)-(?:\d|\[|px|full|screen|dvh|svh|target)[\w./[\]-]*/g) ?? []).toEqual([])
     expect(source.match(/(?<![\w-])-?m[trblxyse]?-[\w./[\]-]+/g) ?? []).toEqual([])
     const cuts = source.match(/\b(?:truncate|line-clamp-\d+|whitespace-nowrap)\b/g) ?? []
-    expect(cuts).toEqual(file === 'Breadcrumb.tsx' ? ['truncate'] : [])
-    expect(source.includes('data-matrix-allow')).toBe(file === 'Breadcrumb.tsx')
+    expect(cuts).toEqual(cutting[file] ?? [])
+    expect(source.includes('data-matrix-allow')).toBe(file in cutting)
   })
 
   const demos = Object.entries(import.meta.glob<ComponentType>('./*.demo.tsx', { eager: true, import: 'default' }))

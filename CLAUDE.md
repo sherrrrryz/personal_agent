@@ -89,7 +89,9 @@ Reviewers check every kit control in use for clipped text at 200% zoom.
     of 1024 CSS px and up, default text size, light and dark, both locales.
     Narrower widths, root 24 px, compact navigation and touch are not
     accepted against; existing responsive code stays, and a failure only
-    under 1024 px is listed, not fixed.
+    under 1024 px is listed, not fixed. **Exception D-76:** sidebar item
+    labels are one line, cut with an ellipsis (`data-matrix-allow="clip"`),
+    whole in their name and in a tooltip while cut.
 12. WCAG 2.2 AA: ~~text contrast 4.5:1 (large 3:1), non-text 3:1;~~ name, role
     and state on every interactive element; full keyboard operation; visible
     focus. ~~Plus the platform target sizes: 44 pt on iOS, 48 dp on Android,
