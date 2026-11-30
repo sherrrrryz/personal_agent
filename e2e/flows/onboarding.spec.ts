@@ -643,12 +643,12 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.getByText('第 3 步，共 5 步')).toBeVisible()
     await clean(page, 'step 1')
     // Each scripted answer types itself into the composer (D-48); she sends it.
-    // The tip explains the first 发送; on the three after it, it says only 点击继续.
+    // The tip explains the first 发送; on the three after it, it says only 点「发送」.
     for (const [index, answer] of answers.entries()) {
       await expect(page.getByRole('textbox', { name: '你的回答' })).toHaveValue(answer)
       const tip = page.locator(`[data-guide-tip="answer-${index + 1}"]`)
-      if (index > 0) await expect(tip).toHaveText('点击继续')
-      else await expect(tip).not.toHaveText('点击继续')
+      if (index > 0) await expect(tip).toHaveText('点「发送」')
+      else await expect(tip).not.toHaveText('点「发送」')
       await page.getByRole('button', { name: '发送', exact: true }).click()
     }
     await expect(page.getByText('我建议从四个功能开始：预约、顾客与宠物、商品与库存、排班。')).toBeVisible()
@@ -670,7 +670,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     // 添加功能: a demonstration — a bubble beside the dialog says so, and saving adds nothing.
     await page.getByRole('button', { name: '添加功能' }).click()
     const add = page.getByRole('dialog', { name: '添加功能' })
-    await expect(page.locator('[data-module-note]')).toHaveText('这里只是一个小展示：你填写的内容不会添加新的功能。')
+    await expect(page.locator('[data-module-note]')).toHaveText('这只是演示，填写的内容不会真的添加功能。')
     await add.getByRole('textbox', { name: '名称' }).fill('寄养')
     await add.getByRole('textbox', { name: '它要做什么' }).fill('记录寄养的狗和天数。')
     await shot(page, '2-modules-add')
