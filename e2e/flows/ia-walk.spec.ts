@@ -120,12 +120,20 @@ for (const width of widths) {
     try {
       await page.getByRole('button', { name: /原型控制/ }).click()
       await page.getByRole('menuitem', { name: /重新开始/ }).click()
-      await expect(page).toHaveURL(/\/onboarding\/profession$/)
-      // The welcome over a first run (D-56); 开始体验 closes it.
+      await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+      // The welcome over a first run (D-56, on the welcome step since D-66); 开始体验 closes it.
       const welcome = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
       await check(page, 'onboarding welcome', problems)
       await welcome.getByRole('button', { name: '开始体验' }).click()
       await expect(welcome).toBeHidden()
+      await check(page, 'onboarding.welcome', problems)
+      await page.getByRole('button', { name: '工作' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: '让它看起来像你的店' })).toBeVisible()
+      await page.getByRole('button', { name: '选择文件' }).click()
+      await page.getByRole('radio', { name: '绿' }).click()
+      await check(page, 'onboarding.brand', problems)
+      await page.getByRole('button', { name: '下一步' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: '先聊聊你的工作' })).toBeVisible()
       await check(page, 'onboarding.profession', problems)
       // Each scripted answer types itself into the composer (D-48); she sends it.
       for (const answer of answers) {

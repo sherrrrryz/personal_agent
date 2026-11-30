@@ -108,7 +108,7 @@ export function BrandStep() {
           <Card inert data-brand-preview="">
             <CardHeader>
               <div className="flex items-center gap-3">
-                {brand.logo && <img src={logo} alt={t('brand.logo.alt')} className="size-10 rounded-md border" />}
+                {brand.logo && <img src={logo} alt="" className="size-10 rounded-md border" />}
                 <CardTitle>{t('brand.preview.shop')}</CardTitle>
               </div>
             </CardHeader>

@@ -64,6 +64,8 @@ platform/version it was observed.>
 | A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on | [§8](#8-tooling-and-the-shell) |
 | `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour | [§5](#5-ui-kit) |
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
+| The guided tour skips a step when she clicks the text of a radio option or a checkbox | [§8](#8-tooling-and-the-shell) |
+| 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back | [§8](#8-tooling-and-the-shell) |
 
 ## 1. Text scaling
 
@@ -444,6 +446,26 @@ with a size (`readyTarget` and `PointingTip` in `Guide.tsx`): a hidden target
 must not get a tip. jsdom lays nothing out, so every rect is zero and the
 tour looks stuck, silently — the lock is on, nothing is drawn. Seen in
 `onboarding.test.tsx` for the tour on the shell (D-60), task 5.
+
+### The guided tour skips a step when she clicks the text of a radio option or a checkbox
+
+**Rule:** a click on a tour target moves the tour on from the step it was made on, never "one more" — `GuideProvider` checks the step's id when its deferred advance runs.
+
+A click on a `<label>` is followed by a second click that the browser
+forwards to the label's control. Both fall inside the target (the colour
+group of the brand step, D-66), so the lock let both through, and each moved
+the tour on: the step after (下一步) was skipped, with its tip never drawn.
+Seen on the brand step, task 5 (D-66).
+
+### 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back
+
+**Rule:** a rewind across pages is delivered by the provider once the address shows the step's page (an effect on the pathname), never to whichever screen hands over a rewinder first.
+
+The page being left re-renders as the tour steps back (the index changes
+before the router has moved), and a screen that re-registers its rewinder on
+every render (the interview) took the other page's step: `answer-1` back to
+the brand step's `brand-next` crashed the interview (`Number('brand-next')`).
+Seen on D-66, task 5.
 
 ## Categories worth checking early
 

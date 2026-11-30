@@ -121,9 +121,11 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const step = index === null ? null : (guideSteps[index] ?? null)
 
-  // A step back onto another page: that page's screen is not mounted yet, so the rewind waits for it
-  // to hand over its rewinder (step 2's first step back to step 1's 下一步, D-58).
-  const pending = useRef<GuideRewindTo | null>(null)
+  // A step back onto another page: that page's screen is not mounted yet, so the rewind waits until the
+  // page is on show with its rewinder handed over (step 2's first step back to step 1's 下一步, D-58).
+  // Not before: the page being left re-renders as the tour steps back, and its own rewinder must not
+  // take a step of another page (the interview's first answer back to the brand step's 下一步, D-66).
+  const pending = useRef<{ to: GuideRewindTo; path: string } | null>(null)
 
   // The story as it stood when each step on the shell was ready — its tip up, the AI's answer before it
   // complete (D-63): 返回 puts it back, so a step played again finds the conversation, the proposal and
@@ -169,18 +171,21 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       rewinder.current?.(to)
       return
     }
-    pending.current = to
+    pending.current = { to, path }
     navigate(path)
   }, [index, navigate, pathname, runtime])
 
   const onRewind = useCallback((rewind: ((to: GuideRewindTo) => void) | null) => {
     rewinder.current = rewind
-    if (rewind && pending.current !== null) {
-      const to = pending.current
-      pending.current = null
-      rewind(to)
-    }
   }, [])
+  // The page arrived: its screen mounted in the same commit and has handed over its rewinder (a child's
+  // effects run before this one).
+  useEffect(() => {
+    const waiting = pending.current
+    if (!waiting || waiting.path !== pathname || !rewinder.current) return
+    pending.current = null
+    rewinder.current(waiting.to)
+  }, [pathname])
 
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
   // What the step asks of the shell's own parts (D-63).

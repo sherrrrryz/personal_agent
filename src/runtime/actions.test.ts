@@ -565,11 +565,11 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
 }
 
 describe('runtime actions (R-01)', () => {
-  it('are the nineteen of the spec, and every one has its test', () => {
+  it('are the nineteen of the spec, and setBrand (D-66), and every one has its test', () => {
     const runtime = runtimeIn('e1')
     expect(Object.keys(runtime.actions).sort()).toEqual([...runtimeActionNames].sort())
     expect(Object.keys(effects).sort()).toEqual([...runtimeActionNames].sort())
-    expect(runtimeActionNames).toHaveLength(19)
+    expect(runtimeActionNames).toHaveLength(20)
   })
 
   it.each(runtimeActionNames)('%s', async (name) => {

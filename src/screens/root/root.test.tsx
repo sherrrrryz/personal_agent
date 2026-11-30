@@ -34,14 +34,14 @@ function open(path: string, options: { search?: string; extra?: RouteObject[]; l
 
 describe('the start page', () => {
   const built: RouteObject[] = [
-    { path: '/onboarding/profession', element: <h1>职业访谈</h1> },
+    { path: '/onboarding/welcome', element: <h1>欢迎</h1> },
     { path: '/m/:id', element: <h1>功能</h1> },
     { path: '/dev/components', element: <h1>组件库</h1> },
   ]
 
-  it('goes to the profession interview until onboarding is done', async () => {
+  it('goes to the welcome step until onboarding is done (D-66)', async () => {
     const { router } = open('/', { extra: built })
-    expect(await screen.findByRole('heading', { name: '职业访谈' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '欢迎' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(startPaths.onboarding)
     // Onboarding comes before the shell: no module navigation around it.
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()

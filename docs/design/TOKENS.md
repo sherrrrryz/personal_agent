@@ -96,6 +96,8 @@ HOW TO BUILD THIS DOC
   overrides it and is remembered in `localStorage` `pa.theme` (`system` ·
   `light` · `dark`, D-19). An inline script in `index.html` applies both
   before first paint, so there is no flash of the wrong theme on load.
+- **Brand palettes (D-66)** are a second axis on the semantic tier, beside
+  light and dark: § Brand palettes.
 
 ## Placeholder theme (task 1)
 
@@ -217,10 +219,49 @@ change the look, change a value here and run `npm run tokens:build`.
   steps' own surfaces (the module rows, the connector rows) and the frosted
   bars carry it, and the conversation's plain lines sit on the lightest part.
   Contrast is not measured (D-43).
-- **Where it is used** (the admission test's "two real places"): the three
-  onboarding steps — `onboarding.profession`, `.modules`, `.accounts` — through
-  their one layout. The colours are mapped to Tailwind keys only because every
+- **Where it is used** (the admission test's "two real places"): the five
+  onboarding steps — `onboarding.welcome`, `.brand` (D-66), `.profession`,
+  `.modules`, `.accounts` — through their one layout. The colours are mapped to Tailwind keys only because every
   colour role is; use the class.
+
+## Brand palettes
+
+Her shop's colour (D-66, owner: "店铺颜色可以红橙黄绿青蓝紫粉都支持，让用户选一种，提供的颜色饱和度不要太高"):
+picked on the onboarding brand step, it re-themes the whole app. **Amends D-43**
+for this one thing: the components stay stock, and only the values behind a
+few roles change.
+
+- **Primitives:** eight muted ramps, `color.soft-red`, `-orange`, `-yellow`,
+  `-green`, `-cyan`, `-blue`, `-purple` and `-pink` (hues 25 · 55 · 88 · 150 ·
+  200 · 250 · 300 · 355), steps 100 · 300 · 400 · 500 · 600 · 700 · 800 · 900.
+  Lightness follows the warm ramp; the chroma is low (at most 0.095;
+  `src/test/tokens.test.ts` fails above 0.1).
+- **A palette** is a pair of files on the semantic tier,
+  `tokens/semantic/brand/<name>.json` (light) and `<name>.dark.json`. Every
+  palette re-points the same 13 roles, in this order, and nothing else (the
+  build fails otherwise): `primary`, `primary-foreground`, `ring`,
+  `chart-1`…`chart-5`, `sidebar-primary`, `sidebar-primary-foreground`,
+  `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-ring`.
+  - **Light:** primary 600 (yellow 500, with dark text), ring 400, charts 300 to 700,
+    sidebar accent 100 with text 800.
+  - **Dark:** primary 400 with dark text, ring 600, charts 300 to 700, sidebar
+    accent 900 with text 100.
+- **CSS:** the build emits, after `.dark`, `[data-brand="<name>"] { … }` and
+  `.dark[data-brand="<name>"], .dark [data-brand="<name>"] { … }` for each
+  palette, plus `stock`, which puts back the base values of the 13 roles.
+  On `<html>` the attribute re-themes the app; on any element it re-themes
+  that element and what is inside it, so a swatch or a preview can show a
+  palette the app is not wearing. `src/tokens/generated/brands.ts` lists the
+  palettes (`brandPalettes`, `stock` first).
+- **At runtime:** the choice is session state (`brand.palette`, action
+  `setBrand`, kept in `localStorage` `pa.brand`; `stock` keeps nothing).
+  `useBrandPalette` (`src/app/`) sets `data-brand` on `<html>`, and `index.html`
+  sets it before first paint. 重新开始 clears it.
+- **To add a palette:** a ramp in `primitive/color.json`, the two files under
+  `semantic/brand/`, its name in `BRANDS` (`scripts/build-tokens.mjs`), its
+  label in `onboarding` `brand.palette.<name>`, then `npm run tokens:build`.
+- Brand roles are not listed in § Changed from stock: they leave the base
+  theme as it is.
 
 ## Changed from stock
 

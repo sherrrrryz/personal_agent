@@ -9,6 +9,11 @@
 page, D-47): the four `surface-frosted` tokens — `docs/design/TOKENS.md`
 § Frosted surface.
 
+**To change or add a shop colour** (the brand palettes the user picks in
+onboarding, D-66): `tokens/semantic/brand/<name>.json` and `<name>.dark.json`
+re-point the 13 brand roles at a `color.soft-<hue>` ramp —
+`docs/design/TOKENS.md` § Brand palettes.
+
 **To change the onboarding backdrop** (the light gradient, D-54): the
 three `color.backdrop-*` roles —
 `docs/design/TOKENS.md` § Backdrop.
@@ -19,7 +24,7 @@ Design tokens in the W3C DTCG JSON format (2025.10). Rules:
 ```text
 tokens/
   primitive/   raw values, named for what they are; no alias, no mode
-    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70 · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
+    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.soft-red … soft-pink .100–.900 (D-66) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70 · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
     dimension.json   border.width.2 · blur.sm, .md · radius.lg · breakpoint.md, .lg
     font.json        font.stack.sans
     motion.json      duration.120, .300, .500, .1200 (ms)
@@ -29,6 +34,7 @@ tokens/
     dimension.json   border.width.focus · surface.frosted.blur, surface.frosted.shadow.blur (D-47) · radius.base, radius.step.*
     font.json        font.family.sans
     motion.json      motion.simulated.delay · motion.reply.beat, .write, .settle
+    brand/           the brand palettes (D-66): <name>.json (light) and <name>.dark.json, eight of them
 ```
 
 - **The tier is the folder, the mode is the file.** A semantic token points

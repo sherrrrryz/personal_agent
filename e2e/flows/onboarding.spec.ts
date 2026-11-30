@@ -1,5 +1,7 @@
 // Flow `onboarding` (B-14, spec part 3 § Screens and flows): a first visit
-// walks the three steps under the guided tour (D-57, D-58) — the scripted
+// walks the five steps under the guided tour (D-57, D-58, D-66) — the welcome
+// step (个人生活 disabled, 工作), the brand step (the demo upload, a colour
+// that re-themes the app, the logo later at the head of the sidebar), the scripted
 // interview, the proposed modules (移除 refused, 添加功能 a demo that adds
 // nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
 // where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
@@ -320,21 +322,51 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
   test.setTimeout(300_000)
   const { context, page } = await openCell(browser, { width: 1440 }, '/')
   try {
-    // Step 1: `/` opens the interview.
-    await expect(page).toHaveURL(/\/onboarding\/profession$/)
-    // The welcome first (D-56): her role, the AI, the guided tour, no AI connected. 开始体验 closes it.
+    // Step 1: `/` opens the welcome step (D-66).
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    // The welcome dialog first (D-56): her role, the AI, the guided tour, no AI connected. 开始体验 closes it.
     const welcome = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
     await expect(welcome).toBeVisible()
     await clean(page, 'welcome')
     await shot(page, '0-welcome')
     await welcome.getByRole('button', { name: '开始体验' }).click()
     await expect(welcome).toBeHidden()
+
+    // The welcome step (D-66): 个人生活 is disabled and says why; the tour's first tip is on 工作.
+    await expect(page.getByRole('heading', { level: 1, name: '你好，我是你的 AI 助手' })).toBeVisible()
+    await expect(page.getByText('第 1 步，共 5 步')).toBeVisible()
+    await expect(page.getByRole('button', { name: '个人生活' })).toHaveAttribute('aria-disabled', 'true')
+    await expect(page.getByText('原型只演示工作方向')).toBeVisible()
+    await expect(page.locator('[data-guide-tip="welcome-work"]')).toBeVisible()
+    await expect(page.getByRole('button', { name: '返回上一步' })).toBeVisible()
+    await clean(page, 'welcome step')
+    await shot(page, '0-welcome-step')
+    await page.getByRole('button', { name: '个人生活' }).click()
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    await page.getByRole('button', { name: '工作' }).click()
+
+    // The brand step (D-66): the demo upload, then a colour that re-themes the page at once, then 下一步.
+    await expect(page.getByRole('heading', { level: 1, name: '让它看起来像你的店' })).toBeVisible()
+    await expect(page.getByText('第 2 步，共 5 步')).toBeVisible()
+    await expect(page.locator('[data-guide-tip="brand-upload"]')).toBeVisible()
+    await page.getByRole('button', { name: '选择文件' }).click()
+    await expect(page.getByRole('img', { name: '店铺 logo' })).toBeVisible()
+    await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
+    const primary = () => page.getByRole('button', { name: '下一步' }).evaluate((button) => getComputedStyle(button).backgroundColor)
+    const stock = await primary()
+    await page.getByRole('radio', { name: '橙' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-brand', 'orange')
+    await expect.poll(primary).not.toBe(stock)
+    await expect(page.locator('[data-guide-tip="brand-next"]')).toBeVisible()
+    await clean(page, 'brand step')
+    await shot(page, '0-brand-step')
+    await page.getByRole('button', { name: '下一步' }).click()
+
     await expect(page.getByRole('heading', { level: 1, name: '先聊聊你的工作' })).toBeVisible()
     // The guided tour (D-57): its tip points at 发送 once the answer is written out; 返回上一步 beside ⋯.
     await expect(page.locator('[data-guide-tip="answer-1"]')).toBeVisible()
-    await expect(page.getByRole('button', { name: '返回上一步' })).toBeVisible()
     await shot(page, '0-guide')
-    await expect(page.getByText('第 1 步，共 3 步')).toBeVisible()
+    await expect(page.getByText('第 3 步，共 5 步')).toBeVisible()
     await clean(page, 'step 1')
     // Each scripted answer types itself into the composer (D-48); she sends it.
     // The tip explains the first 发送; on the three after it, it says only 点击继续.
@@ -395,8 +427,10 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await shot(page, '3-accounts')
     await page.getByRole('button', { name: '完成' }).click()
 
-    // The shell opens on 通知, with her set in the sidebar.
+    // The shell opens on 通知, with her set in the sidebar, her logo at its head and her colour (D-66).
     await expect(page).toHaveURL(/\/m\/notifications$/)
+    await expect(page.locator('[data-shop-logo]')).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-brand', 'orange')
     for (const name of proposed) await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible()
     await expect(page.getByRole('link', { name: '寄养' })).toHaveCount(0)
     await shot(page, '4-notifications')
@@ -447,6 +481,14 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     const welcome = page.getByRole('dialog', { name: 'Welcome to Personal Agent' })
     await welcome.getByRole('button', { name: 'Start' }).click()
     await expect(welcome).toBeHidden()
+    // The start (D-66): Work, the demo upload, a colour (blue, in dark), Next.
+    await tipThen('welcome-work', '[data-guide="welcome-work"]')
+    await tipThen('brand-upload', '[data-guide="brand-upload"]')
+    await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
+    await page.getByRole('radio', { name: 'Blue' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-brand', 'blue')
+    await shot(page, '0-brand-step-dark-en')
+    await tipThen('brand-next', '[data-guide="brand-next"]')
     for (const id of ['answer-1', 'answer-2', 'answer-3', 'answer-4']) await tipThen(id, '[data-guide="send"] button[type="submit"]')
     await tipThen('next', '[data-guide="profession-next"] button')
     await tipThen('confirm', '[data-guide="modules-confirm"]')

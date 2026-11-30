@@ -97,6 +97,13 @@ the bar's last control goes into the window (`tabIntoWindow`); the kit hands Tab
 out of the window to the bar. Outside the shell the hook returns `false` and the
 window is an ordinary modal dialog.
 
+**The shop's logo in the sidebar (D-66).** Once the brand step has
+"uploaded" it (`brand.logo` in the runtime), `AppSidebar` draws the logo at
+the start of `SidebarHeader`, before the trigger: an `img` (`size-10`,
+`rounded-md`, `border`) named 店铺 logo (`shell` `nav.logo`). The rail, too
+narrow for both, keeps only the trigger; the compact sheet has no header.
+Before the upload the header is as it was (D-53).
+
 **What the shell's header holds (D-53).** From the start: in the compact
 size class only, the `SidebarTrigger` that opens the sheet (otherwise the
 trigger is at the top of the sidebar — `navigation.md`); **返回**, a ghost
@@ -130,7 +137,9 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
 - **The top bar** (`[data-onboarding-header]`): a transparent row (`p-2`,
   `pointer-events-none`) holding a small floating panel (`shellPanelClass`) —
   the app name in capitals at the start, a slim `Progress` (`w-44`) whose
-  label is the step in words (第 1 步，共 3 步) at the end.
+  label is the step in words (第 1 步，共 5 步) at the end. Five steps
+  (D-66): the welcome step, the brand step, the interview, the module set,
+  the accounts.
 - **The bottom bar** (`[data-onboarding-bar]`): an empty transparent row
   (`empty:hidden`, so it takes no room) that a step fills through a portal
   (`useOnboardingBar` in `paths.ts`); the interview puts its composer there,
@@ -140,16 +149,38 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   the button's. There is no 继续
   under the conversation: the AI's closing summary carries 下一步 in its
   message (`renderAttachment`), once the summary is whole.
-- **The welcome** (`IntroDialog`, D-56): a `Dialog` (`size: roomy`) over
-  step 1 at the start of a first run — not on re-entry from settings, not
+- **The welcome step** (`WelcomeStep`, `/onboarding/welcome`, D-66): `Page`
+  (`prose`) with who the AI is in two sentences, then a `Section` 你想让我帮你打理哪方面？
+  over a `Grid` of two `Item`s (`card`) drawn as buttons. Each is named by its
+  title (`aria-labelledby`) and described by its line. 个人生活 is
+  `aria-disabled`: still in the Tab order and announced, with its reason
+  (原型只演示工作方向) as a `Badge` that also describes it; it does nothing.
+  工作 leads to the brand step. `/` and `/onboarding` lead here until
+  onboarding is done.
+- **The brand step** (`BrandStep`, `/onboarding/brand`, D-66), a demo: a
+  `Grid` of two columns. The first: 店铺 logo — the kit's `Empty` with a
+  `border` (the kit's own drop-zone look) and 选择文件, which opens no file
+  dialog and sets `brand.logo` (the prepared PAWS logo); then an `Item` with
+  the logo, its file name and 已上传. 店铺颜色 — our `RadioGroup` with
+  `columns={3}`: `stock` and the eight palettes of
+  `src/tokens/generated/brands.ts`, each label a dot that carries its own
+  palette (`data-brand={name}` on the dot, `bg-primary`). Picking one calls
+  `setBrand`, which re-themes the whole app at once (`../TOKENS.md` § Brand
+  palettes). The second: 预览, an `inert` `Card` — the logo (decorative
+  there, `alt=""`), a row in `sidebar-accent`, a `Progress`, five bars in
+  `chart-1`…`chart-5`, a primary `Button`. Then 下一步 (to the interview)
+  and 上一步 (to the welcome step). The interview has 上一步 back here in a
+  first run; re-entry keeps 取消.
+- **The welcome** (`IntroDialog`, D-56; on the welcome step since D-66): a
+  `Dialog` (`size: roomy`) over the welcome step at the start of a first run — not on re-entry from settings, not
   under a forced state preview, and not again after she has closed it (上一步
   included; a reload shows it again). Four points as `Item`s with an icon:
   her role, the AI agent, the guided tour (only what it points to can be
   clicked; free to explore after), and that no AI is connected. It opens
   with focus on itself (`focus: dialog`), so 开始体验 shows no ring until
   she presses Tab. 开始体验, the
-  close button, Escape and a press outside all close it; her first scripted
-  answer starts typing only then.
+  close button, Escape and a press outside all close it, and the guided tour
+  starts.
 - **The guided tour** (`GuideProvider` in `Guide.tsx`, steps in
   `guide-steps.ts`, D-57): starts when the welcome closes. The provider is
   mounted in `RootLayout`, above every screen, so the tour goes on onto the
@@ -168,12 +199,17 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   **返回上一步** (`GuideBack`): while the tour runs, frosted like the ⋯
   button and beside it; one step back, which the screen plays again (it
   hands the guide how to put itself back: `onRewind`); from the first step,
-  back to the welcome. A step back onto the other page waits for that
-  page's screen to mount and hand over its rewinder. While the tour runs, a
+  back to the welcome. A step back onto the other page waits until that
+  page is on show (the provider's effect on the address delivers it, after
+  the arriving screen has handed over its rewinder) — the page being left
+  re-renders first and must not take the other page's step (D-66). A click
+  on the target moves the tour on from that step only: a label's click and
+  the click it forwards to its control count once. While the tour runs, a
   dialog she opened is usable too, its backdrop included
   (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
   covers 返回上一步, so a press there first closes the dialog. So far the
-  tour covers the interview — the four 发送 and 下一步 — and step 2 (D-58):
+  tour covers the welcome step — 工作 — and the brand step — 选择文件, the
+  colours (any one; the tip stands below them), 下一步 — (D-66), the interview — the four 发送 and 下一步 — and step 2 (D-58):
   one tip, on 确认并生成 (it waits while 添加功能's dialog is open), which
   leaves the page; 返回上一步 from it goes back to step 1's 下一步. 移除
   and 添加功能 are not led to: they carry `[data-guide-free]` on a first
