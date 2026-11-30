@@ -127,7 +127,7 @@ for (const width of widths) {
       await welcome.getByRole('button', { name: '开始体验' }).click()
       await expect(welcome).toBeHidden()
       await check(page, 'onboarding.welcome', problems)
-      await page.getByRole('button', { name: '工作' }).click()
+      await page.getByRole('button', { name: /^工作/ }).click()
       await expect(page.getByRole('heading', { level: 1, name: '让它看起来像你的店' })).toBeVisible()
       await page.getByRole('button', { name: '选择文件' }).click()
       await page.getByRole('radio', { name: '绿' }).click()

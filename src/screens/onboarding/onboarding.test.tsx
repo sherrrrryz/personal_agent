@@ -69,7 +69,7 @@ async function closeWelcome() {
 async function throughStart(colour = '橙') {
   await closeWelcome()
   await heading('你好，我是你的 AI 助手')
-  await userEvent.click(screen.getByRole('button', { name: '工作' }))
+  await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
   await heading('让它看起来像你的店')
   await userEvent.click(screen.getByRole('button', { name: '选择文件' }))
   await userEvent.click(await screen.findByRole('radio', { name: colour }))
@@ -120,13 +120,13 @@ describe('onboarding, the first run (B-14)', () => {
     await heading('你好，我是你的 AI 助手')
     expect(screen.getByText('第 1 步，共 5 步')).toBeInTheDocument()
     expect(screen.getByText(/我会先了解你怎么工作，再为你搭好要用的页面/)).toBeInTheDocument()
-    const life = screen.getByRole('button', { name: '个人生活' })
+    const life = screen.getByRole('button', { name: /^个人生活/ })
     expect(life).toHaveAttribute('aria-disabled', 'true')
-    expect(life).toHaveAccessibleDescription('日程、账单、家里的事。 原型只演示工作方向')
+    expect(life).toHaveAccessibleName(/原型只演示工作方向/)
     await userEvent.click(life)
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
     expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('button', { name: '工作' }))
+    await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
 
     // The brand step (D-66): the demo upload puts the prepared logo up; a colour re-themes the app at once.
     await heading('让它看起来像你的店')
@@ -448,9 +448,9 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await closeWelcome()
     await heading('你好，我是你的 AI 助手')
     // Under the lock, only 工作 responds; 个人生活 is disabled anyway.
-    await userEvent.click(screen.getByRole('button', { name: '个人生活' }))
+    await userEvent.click(screen.getByRole('button', { name: /^个人生活/ }))
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
-    await userEvent.click(screen.getByRole('button', { name: '工作' }))
+    await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
     await heading('让它看起来像你的店')
     // Before the upload, a colour and 下一步 wait.
     await userEvent.click(screen.getByRole('radio', { name: '绿' }))

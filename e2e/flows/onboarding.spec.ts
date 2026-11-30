@@ -335,15 +335,15 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     // The welcome step (D-66): 个人生活 is disabled and says why; the tour's first tip is on 工作.
     await expect(page.getByRole('heading', { level: 1, name: '你好，我是你的 AI 助手' })).toBeVisible()
     await expect(page.getByText('第 1 步，共 5 步')).toBeVisible()
-    await expect(page.getByRole('button', { name: '个人生活' })).toHaveAttribute('aria-disabled', 'true')
+    await expect(page.getByRole('button', { name: /^个人生活/ })).toHaveAttribute('aria-disabled', 'true')
     await expect(page.getByText('原型只演示工作方向')).toBeVisible()
     await expect(page.locator('[data-guide-tip="welcome-work"]')).toBeVisible()
     await expect(page.getByRole('button', { name: '返回上一步' })).toBeVisible()
     await clean(page, 'welcome step')
     await shot(page, '0-welcome-step')
-    await page.getByRole('button', { name: '个人生活' }).click()
+    await page.getByRole('button', { name: /^个人生活/ }).click()
     await expect(page).toHaveURL(/\/onboarding\/welcome$/)
-    await page.getByRole('button', { name: '工作' }).click()
+    await page.getByRole('button', { name: /^工作/ }).click()
 
     // The brand step (D-66): the demo upload, then a colour that re-themes the page at once, then 下一步.
     await expect(page.getByRole('heading', { level: 1, name: '让它看起来像你的店' })).toBeVisible()

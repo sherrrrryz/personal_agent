@@ -1,5 +1,5 @@
 import { BriefcaseIcon, HouseIcon } from 'lucide-react'
-import { useEffect, useId } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Badge } from '@/components/feedback'
@@ -31,9 +31,6 @@ export function WelcomeStep() {
   const { introduced, setIntroduced } = useOnboarding()
   const guide = useGuide()
   const intro = !introduced && preview === 'normal'
-  // Each card is named by its title and described by its line (and 个人生活 by why it is unavailable).
-  const id = useId()
-  const part = (card: 'life' | 'work', what: 'title' | 'body' | 'reason') => `${id}-${card}-${what}`
 
   // The tour's 返回 (D-57): from its first tip, the welcome opens again; from the brand step, nothing to put back.
   const { onRewind } = guide
@@ -49,29 +46,22 @@ export function WelcomeStep() {
       <Section title={t('welcome.direction')} level={2} gap="sm">
         <Grid min="3xs" max={2} gap="sm">
           {/*
-            Disabled, but still a button she can reach and hear (`aria-disabled`): its name, that it is
-            unavailable, and why (D-66).
+            Disabled, but still a button she can reach and hear (`aria-disabled`). Each card is named by all
+            it shows — title, line and, here, why it is unavailable — so the name holds its visible text (D-66).
           */}
           <Item
             variant="card"
-            render={
-              <button
-                type="button"
-                aria-disabled="true"
-                aria-labelledby={part('life', 'title')}
-                aria-describedby={`${part('life', 'body')} ${part('life', 'reason')}`}
-              />
-            }
+            render={<button type="button" aria-disabled="true" />}
             data-direction="life"
           >
             <ItemMedia variant="icon">
               <HouseIcon aria-hidden="true" />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle id={part('life', 'title')}>{t('welcome.life.title')}</ItemTitle>
-              <ItemDescription id={part('life', 'body')}>{t('welcome.life.body')}</ItemDescription>
+              <ItemTitle>{t('welcome.life.title')}</ItemTitle>
+              <ItemDescription>{t('welcome.life.body')}</ItemDescription>
               <div className="flex">
-                <Badge variant="secondary" id={part('life', 'reason')}>
+                <Badge variant="secondary">
                   {t('welcome.life.disabled')}
                 </Badge>
               </div>
@@ -80,14 +70,7 @@ export function WelcomeStep() {
           {/* The tour's first tip points here (D-66). */}
           <Item
             variant="card"
-            render={
-              <button
-                type="button"
-                onClick={() => navigate(onboardingPaths.brand)}
-                aria-labelledby={part('work', 'title')}
-                aria-describedby={part('work', 'body')}
-              />
-            }
+            render={<button type="button" onClick={() => navigate(onboardingPaths.brand)} />}
             data-direction="work"
             data-guide="welcome-work"
           >
@@ -95,8 +78,8 @@ export function WelcomeStep() {
               <BriefcaseIcon aria-hidden="true" />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle id={part('work', 'title')}>{t('welcome.work.title')}</ItemTitle>
-              <ItemDescription id={part('work', 'body')}>{t('welcome.work.body')}</ItemDescription>
+              <ItemTitle>{t('welcome.work.title')}</ItemTitle>
+              <ItemDescription>{t('welcome.work.body')}</ItemDescription>
             </ItemContent>
           </Item>
         </Grid>

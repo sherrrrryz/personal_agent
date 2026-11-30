@@ -151,10 +151,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   message (`renderAttachment`), once the summary is whole.
 - **The welcome step** (`WelcomeStep`, `/onboarding/welcome`, D-66): `Page`
   (`prose`) with who the AI is in two sentences, then a `Section` 你想让我帮你打理哪方面？
-  over a `Grid` of two `Item`s (`card`) drawn as buttons. Each is named by its
-  title (`aria-labelledby`) and described by its line. 个人生活 is
-  `aria-disabled`: still in the Tab order and announced, with its reason
-  (原型只演示工作方向) as a `Badge` that also describes it; it does nothing.
+  over a `Grid` of two `Item`s (`card`) drawn as buttons, each named by all
+  the text it shows (a name of the title alone fails axe's
+  `label-content-name-mismatch`). 个人生活 is `aria-disabled`: still in the
+  Tab order and announced, its reason (原型只演示工作方向) a `Badge` inside
+  it, so part of its name; it does nothing.
   工作 leads to the brand step. `/` and `/onboarding` lead here until
   onboarding is done.
 - **The brand step** (`BrandStep`, `/onboarding/brand`, D-66), a demo: a
