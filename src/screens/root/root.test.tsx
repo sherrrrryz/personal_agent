@@ -75,7 +75,7 @@ describe('/dev/shell', () => {
     expect(within(nav).getByRole('button', { name: '最近对话' })).toHaveAttribute('aria-expanded', 'false')
     const row = container.querySelector('[data-shell-bar]') as HTMLElement
     expect(within(row).getByRole('region', { name: '与 AI 对话' })).toBeInTheDocument()
-    expect(screen.getByRole('main').nextElementSibling).toBe(row)
+    expect(screen.getByRole('main').parentElement?.nextElementSibling).toBe(row)
     // The toaster stays the last element of the root, after the shell.
     expect(container.lastElementChild).toContainElement(document.querySelector('section[aria-live]') as HTMLElement)
     expect(container.lastElementChild).not.toContainElement(row)
