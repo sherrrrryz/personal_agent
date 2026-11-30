@@ -499,6 +499,18 @@ the story back (`Runtime.restore`) while the old page is still mounted: a
 page that plays whatever is due would start the research again under her
 as she leaves. Seen building the topics block of the tour (D-64), task 5.
 
+### A pet shows the paw on one page and its portrait on another
+
+**Rule:** a dog's picture comes only from `petAvatar(dogId)` (`src/screens/profession/pet-portraits.ts`); portraits live in the bundle and are fetched once at start (`preloadPetPortraits`).
+
+The kit's `Avatar` (Base UI) draws its fallback — our paw — until its image
+has loaded, and for good when the load fails; an image the page has loaded
+before is drawn at once. So the first page to show a set of portraits
+painted paws while they fetched, and a dev server that did not serve
+`public/` (a checkout without the folder) answered every portrait with the
+app's HTML, which never loads as an image. The owner saw paws on 预约's week
+beside portraits in 顾客与宠物 (D-65, amended). Seen in task 5.
+
 ## Categories worth checking early
 
 Use as a review prompt on the first few components; add an entry only once a

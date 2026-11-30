@@ -43,8 +43,8 @@ export function durationModuleId(view: Snapshot): string | undefined {
 
 export const petPath = (dogId: string) => `${modulePath(moduleId.clients)}/pets/${dogId}`
 
-/** A dog's portrait (D-50): an illustration in `public/pets/`; a dog without one shows a paw. */
-export const petAvatar = (dogId: string) => `${import.meta.env.BASE_URL}pets/${dogId}.svg`
+/** A dog's portrait (D-50) — one source for every place that shows one (`pet-portraits.ts`, D-65). */
+export { petAvatar } from './pet-portraits'
 export const appointmentPath = (appointmentId: string) => `${modulePath(moduleId.appointments)}/appointments/${appointmentId}`
 
 /** The words and formats of one page, in the reader's language. */
