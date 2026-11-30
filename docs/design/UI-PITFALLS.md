@@ -462,6 +462,8 @@ the loose form would stop it watching itself. Found in task 1, wave 5.
 
 **Rule:** component state that names a runtime object (a conversation, proposal, node or row id) must be dropped when the scene changes — remember `state.epoch` beside the id and treat a different epoch as "nothing open" (`src/chat/ChatBar.tsx`).
 
+The rule still holds since D-71: the menu is gone, but the runtime still changes scenes (`jumpToScene` is kept).
+
 Ids repeat between scenes: `conv-1` is one conversation in 第一晚 and another
 in 今天. A panel opened on 预约 reopened after the jump on the other
 scene's `conv-1`, the hero sentence went into it, and 接受 landed on a
@@ -478,6 +480,8 @@ smoke run. In task 1 the one failure of the full run was of this kind.
 ### After a scene jump a click on 页面 · 工作流 · 记忆 does nothing
 
 **Rule:** in a flow, close 原型控制's menu before clicking what it covers (`jump` in `e2e/flows/support.ts` does); by hand, click the button once more or press Escape.
+
+**Obsolete since D-71:** the menu is gone; `jump` in `e2e/flows/support.ts` changes the scene by the address (`?scene=`). Kept as history.
 
 The menu stays open after a scene is chosen (the shell's design, so several
 scenes can be tried in a row) and lies over the view tabs at the right of

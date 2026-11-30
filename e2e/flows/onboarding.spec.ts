@@ -5,12 +5,12 @@
 // interview, the proposed modules (移除 refused, 添加功能 a demo that adds
 // nothing, 确认并生成), the accounts (完成, D-59) — and lands on 通知,
 // where the tour goes on over the shell (D-60): 基础, 我的店, the chat box and
-// the page's content, each with 返回 and 继续, then 功能设置; in its window (D-63)
+// the page's content, each with 继续 (返回上一步 at the header's end, D-71), then 功能设置; in its window (D-63)
 // the workflow (its canvas panning and zooming under the lock), the conversation
 // in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
 // and the new 通知 page; then topics (D-64): the research typed into the bar and
 // sent, opened 全屏, played in the dedicated chat, 话题 and the topic page's
-// summary — 返回 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// summary — 返回上一步 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -156,10 +156,11 @@ async function shellTour(
       await page.keyboard.press('Escape')
       await expect(page).toHaveURL(/\/m\/notifications$/)
       await expect(tip).toBeVisible()
-      // No corner 返回上一步 on the shell: 返回 and 继续 in the tip are the only buttons that respond.
+      // 继续 in the tip and 返回上一步 at the header's end (D-71) are the only buttons that respond.
       await expect(page.locator('[data-guide-free] button')).toHaveCount(2)
-      // 返回 (D-60) crosses back to 完成 on step 3, whose click leads on again.
-      await tip.getByRole('button', { name: words.back, exact: true }).click()
+      await expect(tip.getByRole('button')).toHaveCount(1)
+      // 返回上一步 crosses back to 完成 on step 3, whose click leads on again.
+      await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
       await expect(page).toHaveURL(/\/onboarding\/accounts$/)
       await expect(page.locator('[data-guide-tip="finish"]')).toBeVisible()
       await expect.poll(() => page.locator('[data-guide-blurred]').count()).toBe(0)
@@ -168,8 +169,8 @@ async function shellTour(
       await expect(proceed).toBeFocused()
     }
     if (id === 'shell-chat') {
-      // 返回 plays 我的店 again, with its blur.
-      await tip.getByRole('button', { name: words.back, exact: true }).click()
+      // 返回上一步 plays 我的店 again, with its blur.
+      await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
       await expect(page.locator('[data-guide-tip="shell-shop"]')).toBeVisible()
       await expect.poll(() => away(page)).toEqual(['header', 'main', 'chat'])
       await page.locator('[data-guide-tip="shell-shop"]').getByRole('button', { name: words.proceed }).click()
@@ -182,7 +183,7 @@ async function shellTour(
   await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
   await expect.poll(() => away(page)).toEqual(['sidebar', 'main', 'chat'])
   expect(await blurOn(page)).toBe(true)
-  await expect(page.locator('[data-guide-tip="shell-settings"]').getByRole('button', { name: words.back, exact: true })).toBeVisible()
+  await expect(page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true })).toBeVisible()
   await settle(page)
   await shot(page, `${prefix}-shell-settings`)
   await page.getByRole('button', { name: words.settings, exact: true }).click()
@@ -221,8 +222,8 @@ async function shellTour(
   await expect(page.getByRole('dialog')).toHaveCount(1)
   await settle(page)
   await shot(page, `${prefix}-settings-workflow`)
-  // 返回 shuts the window: 功能设置 plays again.
-  await first.getByRole('button', { name: words.back, exact: true }).click()
+  // 返回上一步 — over the window, outside what it makes inert (D-71) — shuts it: 功能设置 plays again.
+  await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
   await expect(window).toBeHidden()
   await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
   await page.getByRole('button', { name: words.settings, exact: true }).click()
@@ -260,7 +261,11 @@ type ConversationWords = {
 async function settingsConversation(page: Page, words: ConversationWords, prefix: string): Promise<void> {
   const window = page.getByRole('dialog', { name: words.settings })
   const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
-  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  // 返回上一步 at the header's end (D-71), on the step whose tip is up.
+  const back = async (id: string) => {
+    await expect(tip(id)).toBeVisible()
+    await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
+  }
   const bar = page.locator('[data-shell-bar]')
   const field = bar.getByRole('textbox')
   const panel = bar.locator('[data-chat-panel]')
@@ -388,7 +393,11 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
  */
 async function topicsResearch(page: Page, words: ConversationWords, prefix: string): Promise<void> {
   const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
-  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  // 返回上一步 at the header's end (D-71), on the step whose tip is up.
+  const back = async (id: string) => {
+    await expect(tip(id)).toBeVisible()
+    await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
+  }
   const bar = page.locator('[data-shell-bar]')
   const field = bar.getByRole('textbox')
   const panel = bar.locator('[data-chat-panel]')
@@ -492,7 +501,11 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
  */
 async function appointmentsConfirmations(page: Page, words: ConversationWords, prefix: string): Promise<void> {
   const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
-  const back = async (id: string) => tip(id).getByRole('button', { name: words.back, exact: true }).click()
+  // 返回上一步 at the header's end (D-71), on the step whose tip is up.
+  const back = async (id: string) => {
+    await expect(tip(id)).toBeVisible()
+    await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
+  }
   const main = page.getByRole('main')
   const bar = page.locator('[data-shell-bar]')
   const panel = bar.locator('[data-chat-panel]')
@@ -714,7 +727,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       page,
       {
       proceed: '继续',
-      back: '返回',
+      back: '返回上一步',
       settings: '功能设置',
       close: '关闭',
       zoomIn: '放大',
@@ -791,7 +804,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       page,
       {
       proceed: 'Continue',
-      back: 'Back',
+      back: 'Back a step',
       settings: 'Feature settings',
       close: 'Close',
       zoomIn: 'Zoom in',

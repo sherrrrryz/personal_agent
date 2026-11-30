@@ -7,6 +7,12 @@ import { createContext, use } from 'react'
  */
 export type ShellTour = {
   /**
+   * 返回上一步 (D-57, D-71): one step of the tour back, which plays again — from the first step on the
+   * shell, back to 完成 on onboarding's step 3. The shell draws it at the top end corner (`StepBack`),
+   * clear of the lock, the blur and every window.
+   */
+  back: () => void
+  /**
    * 功能设置's window, held open (`true`) or shut (`false`) by the step: a step
    * played again by 返回 finds the window as it was when the step began.
    * `undefined`: the window is hers to open and close.

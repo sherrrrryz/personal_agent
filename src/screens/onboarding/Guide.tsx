@@ -156,7 +156,7 @@ function resumeAt(state: RuntimeState, pathname: string, search: string): number
  * Mounted above the router's screens (`RootLayout`), so the tour goes on
  * from onboarding's 完成 onto the shell (D-60). There a step holds away what it is
  * not about — inert, and blurred on the first five steps (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
- * target (a `click` step), and 返回 in the tip, respond — no dialog, no menu; and a `hold` step
+ * target (a `click` step), and 返回上一步 at the header's end (`ShellTour.back`, D-71), respond — no dialog, no menu; and a `hold` step
  * keeps the lock on with nothing to click but what the step leaves `open`: on 功能设置's window, its
  * workflow canvas pans by drag and zooms by its three buttons (D-60 as amended 2026-11-29).
  */
@@ -251,13 +251,19 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [pathname])
 
   const guide = useMemo<Guide>(() => ({ step, start: () => setIndex(0), back, onRewind }), [step, back, onRewind])
+  // 返回上一步 for the shell (D-71), stable across a step: the shell's parts follow the step itself, not each address.
+  const latestBack = useRef(back)
+  useEffect(() => {
+    latestBack.current = back
+  }, [back])
+  const shellBack = useCallback(() => latestBack.current(), [])
   // What the step asks of the shell's own parts (D-63).
   const shellTour = useMemo<ShellTour | null>(
     () =>
       step?.sharp === undefined
         ? null
-        : { settings: step.settings, type: step.type, chat: step.chat, persistence: step.persistence },
-    [step],
+        : { back: shellBack, settings: step.settings, type: step.type, chat: step.chat, persistence: step.persistence },
+    [step, shellBack],
   )
 
   // A step on the shell drives the page it happens on: she cannot follow a link herself (D-60). As the
@@ -331,7 +337,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     <GuideContext value={guide}>
       <ShellTourContext value={shellTour}>
         {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-        <GuideTip step={step} onContinue={proceed} onBack={back} onReady={onReady} />
+        <GuideTip step={step} onContinue={proceed} onReady={onReady} />
         {children}
       </ShellTourContext>
     </GuideContext>
@@ -407,21 +413,18 @@ export function PointingTip({
 /**
  * The guide's words at the step's target, once it is ready (`PointingTip`).
  * The words reach assistive technology once, through a polite live region.
- * On the shell (D-60) the tip holds buttons under the words: 返回, which goes
- * back one step as 返回上一步 does (from the first shell step, to 完成 on
- * onboarding's step 3), and on a `continue` step 继续, which takes focus when
- * the tip appears. Both are described by the live region. A `hold` step shows
- * nothing.
+ * On the shell (D-60) a `continue` step's tip holds 继续 under the words,
+ * which takes focus when the tip appears and is described by the live region.
+ * 返回 is no longer in the tip: 返回上一步 stands at the header's end on every
+ * shell step, `hold` steps included (D-71). A `hold` step shows nothing.
  */
 function GuideTip({
   step,
   onContinue,
-  onBack,
   onReady,
 }: {
   step: GuideStep | null
   onContinue: () => void
-  onBack: () => void
   /** The step's target is ready and its tip is up. */
   onReady: () => void
 }) {
@@ -464,7 +467,8 @@ function GuideTip({
         </PointingTip>
       )}
       {step?.sharp && kind !== 'hold' && (
-        <PointingTip key={step.id} find={find} side={step.side} hidden={false} data-guide-tip={step.id}>
+        // Hidden from assistive technology unless it holds 继续: the live region says the words.
+        <PointingTip key={step.id} find={find} side={step.side} hidden={kind !== 'continue'} data-guide-tip={step.id}>
           <div {...guideFree} className="flex flex-col items-start gap-2 py-1">
             {/* Seen, not read twice: the live region says them, and describes the buttons. */}
             <span aria-hidden="true">{t(step.say)}</span>
@@ -472,20 +476,13 @@ function GuideTip({
               The tooltip is drawn in inverted colours, which the outlined button does not follow: on the page's
               own background, in the page's own text colour, it looks as it does anywhere else.
             */}
-            <div className="flex flex-wrap gap-2">
+            {kind === 'continue' && (
               <div className="rounded-lg bg-background text-foreground">
-                <Button size="sm" variant="secondary" aria-describedby={said} onClick={onBack}>
-                  {t('guide.return')}
+                <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
+                  {t('guide.proceed')}
                 </Button>
               </div>
-              {kind === 'continue' && (
-                <div className="rounded-lg bg-background text-foreground">
-                  <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
-                    {t('guide.proceed')}
-                  </Button>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         </PointingTip>
       )}

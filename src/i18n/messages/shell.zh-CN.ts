@@ -13,12 +13,9 @@ const messages: Translation<typeof en> = {
   'nav.settings': '设置',
   'nav.awaiting': { other: '{count} 项等待你确认' },
 
+  // 返回上一步 of the guided tour at the header's end (D-71).
+  'tour.back': '返回上一步',
 
-  'device.label': '原型控制 · 时间推进：{scene}',
-  'device.prev': '上一幕',
-  'device.next': '下一幕',
-  'device.restart': '重新开始（回到首次使用）',
-  'device.preview': '状态预览',
   'device.previewing': '原型控制：正在预览「{state}」状态',
   'device.restore': '恢复正常',
   'device.jumped': '已跳到「{scene}」',
@@ -35,7 +32,7 @@ const messages: Translation<typeof en> = {
   'demo.description': '单独展示应用外壳：侧边栏、页头、原型控制，以及最下面一行的对话栏。',
   'demo.parts.title': '可以看什么',
   'demo.parts.sidebar': '窗口宽时侧边栏完整展开，中等宽度时收成图标栏，窗口窄时收到画面之外、需要时再滑出。页头最前面的按钮用来切换。',
-  'demo.parts.device': '页头末尾的原型控制可以在各幕之间跳转，也可以让每个页面强制显示某种状态。强制状态期间，页头下方会有一行提示，直到恢复正常。',
+  'demo.parts.device': '引导进行时，页头末尾是「返回上一步」：退回引导的上一步并重新体验。页面强制显示某种状态（地址里的 ?preview=）时，页头下方会有一行提示，直到恢复正常。',
   'demo.parts.bar': '这块区域下方的一行是对话栏的位置。它是布局中的一行，不会盖住页面：这块区域自己滚动。',
   'demo.modules.title': '改动功能',
   'demo.modules.note': '每个按钮调用一个更新时操作，侧边栏会立刻显示变化。',

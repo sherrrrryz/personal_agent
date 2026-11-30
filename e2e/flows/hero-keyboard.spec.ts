@@ -1,11 +1,12 @@
 // Flow `hero-keyboard` (B-27): the two evenings and the six stages, end to end, by keyboard alone —
 // no pointer event anywhere. A control is reached with Tab (never focused by script) and worked
 // with Enter, Space, the arrows and Escape. It walks each stage's key action; what the screens
-// then show in full is asserted by `secondary` and `hero-0` … `hero-5`.
+// then show in full is asserted by `secondary` and `hero-0` … `hero-5`. Between the scenes the
+// address changes (`jump`, `?scene=`): the 时间推进 menu it was walked by is gone (D-71).
 // Run by `npm run matrix -- --flows hero-keyboard`, at 1440 and 1024.
 import { test, type Locator, type Page } from '@playwright/test'
 
-import { bar, block, DURATION, expect, h1, heroPrompt, main, open, shot, widths } from './support.ts'
+import { bar, block, DURATION, expect, h1, heroPrompt, jump, main, open, shot, widths } from './support.ts'
 
 const flow = 'hero-keyboard'
 const sidebar = (page: Page) => page.locator('[data-slot="sidebar"]')
@@ -27,21 +28,6 @@ async function press(page: Page, target: Locator, what: string, key = 'Enter'): 
 
 const goTo = (page: Page, name: string) =>
   press(page, sidebar(page).getByRole('link', name === '通知' ? { name: /^通知/ } : { name, exact: true }).first(), `the sidebar link ${name}`)
-
-/** 原型控制 by keys: Enter opens the menu, the arrows reach the scene, Enter jumps, Escape closes. */
-async function jump(page: Page, scene: string): Promise<void> {
-  const device = page.getByRole('button', { name: /原型控制/ })
-  await press(page, device, '原型控制')
-  const item = page.getByRole('menuitemradio', { name: scene, exact: true })
-  await expect(item).toBeVisible()
-  for (let step = 0; step < 30 && !(await focused(item)); step += 1) await page.keyboard.press('ArrowDown')
-  expect(await focused(item), `the arrows reach ${scene}`).toBe(true)
-  await page.keyboard.press('Enter')
-  await expect(device).toContainText(scene)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
-  await expect(device).toBeFocused()
-}
 
 const chip = (page: Page, name: string) => page.getByRole('list', { name: '可以这样问' }).getByRole('button', { name })
 

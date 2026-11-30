@@ -62,7 +62,8 @@ const dockedPanel = 'flex min-h-0 flex-1 flex-col'
  *
  * A window that keeps the chat bar in use (功能设置, D-62; `useChatBarWindow`)
  * makes the rest of the shell inert while it is open and lifts the bar's row
- * over its scrim, so the bar stays in view and in use beside it.
+ * over its scrim, so the bar stays in view and in use beside it. The guided
+ * tour's 返回上一步 beside the header (`StepBack`, D-71) is never made inert.
  *
  * `slots` replaces what the route and the chat provide — for a test.
  */

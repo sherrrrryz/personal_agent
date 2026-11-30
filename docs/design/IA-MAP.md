@@ -127,8 +127,8 @@ and to change the appointment and shift rules accordingly. The memory has
 时长, learned from every dog of that breed the shop has groomed, seeded by her
 rule of thumb) and a **per-dog record** (每只狗的实际耗时 and temperament notes,
 in the pet's file). A dog with two or more visits is booked on its own record;
-a dog with fewer falls back to its breed's row. Time is advanced with a
-prototype-only control (§ Prototype devices).
+a dog with fewer falls back to its breed's row. Time moves between the
+story's scenes, prepared with faked data (§ Prototype devices).
 
 | Stage | What happens | What the screen shows | Differentiator |
 | --- | --- | --- | --- |
@@ -145,22 +145,27 @@ prototype-only control (§ Prototype devices).
 screen is rewritten and two no-replies sit in `notifications`. It shows the
 same mechanics in one evening and is the warm-up for the hero flow.
 
-**Prototype devices (not product features).** Two controls, in one menu at
-the end of the shell's header. The menu is labelled 原型控制, so neither is read
-as part of the product.
+**Prototype devices (not product features).** Since D-71 the interface
+offers none: the menu 原型控制 at the end of the shell's header (时间推进,
+状态预览, 重新开始) is gone, and in its place, while the guided tour runs on
+the shell, stands the tour's 返回上一步. What the devices ran on stays:
 
-- *时间推进* jumps between the scenes of the story — the warm-up (第一晚, 第二晚)
-  and the hero flow's stages (今天 … 回看) — with faked data, by choosing a
-  scene or with 上一幕 / 下一幕; 重新开始 goes back to first use. The scene she
-  jumped to survives a reload. The module frame's run history and the canvas
-  version history are real product features that the device merely fills.
+- *The scenes* of the story — the warm-up (第一晚, 第二晚) and the hero
+  flow's stages (今天 … 回看) — with their faked data. The app runs on the
+  scene it holds: the one stored for the session, else the first; an address
+  with `?scene=<id>` opens another (the matrix and the flows use it; it counts
+  onboarding as done). There is no control to choose a scene, step to the
+  next or go back to first use; clearing the site's data starts over. The
+  module frame's run history and the canvas version history are real product
+  features that the scenes merely fill.
 - *状态预览* forces every screen into one state — 正常 · 空 · 加载中 · 出错 ·
-  超长内容 — so that each state can be reviewed on the real screens. While a
+  超长内容 — so that each state can be reviewed on the real screens; it is
+  asked for by the address (`?preview=<state>`), no longer by a menu. While a
   state is forced the header says so (原型控制：正在预览「出错」状态) and offers
-  恢复正常; the navigation stays as it is. It ends at a scene jump and at a
-  reload. Not in the IA confirmed at G-0: added by the task-1 spec
-  (`docs/specs/lofi-prototype-shell.md` § Shell) and accepted by the
-  orchestration session under D-41; the owner sees it at `G-1`.
+  恢复正常, which takes it out of the address; the navigation stays as it is.
+  It ends at a reload without it. Not in the IA confirmed at G-0: added by the
+  task-1 spec (`docs/specs/lofi-prototype-shell.md` § Shell) and accepted by
+  the orchestration session under D-41.
 
 Nothing else is simulated.
 

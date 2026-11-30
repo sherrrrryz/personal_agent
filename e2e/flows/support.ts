@@ -3,15 +3,15 @@
 // The hero story is told once, as six stage functions — what she does in a
 // stage and what the screens must then show (B-20 … B-25). `hero-0` … `hero-5`
 // each open one scene and run its stage; `owner-route` runs all six in one
-// tab, moving between scenes with 原型控制 only, the way the owner walks it.
-// Everything is done with the pointer and by visible names; nothing types an
-// address after the first.
+// tab, moving between scenes by the address (`?scene=`): the prototype controls
+// that chose a scene are gone (D-71). Everything else is done with the pointer
+// and by visible names; no address is typed but the first and a scene's.
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { expect as baseExpect, type Browser, type Locator, type Page } from '@playwright/test'
 
-import { checkCell, openCell, readPlan, settle, type OpenCell } from '../matrix/harness.ts'
+import { checkCell, onNotFound, openCell, readPlan, settle, type OpenCell } from '../matrix/harness.ts'
 
 /** The fake runtime answers after a simulated delay: give every assertion room for it. */
 export const expect = baseExpect.configure({ timeout: 10_000 })
@@ -65,15 +65,34 @@ export async function view(page: Page, name: '页面' | '流程' | '资料'): Pr
   if (name !== '页面') await expect(h1(page, name)).toBeVisible()
 }
 
-/** 原型控制 → 时间推进: choose a scene by its name, then close the menu (it stays open after a choice). */
+/** The scenes by their names (`src/fixtures/scenes.ts`), as the flows call them. */
+const sceneIds: Record<string, string> = {
+  第一晚: 'e1',
+  第二晚: 'e2',
+  今天: 's0',
+  变成流程: 's1',
+  '第 1–2 周': 's2',
+  '第 3 周': 's3',
+  '第 2 个月': 's4',
+  回看: 's5',
+}
+
+/**
+ * Into another scene of the story by its name. The header's 时间推进 menu is gone (D-71), so the scene
+ * is chosen the one way left — `?scene=` in the address, which the runtime reads as the page loads — on
+ * the screen she is on, or on 通知 when that screen does not exist in the scene, as a jump did
+ * (`routeAfterJump`). The page reloads: what a jump closed (the chat panel, a window) is closed.
+ */
 export async function jump(page: Page, scene: string): Promise<void> {
-  const device = page.getByRole('button', { name: /原型控制/ })
-  await device.click()
-  await page.getByRole('menuitemradio', { name: scene, exact: true }).click()
-  await expect(device).toContainText(scene)
-  await device.click()
-  await expect(page.getByRole('menu')).toBeHidden()
+  const id = sceneIds[scene]
+  if (!id) throw new Error(`jump: no scene named ${scene}`)
+  const { pathname } = new URL(page.url())
+  await page.goto(`${pathname}?scene=${id}`, { waitUntil: 'load' })
   await settle(page)
+  if (await onNotFound(page)) {
+    await page.goto(`/m/notifications?scene=${id}`, { waitUntil: 'load' })
+    await settle(page)
+  }
 }
 
 /** A booking in 预约's week: the dog, then its line `洗剪吹 · 预计 <时长> · <依据>`. */

@@ -572,10 +572,11 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(screen.getByRole('button', { name: '确认并生成' }))
     await heading('连接账号')
 
-    // 完成 leaves onboarding; the tour goes on over the shell (D-60), with no 返回上一步 there.
+    // 完成 leaves onboarding; the tour goes on over the shell (D-60): its 返回上一步 is now at the header's end (D-71), the corner one gone.
     await userEvent.click(screen.getByRole('button', { name: '完成' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
-    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: '返回上一步' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: '返回上一步' }).closest('[data-shell-back]')).not.toBeNull()
   })
 
   it('the guided tour over the shell (D-60, D-63): 基础, 我的店, the chat box, 通知 with 继续, 功能设置, the conversation that groups 通知, the research filed under a topic (D-64), 预约 and the confirmations it sends on 接受 (D-65), and it holds there', async () => {
@@ -622,13 +623,12 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(router.state.location.pathname).toBe('/m/notifications')
     expect(away()).toEqual(['header', 'main', 'chat'])
 
-    // 返回 beside 继续: from the first shell step back across to 完成 on step 3, which leads on again.
-    // The tip's own 返回 (a dedicated chat's header has a 返回 of its own, D-64).
-    const back = () => {
-      const tip = document.querySelector<HTMLElement>('[data-guide-tip]')
-      return tip ? within(tip).getByRole('button', { name: '返回' }) : screen.getByRole('button', { name: '返回' })
-    }
-    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    // 返回上一步 at the header's end (D-71; it was 返回 in the tip, D-60): from the first shell step back across to
+    // 完成 on step 3, which leads on again. It is outside every region held away, and the tip holds only 继续.
+    const back = () => screen.getByRole('button', { name: '返回上一步' })
+    expect(back().closest('[data-shell-back]')).not.toBeNull()
+    expect(back().closest('[inert]')).toBeNull()
+    expect(within(document.querySelector<HTMLElement>('[data-guide-tip]')!).getAllByRole('button').map((button) => button.textContent)).toEqual(['继续'])
     await userEvent.click(back())
     await heading('连接账号')
     expect(router.state.location.pathname).toBe('/onboarding/accounts')
@@ -915,6 +915,10 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(blur()).toBe(false)
     await userEvent.click(screen.getByRole('link', { name: '打开流程' }))
     expect(router.state.location.pathname).toBe(confirmationsPath)
+    // 返回上一步 at the header's end even here, where no tip shows (D-71): the step before plays again.
+    expect(back().closest('[inert]')).toBeNull()
+    await userEvent.click(back())
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
     // The whole walk, with version 2 built twice on the canvas's own pace.
   }, 90_000)
 

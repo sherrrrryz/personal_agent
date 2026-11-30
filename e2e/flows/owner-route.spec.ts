@@ -1,7 +1,7 @@
-// Flow `owner-route`: the route the owner walks by clicking alone (lead's note of 2026-11-26) —
-// 原型控制 moves between the scenes, everything else is the sidebar, the frame's three views and
-// the buttons on the screens. One tab, no typed address after the first, zh-CN. The six stages
-// are the hero story's (B-20 … B-25, `support.ts`); between them only the device is used.
+// Flow `owner-route`: the route the owner walks by clicking (lead's note of 2026-11-26) — the
+// sidebar, the frame's three views and the buttons on the screens. One tab, zh-CN. The six stages
+// are the hero story's (B-20 … B-25, `support.ts`); between them the scene changes by the address
+// (`jump`, `?scene=`), since the 时间推进 menu that did it is gone (D-71).
 // Run by `npm run matrix -- --flows owner-route`, at 1440 and 1024.
 import { test } from '@playwright/test'
 

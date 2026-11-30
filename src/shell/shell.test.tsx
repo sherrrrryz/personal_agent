@@ -32,6 +32,7 @@ import { chromeOf, type ShellHandle } from './route'
 import { roomyQuery, useShellDock } from './dock'
 import { Shell } from './Shell'
 import type { ShellSlots } from './slots'
+import { ShellTourContext, type ShellTour } from './tour'
 import { expandedQuery } from './use-media'
 
 // The chat registers its real slots for every screen (`src/chat/shell-slots.tsx`); this file
@@ -39,7 +40,8 @@ import { expandedQuery } from './use-media'
 vi.mock('@/chat/shell-slots', () => ({}))
 
 // R-05 – R-08 of docs/specs/lofi-prototype-shell.md: the shell's structure in
-// each size class, the sidebar, the keyboard order and the 时间推进 device.
+// each size class, the sidebar, the keyboard order and 状态预览 — the 时间推进
+// device is gone (D-71); the tour's 返回上一步 stands at the header's end.
 
 const appointments = 'profession.appointments'
 const duration = 'profession.appointments.sub.duration'
@@ -116,9 +118,17 @@ function setSize(size: Size, roomy = false) {
 
 function open(
   path = '/m/notifications',
-  options: { size?: Size; scene?: string; locale?: 'zh-CN' | 'en'; slots?: ShellSlots; runtime?: RuntimeOptions } = {},
+  options: {
+    size?: Size
+    scene?: string
+    locale?: 'zh-CN' | 'en'
+    slots?: ShellSlots
+    runtime?: RuntimeOptions
+    /** A step of the guided tour on the shell, as the tour would provide it (D-63). */
+    tour?: ShellTour
+  } = {},
 ) {
-  const { size = 'expanded', scene = 's2', locale = 'zh-CN', slots } = options
+  const { size = 'expanded', scene = 's2', locale = 'zh-CN', slots, tour = null } = options
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   setSize(size)
   const runtime: Runtime = createRuntime({ delay: 0, storage: null, search: `?scene=${scene}`, ...options.runtime })
@@ -126,7 +136,9 @@ function open(
   const view = render(
     <Providers>
       <RuntimeContext value={runtime}>
-        <RouterProvider router={router} />
+        <ShellTourContext value={tour}>
+          <RouterProvider router={router} />
+        </ShellTourContext>
       </RuntimeContext>
     </Providers>,
   )
@@ -134,14 +146,11 @@ function open(
 }
 
 const nav = () => screen.getByRole('navigation', { name: '功能导航' })
-const deviceButton = () => screen.getByRole('button', { name: /^原型控制 · 时间推进：/ })
-const shellHeader = () => document.querySelector('[data-shell] > header')
+const shellHeader = () => document.querySelector('[data-shell-header]')
+/** The header's row in the shell's grid cell: the header and, while the tour runs, 返回上一步 (D-71). */
+const shellTop = () => document.querySelector('[data-shell] > [data-shell-top]')
 const announced = () => shellHeader()?.querySelector('[role="status"]')?.textContent
-
-async function openDevice() {
-  await userEvent.click(deviceButton())
-  return screen.findByRole('menu')
-}
+const stepBack = () => screen.getByRole('button', { name: '返回上一步' })
 
 describe('the shell in each size class (R-05)', () => {
   it('expanded: the sidebar is open with its labels and headings; header, main and nothing under main', async () => {
@@ -152,8 +161,9 @@ describe('the shell in each size class (R-05)', () => {
     // The trigger sits at the top of the sidebar, not in the header (D-53).
     expect(within(nav()).getByRole('button', { name: '展开或收起侧边栏' })).toHaveAttribute('aria-expanded', 'true')
     expect(shellHeader()).not.toContainElement(screen.getByRole('button', { name: '展开或收起侧边栏' }))
-    expect(deviceButton()).toHaveTextContent('原型控制 · 时间推进：第 1–2 周')
-    expect(shellHeader()).toContainElement(deviceButton())
+    // No prototype controls (D-71), and no 返回上一步 while no tour runs.
+    expect(screen.queryByRole('button', { name: /原型控制/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('button', { name: '页面按钮' }))
     expect(container.querySelector('[data-shell-bar]')).toBeNull()
   })
@@ -179,12 +189,10 @@ describe('the shell in each size class (R-05)', () => {
     expect(within(nav()).queryByRole('link', { name: '服务时长' })).not.toBeInTheDocument()
   })
 
-  it('compact: the sidebar is off the canvas until the header button opens it; the device is an icon that keeps its name; a link closes the sheet', async () => {
+  it('compact: the sidebar is off the canvas until the header button opens it; a link closes the sheet', async () => {
     const { router } = open('/m/notifications', { size: 'compact' })
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('navigation', { name: '功能导航' })).not.toBeInTheDocument()
-    expect(deviceButton()).toHaveAccessibleName('原型控制 · 时间推进：第 1–2 周')
-    expect(deviceButton()).toHaveTextContent('')
 
     await userEvent.click(screen.getByRole('button', { name: '展开或收起侧边栏' }))
     const sheet = await screen.findByRole('dialog', { name: '功能导航' })
@@ -203,7 +211,7 @@ describe('the shell in each size class (R-05)', () => {
     // The row is the column's sibling (D-68): over its end now, beside it once the chat docks.
     expect(main.parentElement?.nextElementSibling).toBe(row)
     expect(main).not.toContainElement(row as HTMLElement)
-    expect(main.previousElementSibling).toBe(shellHeader())
+    expect(main.previousElementSibling).toBe(shellTop())
     // The column is one grid cell as tall as the window and `main` is the part that scrolls.
     expect(main.parentElement).toHaveClass('h-svh', 'grid', 'grid-rows-1')
     expect(main).toHaveClass('row-start-1', 'overflow-y-auto')
@@ -214,15 +222,20 @@ describe('the shell in each size class (R-05)', () => {
     await screen.findByRole('heading', { level: 1 })
     const row = container.querySelector('[data-shell-bar]') as HTMLElement
     const main = screen.getByRole('main')
-    // The header in the same cell as `main`, at its start; the row over the column's end (D-68); both above what a screen stacks.
-    expect(shellHeader()).toHaveClass('row-start-1', 'self-start', 'z-10')
+    // The header's row in the same cell as `main`, at its start; the row over the column's end (D-68); both above what a screen stacks.
+    expect(shellTop()).toHaveClass('row-start-1', 'self-start')
+    expect(shellTop()).toContainElement(shellHeader() as HTMLElement)
+    expect(shellHeader()).toHaveClass('relative', 'z-10')
     expect(row).toHaveClass('absolute', 'inset-x-0', 'bottom-0', 'z-10')
     expect(row.parentElement).toBe(main.parentElement?.parentElement)
     expect(row.parentElement).toHaveClass('relative')
     // Each is a transparent row with room around a floating panel (D-50): frosted, rounded on every corner, ringed.
-    for (const bar of [shellHeader()!, row]) {
+    for (const [bar, panel] of [
+      [shellTop()!, shellHeader()!.querySelector(':scope > [data-shell-panel]')],
+      [row, row.querySelector(':scope > [data-shell-panel]')],
+    ] as const) {
       expect(bar).toHaveClass('pointer-events-none', 'p-2')
-      expect(bar.querySelector(':scope > [data-shell-panel]')).toHaveClass(
+      expect(panel).toHaveClass(
         'surface-frosted',
         'bg-background',
         'rounded-xl',
@@ -292,8 +305,9 @@ describe('the shell in each size class (R-05)', () => {
       await screen.findByRole('heading', { level: 1 })
       const shell = container.querySelector('[data-shell]') as HTMLElement
       const row = container.querySelector('[data-shell-bar]') as HTMLElement
-      expect(observed.map(({ target }) => target)).toEqual(expect.arrayContaining([shellHeader(), row]))
-      sizes.set(shellHeader()!, 40)
+      // The header's row is measured: with 返回上一步 beside the header it is as tall as the taller of the two (D-71).
+      expect(observed.map(({ target }) => target)).toEqual(expect.arrayContaining([shellTop(), row]))
+      sizes.set(shellTop()!, 40)
       sizes.set(row, 96)
       act(() => observed.find(({ target }) => target === row)!.notify())
       expect(shell.style.getPropertyValue('--shell-header-size')).toBe('40px')
@@ -436,7 +450,7 @@ describe('the sidebar (R-06)', () => {
 })
 
 describe('keyboard and focus (R-07)', () => {
-  it.each(['expanded', 'medium'] as const)('%s: Tab goes skip link, sidebar, header, device, main, bottom row', async (size) => {
+  it.each(['expanded', 'medium'] as const)('%s: Tab goes skip link, sidebar, header, main, bottom row', async (size) => {
     open('/m/notifications', { size, slots: { chatBar: TestBar } })
     await screen.findByRole('heading', { level: 1 })
     const last = screen.getByRole('button', { name: '栏内按钮' })
@@ -451,7 +465,6 @@ describe('keyboard and focus (R-07)', () => {
       within(nav()).getByRole('button', { name: '展开或收起侧边栏' }),
       within(nav()).getByRole('link', { name: '通知' }),
       within(nav()).getByRole('link', { name: '设置' }),
-      deviceButton(),
       screen.getByRole('button', { name: '页面按钮' }),
       last,
     ].map(at)
@@ -462,15 +475,15 @@ describe('keyboard and focus (R-07)', () => {
     expect(new Set(stops).size).toBe(stops.length)
   })
 
-  it('compact: Tab goes skip link, header button, device, main, bottom row', async () => {
+  it('compact: Tab goes skip link, header button, main, bottom row', async () => {
     open('/m/notifications', { size: 'compact', slots: { chatBar: TestBar } })
     await screen.findByRole('heading', { level: 1 })
     const names: string[] = []
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       await userEvent.tab()
       names.push(document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '')
     }
-    expect(names).toEqual(['跳到主要内容', '展开或收起侧边栏', '原型控制 · 时间推进：第 1–2 周', '页面按钮', '流程', '栏内按钮'])
+    expect(names).toEqual(['跳到主要内容', '展开或收起侧边栏', '页面按钮', '流程', '栏内按钮'])
   })
 
   it('the skip link moves focus to main', async () => {
@@ -581,177 +594,123 @@ describe('返回 — back to where she came from (D-53)', () => {
   })
 })
 
-describe('the 时间推进 device and 状态预览 (R-08)', () => {
-  it('lists every scene in its two groups, the current one checked, and jumps to each; the jump is announced', async () => {
-    const { runtime } = open()
+describe('no prototype controls; 状态预览 from the address (R-08 as amended by D-71)', () => {
+  it('the header offers no scene to choose, no 上一幕 / 下一幕, no 状态预览 menu and no 重新开始', async () => {
+    open('/m/notifications', { scene: 's0' })
     await screen.findByRole('heading', { level: 1 })
-    const menu = await openDevice()
-    const groups = within(menu).getAllByRole('group')
-    const named = (name: string) => groups.find((group) => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent === name) as HTMLElement
-    expect(within(named('热身')).getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual(['第一晚', '第二晚'])
-    expect(within(named('主线')).getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
-      '今天',
-      '变成流程',
-      '第 1–2 周',
-      '第 3 周',
-      '第 2 个月',
-      '回看',
-    ])
-    expect(within(menu).getByRole('menuitemradio', { name: '第 1–2 周' })).toHaveAttribute('aria-checked', 'true')
-
-    const scenes = [...within(named('热身')).getAllByRole('menuitemradio'), ...within(named('主线')).getAllByRole('menuitemradio')]
-    expect(scenes).toHaveLength(sceneIds.length)
-    for (const [index, id] of sceneIds.entries()) {
-      const item = scenes[index]
-      await userEvent.click(item)
-      expect(runtime.getState().scene, id).toBe(id)
-      expect(item).toHaveAttribute('aria-checked', 'true')
-      expect(announced()).toBe(`已跳到「${item.textContent}」`)
-    }
-    expect(deviceButton()).toHaveTextContent('原型控制 · 时间推进：回看')
+    expect(screen.queryByRole('button', { name: /原型控制|时间推进/ })).toBeNull()
+    for (const name of ['上一幕', '下一幕', '重新开始（回到首次使用）', '状态预览']) expect(screen.queryByText(name)).toBeNull()
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.queryAllByRole('menuitemradio')).toHaveLength(0)
   })
 
-  it('上一幕 and 下一幕 step through the story and stop at its ends', async () => {
-    const { runtime } = open('/m/notifications', { scene: 'e2' })
-    await screen.findByRole('heading', { level: 1 })
-    await userEvent.click(within(await openDevice()).getByRole('menuitem', { name: '下一幕' }))
-    expect(runtime.getState().scene).toBe('s0')
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
-    await userEvent.click(within(await openDevice()).getByRole('menuitem', { name: '上一幕' }))
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
-    await userEvent.click(within(await openDevice()).getByRole('menuitem', { name: '上一幕' }))
-    expect(runtime.getState().scene).toBe('e1')
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
-
-    expect(within(await openDevice()).getByRole('menuitem', { name: '上一幕' })).toHaveAttribute('aria-disabled', 'true')
-    await userEvent.click(screen.getByRole('menuitemradio', { name: '回看' }))
-    expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: '下一幕' })).toHaveAttribute('aria-disabled', 'true')
-    expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: '上一幕' })).not.toHaveAttribute('aria-disabled', 'true')
-  })
-
-  it('works by keyboard: Enter opens the menu, the arrows move, Enter jumps, Escape returns focus', async () => {
-    const { runtime } = open('/m/notifications', { size: 'compact', scene: 's0' })
-    await screen.findByRole('heading', { level: 1 })
-    await userEvent.tab()
-    await userEvent.tab()
-    await userEvent.tab()
-    expect(deviceButton()).toHaveFocus()
-    await userEvent.keyboard('{Enter}')
-    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: '第一晚' })).toHaveFocus())
-    await userEvent.keyboard('{ArrowDown}')
-    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: '第二晚' })).toHaveFocus())
-    await userEvent.keyboard('{Enter}')
-    expect(runtime.getState().scene).toBe('e2')
-    if (!screen.queryByRole('menu')) await userEvent.keyboard('{Enter}')
-    await waitFor(() => expect(screen.getByRole('menu')).toContainElement(document.activeElement as HTMLElement))
-    await userEvent.keyboard('{End}')
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: '重新开始（回到首次使用）' })).toHaveFocus())
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
-    await waitFor(() => expect(deviceButton()).toHaveFocus())
-  })
-
-  it('the scene survives a reload; a forced preview does not', async () => {
+  it('the story still runs on its scenes: the scene the runtime holds survives a reload; a forced preview does not', async () => {
     const storage = memoryStorage()
     const { runtime } = open('/m/notifications', { runtime: { storage, search: '' } })
     await screen.findByRole('heading', { level: 1 })
-    expect(runtime.getState().scene).toBe('e1')
-    const menu = await openDevice()
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '第 2 个月' }))
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '出错' }))
+    expect(runtime.getState().scene).toBe(sceneIds[0])
+    act(() => {
+      runtime.actions.jumpToScene('s4')
+      runtime.actions.setPreview('error')
+    })
     expect(storage.items.get(storageKeys.scene)).toBe('s4')
-    expect(runtime.getState().preview).toBe('error')
-
     const reloaded = createRuntime({ delay: 0, storage, search: '' }).getState()
     expect(reloaded.scene).toBe('s4')
     expect(reloaded.preview).toBe('normal')
   })
 
-  it('状态预览 forces each state, says so in a line with 恢复正常, and survives navigation', async () => {
-    const { runtime, container } = open()
+  it('?preview= forces a state, says so in a line with 恢复正常, survives navigation, and 恢复正常 takes it out of the address', async () => {
+    const { runtime, router, container } = open('/m/notifications?scene=s2&preview=long&tab=1', { runtime: { search: '?scene=s2&preview=long' } })
     await screen.findByRole('heading', { level: 1 })
     const line = () => container.querySelector('[data-shell-preview]')
-    expect(line()).toBeNull()
-    const menu = await openDevice()
-    const states = { empty: '空', loading: '加载中', error: '出错', long: '超长内容' } as const
-    for (const [id, name] of Object.entries(states)) {
-      await userEvent.click(within(menu).getByRole('menuitemradio', { name }))
-      expect(runtime.getState().preview).toBe(id)
-      expect(line()).toHaveTextContent(`原型控制：正在预览「${name}」状态`)
-      expect(announced()).toBe(`原型控制：正在预览「${name}」状态`)
-    }
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    expect(runtime.getState().preview).toBe('long')
+    expect(line()).toHaveTextContent('原型控制：正在预览「超长内容」状态')
 
     await userEvent.click(within(nav()).getByRole('link', { name: '消息' }))
     await screen.findByRole('heading', { level: 1, name: '消息' })
     expect(line()).toHaveTextContent('原型控制：正在预览「超长内容」状态')
 
+    await router.navigate('/m/notifications?scene=s2&preview=long&tab=1')
+    await screen.findByRole('heading', { level: 1, name: '通知' })
     await userEvent.click(within(line() as HTMLElement).getByRole('button', { name: '恢复正常' }))
     expect(runtime.getState().preview).toBe('normal')
     expect(line()).toBeNull()
     expect(announced()).toBe('预览已结束：各页面恢复显示自己的状态')
-  })
-
-  it('a scene jump resets the preview and takes ?scene= and ?preview= out of the address', async () => {
-    const { runtime, router, container } = open('/m/notifications?scene=s2&preview=error&tab=1', { runtime: { search: '?scene=s2&preview=error' } })
-    await screen.findByRole('heading', { level: 1 })
-    expect(container.querySelector('[data-shell-preview]')).toHaveTextContent('出错')
-
-    const menu = await openDevice()
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '加载中' }))
     await waitFor(() => expect(router.state.location.search).toBe('?scene=s2&tab=1'))
-
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '第 3 周' }))
-    expect(runtime.getState().preview).toBe('normal')
-    expect(container.querySelector('[data-shell-preview]')).toBeNull()
-    await waitFor(() => expect(router.state.location.search).toBe('?tab=1'))
-    expect(router.state.location.pathname).toBe('/m/notifications')
   })
 
-  it('a jump keeps the route when the module exists in that scene, and goes to 通知 when it does not', async () => {
-    const { runtime, router } = open(`/m/${duration}`)
-    await screen.findByRole('heading', { level: 1, name: '服务时长' })
-    const menu = await openDevice()
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '第 3 周' }))
-    expect(router.state.location.pathname).toBe(`/m/${duration}`)
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: '第一晚' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
-    expect(await screen.findByRole('heading', { level: 1, name: '通知' })).toBeInTheDocument()
-    // The jump took the place of 服务时长 (D-53): there is no step back to it, and 通知 has no level above.
-    expect(router.state.historyAction).toBe('REPLACE')
-    expect(screen.queryByRole('button', { name: '返回' })).toBeNull()
-
-    const state = runtime.getState()
+  it('where a scene change leaves her: on the open route when it exists in the new scene, else on 通知', () => {
+    const state = createRuntime({ delay: 0, storage: null, search: '?scene=e1' }).getState()
+    expect(routeAfterJump(`/m/${duration}`, state)).toBe('/m/notifications')
     expect(routeAfterJump('/m/notifications/workflow', state)).toBeNull()
     expect(routeAfterJump('/topics', state)).toBeNull()
     expect(routeAfterJump('/chat/no-such-conversation', state)).toBe('/m/notifications')
     expect(routeAfterJump('/topics/no-such-topic', state)).toBe('/m/notifications')
     expect(routeAfterJump('/settings/accounts', state)).toBeNull()
+    const later = createRuntime({ delay: 0, storage: null, search: '?scene=s3' }).getState()
+    expect(routeAfterJump(`/m/${duration}`, later)).toBeNull()
   })
 
-  it('重新开始 goes back to first use: the first scene, onboarding not done, the start page', async () => {
-    const storage = memoryStorage()
-    const { runtime, router } = open('/m/notifications', { runtime: { storage } })
+  it('en: the preview line is in English', async () => {
+    const { container } = open('/m/notifications', { locale: 'en', runtime: { search: '?scene=s2&preview=error' } })
     await screen.findByRole('heading', { level: 1 })
-    expect(runtime.getState().onboarded).toBe(true)
-    await userEvent.click(within(await openDevice()).getByRole('menuitem', { name: '重新开始（回到首次使用）' }))
-    expect(runtime.getState().scene).toBe('e1')
-    expect(runtime.getState().onboarded).toBe(false)
-    expect(storage.items.size).toBe(0)
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(await screen.findByRole('heading', { level: 1, name: '起始页' })).toBeInTheDocument()
-  })
-
-  it('en: the device, its menu and the preview line are in English', async () => {
-    const { container } = open('/m/notifications', { locale: 'en' })
-    await screen.findByRole('heading', { level: 1 })
-    const button = screen.getByRole('button', { name: 'Prototype controls · Time travel: Weeks 1–2' })
-    await userEvent.click(button)
-    const menu = await screen.findByRole('menu')
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Error' }))
     expect(container.querySelector('[data-shell-preview]')).toHaveTextContent('Prototype controls: previewing the “Error” state')
     expect(within(container.querySelector('[data-shell-preview]') as HTMLElement).getByRole('button', { name: 'Back to normal' })).toBeInTheDocument()
-    expect(within(menu).getByRole('menuitem', { name: 'Start over (back to first use)' })).toBeInTheDocument()
+  })
+})
+
+describe('返回上一步 of the guided tour at the header’s end (D-71)', () => {
+  const tourStep = (back = vi.fn()): ShellTour => ({ back })
+
+  it('stands at the end of the header’s row, a frosted panel of its own outside the header, and goes one step back', async () => {
+    const back = vi.fn()
+    open('/m/notifications', { tour: tourStep(back), slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    const panel = stepBack().closest('[data-shell-back]') as HTMLElement
+    expect(shellTop()?.lastElementChild).toBe(panel)
+    expect(shellHeader()).not.toContainElement(stepBack())
+    expect(panel).toHaveClass('surface-frosted', 'rounded-xl', 'ring-1', 'pointer-events-auto')
+    await userEvent.click(stepBack())
+    expect(back).toHaveBeenCalledTimes(1)
+  })
+
+  it('is never held away: outside every region the tour or a window makes inert, let through by the lock, over the kit’s overlays, never disabled', async () => {
+    open('/m/notifications', { tour: tourStep(), slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    // The tour holds the header, `main`, the sidebar and the bar away by making them inert (D-60); 功能设置's window the header (D-62).
+    for (const region of ['[data-shell-header]', 'main#main', '[data-shell-bar]', '[data-slot="sidebar-inner"]']) {
+      const element = document.querySelector<HTMLElement>(region)
+      expect(element, region).not.toBeNull()
+      expect(element).not.toContainElement(stepBack())
+    }
+    expect(stepBack().closest('[inert]')).toBeNull()
+    expect(stepBack().closest('[data-guide-free]')).not.toBeNull()
+    expect(stepBack().closest('[data-shell-back]')).toHaveClass('z-70')
+    expect(stepBack()).toBeEnabled()
+  })
+
+  it('works from the keyboard: Tab reaches it after the header, Enter goes back', async () => {
+    const back = vi.fn()
+    open('/m/notifications', { tour: tourStep(back), slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    for (let i = 0; i < 40 && document.activeElement !== stepBack(); i += 1) await userEvent.tab()
+    expect(stepBack()).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(back).toHaveBeenCalledTimes(1)
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: '页面按钮' })).toHaveFocus()
+  })
+
+  it('is not drawn while no tour runs on the shell', async () => {
+    open('/m/notifications')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+    expect(document.querySelector('[data-shell-back]')).toBeNull()
+  })
+
+  it('en: is named Back a step', async () => {
+    open('/m/notifications', { locale: 'en', tour: tourStep() })
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.getByRole('button', { name: 'Back a step' })).toBeInTheDocument()
   })
 })

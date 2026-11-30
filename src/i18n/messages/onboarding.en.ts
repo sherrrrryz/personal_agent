@@ -81,7 +81,6 @@ const messages = {
   'guide.finish': 'Connect accounts now or later in Settings. Click Finish to start using your workspace.',
   // The main page (D-60): 继续, and what the guide says about each part of the shell.
   'guide.proceed': 'Continue',
-  'guide.return': 'Back',
   'guide.shell.base':
     'This is the sidebar. Under Base are the features everyone has: notifications, messages, calendar, to-do, mail and files. Topics keeps everything you have talked over with the AI.',
   'guide.shell.shop':

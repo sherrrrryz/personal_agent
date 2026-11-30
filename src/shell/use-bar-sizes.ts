@@ -29,7 +29,8 @@ export function useBarSizes(hasBar: boolean, docked = false): RefObject<HTMLDivE
   useLayoutEffect(() => {
     const root = shell.current
     if (!root || typeof ResizeObserver === 'undefined') return
-    const header = root.querySelector<HTMLElement>(':scope > header')
+    // The header's row: the header and, while the tour runs, 返回上一步 beside it (D-71).
+    const header = root.querySelector<HTMLElement>(':scope > [data-shell-top]')
     const bar = hasBar ? (root.parentElement?.querySelector<HTMLElement>(':scope > [data-shell-bar]') ?? null) : null
     // The bar's size on the document too: a window portalled out of the shell stands above the bar (D-62).
     const page = root.ownerDocument.documentElement

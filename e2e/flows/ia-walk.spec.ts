@@ -2,7 +2,7 @@
 // the sidebar, the frame's three views and the links on the screens — in every scene where it
 // exists, and each has exactly one `h1` and zero `axe` violations. One test per scene, opened at
 // `/` (which leads to 通知 once onboarded); the first-run steps are a test of their own, entered
-// with 原型控制 → 重新开始. Run by `npm run matrix -- --flows ia-walk`, at 1440 and 1024.
+// as a first visit: no stored session, `/` (原型控制 → 重新开始 is gone, D-71). Run by `npm run matrix -- --flows ia-walk`, at 1440 and 1024.
 //
 // Nodes per scene: the base modules, 话题 and every topic, the profession modules and their
 // sub-modules — each with 页面 · 流程 · 资料 — one appointment and one pet file, the recent
@@ -114,12 +114,15 @@ for (const width of widths) {
     })
   }
 
-  test(`ia-walk — w${width}: the first-run steps, from 重新开始 to 通知`, async ({ browser }) => {
+  test(`ia-walk — w${width}: the first-run steps, from a first visit to 通知`, async ({ browser }) => {
     const { context, page } = await open(browser, width, '/?scene=e1')
     const problems: string[] = []
     try {
-      await page.getByRole('button', { name: /原型控制/ }).click()
-      await page.getByRole('menuitem', { name: /重新开始/ }).click()
+      // A first visit, as 重新开始 made one (D-71): the story's session forgotten (the cell's theme and locale kept), then `/`.
+      await page.evaluate(() => {
+        for (const key of Object.keys(localStorage)) if (key.startsWith('pa.') && key !== 'pa.theme' && key !== 'pa.locale') localStorage.removeItem(key)
+      })
+      await page.goto('/', { waitUntil: 'load' })
       await expect(page).toHaveURL(/\/onboarding\/welcome$/)
       // The welcome over a first run (D-56, on the welcome step since D-66); 开始体验 closes it.
       const welcome = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
