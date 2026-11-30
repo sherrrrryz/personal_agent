@@ -42,6 +42,7 @@ afterEach(() => {
   if (typeof window !== 'undefined') {
     resetMatchMedia()
     window.localStorage.clear()
+    window.sessionStorage.clear()
     document.documentElement.removeAttribute('class')
     document.documentElement.removeAttribute('style')
   }

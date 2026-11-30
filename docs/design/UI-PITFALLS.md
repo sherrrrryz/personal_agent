@@ -65,6 +65,7 @@ platform/version it was observed.>
 | `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour | [§5](#5-ui-kit) |
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
 | The guided tour skips a step when she clicks the text of a radio option or a checkbox | [§8](#8-tooling-and-the-shell) |
+| The guided tour stops showing tips half-way through onboarding, and a fresh first run shows nothing wrong | [§8](#8-tooling-and-the-shell) |
 | 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back | [§8](#8-tooling-and-the-shell) |
 | The walking paws disappear under reduced motion, or the paw texture covers an empty state's words | `components/feedback.md` § Pitfalls |
 
@@ -498,6 +499,23 @@ change of address, 全屏 — which opens `/chat/<id>` — would be sent back to
 the story back (`Runtime.restore`) while the old page is still mounted: a
 page that plays whatever is due would start the research again under her
 as she leaves. Seen building the topics block of the tour (D-64), task 5.
+
+### The guided tour stops showing tips half-way through onboarding — no tip on 确认并生成, none after it — and nothing is wrong on a fresh first run
+
+**Rule:** state a first run needs to go on must survive a reload of the tab. The tour keeps its place on onboarding in `sessionStorage` (`pa.tour`, `Guide.tsx`) and, as the page loads, picks up at the first step of the page on show, the page put back as that step began; a screen's rewind must also restart what the screen starts on its own (the interview's typed-in answer).
+
+The tour's step was held only in React state. A reload in the middle of
+onboarding — hers, or the dev server's when the code under the running page
+changes (a merge into the worktree it serves) — mounted the app with no
+tour: the page drew normally, the lock was off, no tip came, and none came
+after. It reads like a lost tip on one step, or stale cached state; walking
+from a cleared first run shows nothing wrong. The resume found a second
+fault: the rewind cancelled the interview's typing and nothing started it
+again, so 发送 stayed disabled and its tip never came. The shell's part of
+the tour still ends on a reload — its steps stand on conversations the
+reload has lost. The e2e flow now records every tip drawn and fails unless
+each step of `guideSteps` showed one, in order. Seen in the owner's test
+after D-66, task 5 (D-66 as amended 2026-11-30).
 
 ## Categories worth checking early
 
