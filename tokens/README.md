@@ -11,7 +11,7 @@ page, D-47): the four `surface-frosted` tokens — `docs/design/TOKENS.md`
 
 **To change or add a shop colour** (the brand palettes the user picks in
 onboarding, D-66): `tokens/semantic/brand/<name>.json` and `<name>.dark.json`
-re-point the 13 brand roles at a `color.bright-<hue>` ramp —
+re-point the 37 brand roles at a `color.bright-<hue>` ramp and a `color.tint-<hue>` ramp —
 `docs/design/TOKENS.md` § Brand palettes.
 
 **To change the onboarding backdrop** (the light gradient, D-54): the
@@ -27,7 +27,7 @@ Design tokens in the W3C DTCG JSON format (2025.10). Rules:
 ```text
 tokens/
   primitive/   raw values, named for what they are; no alias, no mode
-    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.bright-red … bright-pink .100–.900 (D-66) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70, .0-06, .900-05 (D-67) · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
+    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.bright-red … bright-pink .100–.950 · color.tint-red … tint-pink .0–.950 (D-66) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70, .0-06, .900-05 (D-67) · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
     dimension.json   border.width.2 · blur.sm, .md · radius.lg · breakpoint.md, .lg
     font.json        font.stack.sans
     motion.json      duration.120, .300, .500, .1000, .1200 (ms)

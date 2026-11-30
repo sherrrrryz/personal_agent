@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Brand palette “green” (D-66, 绿; brightened 2026-11-29), light: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. A light, lively fill, so the text on it is dark. Applied by `data-brand=\"green\"` on <html> (or on any element, to preview it).",
+    "$description": "Brand palette “green” (D-66, 绿; brightened 2026-11-29), light: the roles a brand palette re-points — primary, ring, the charts, the sidebar's primary, accent and ring (a light, lively fill, so the text on it is dark), then the surfaces, text and borders, tinted toward the palette's hue in place of the warm neutrals. Applied by `data-brand=\"green\"` on <html> (or on any element, to preview it).",
     "primary": { "$value": "{color.bright-green.500}" },
     "primary-foreground": { "$value": "{color.warm.950}" },
     "ring": { "$value": "{color.bright-green.600}" },
@@ -14,6 +14,30 @@
     "sidebar-primary-foreground": { "$value": "{color.warm.950}" },
     "sidebar-accent": { "$value": "{color.bright-green.100}" },
     "sidebar-accent-foreground": { "$value": "{color.bright-green.800}" },
-    "sidebar-ring": { "$value": "{color.bright-green.600}" }
+    "sidebar-ring": { "$value": "{color.bright-green.600}" },
+    "background": { "$value": "{color.tint-green.0}" },
+    "foreground": { "$value": "{color.tint-green.950}" },
+    "card": { "$value": "{color.tint-green.0}" },
+    "card-foreground": { "$value": "{color.tint-green.950}" },
+    "popover": { "$value": "{color.tint-green.0}" },
+    "popover-foreground": { "$value": "{color.tint-green.950}" },
+    "secondary": { "$value": "{color.tint-green.100}" },
+    "secondary-foreground": { "$value": "{color.tint-green.900}" },
+    "muted": { "$value": "{color.tint-green.100}" },
+    "muted-foreground": { "$value": "{color.tint-green.500}" },
+    "accent": { "$value": "{color.tint-green.100}" },
+    "accent-foreground": { "$value": "{color.tint-green.900}" },
+    "border": { "$value": "{color.tint-green.200}" },
+    "input": { "$value": "{color.tint-green.200}" },
+    "sidebar": { "$value": "{color.tint-green.50}" },
+    "sidebar-foreground": { "$value": "{color.tint-green.950}" },
+    "sidebar-border": { "$value": "{color.tint-green.200}" },
+    "canvas": { "$value": "{color.tint-green.100}" },
+    "backdrop-from": { "$value": "{color.tint-green.100}" },
+    "backdrop-via": { "$value": "{color.tint-green.50}" },
+    "backdrop-to": { "$value": "{color.bright-green.100}" },
+    "texture-paws": { "$value": "{color.tint-green.900-05}" },
+    "surface-frosted": { "$value": "{color.tint-green.0-70}" },
+    "today": { "$value": "{color.bright-green.100}" }
   }
 }
