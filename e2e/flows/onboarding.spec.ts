@@ -17,7 +17,7 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { checkCell, openCell, readPlan, settle } from '../matrix/harness.ts'
 
@@ -37,6 +37,22 @@ async function shot(page: Page, name: string): Promise<void> {
   const file = path.join(plan.outDir, 'flows', `onboarding-${name}.png`)
   mkdirSync(path.dirname(file), { recursive: true })
   await page.screenshot({ path: file })
+}
+
+/**
+ * A tip into the docked chat stands above its target (D-68 amended, owner: "提示词挡住内容了，让他在按钮上方弹出"):
+ * its box ends where the target begins, and it covers none of the text in `clear` (the field beside the target).
+ */
+async function standsAbove(tip: Locator, target: Locator, clear?: Locator): Promise<void> {
+  await expect(tip).toHaveAttribute('data-side', 'top')
+  const tipBox = (await tip.boundingBox())!
+  const targetBox = (await target.boundingBox())!
+  expect(tipBox.y + tipBox.height, 'the tip ends above its target').toBeLessThanOrEqual(targetBox.y + 1)
+  if (clear) {
+    // Where the field's text begins: its top plus its own padding (the button beside it is centred, so it starts lower).
+    const textTop = await clear.evaluate((field) => field.getBoundingClientRect().top + parseFloat(getComputedStyle(field).paddingTop))
+    expect(tipBox.y + tipBox.height, 'the tip covers none of the field’s text').toBeLessThanOrEqual(textTop)
+  }
 }
 
 async function clean(page: Page, step: string): Promise<void> {
@@ -265,6 +281,7 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await expect(field).toHaveValue(words.answers[0])
   await expect(panel).toContainText(words.asks[0])
   await settle(page)
+  await standsAbove(tip('settings-send-1'), send, field)
   await shot(page, `${prefix}-settings-send-1`)
   // 返回: the suggestion again, nothing asked yet.
   await back('settings-send-1')
@@ -522,6 +539,7 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
   await expect(tip('appointments-persist')).toBeVisible({ timeout: 20_000 })
   await expect(panel).toContainText(words.appointments.sent)
   await settle(page)
+  await standsAbove(tip('appointments-persist'), panel.getByRole('switch', { name: words.appointments.switch }))
   await shot(page, `${prefix}-appointments-persist`)
   await panel.getByRole('switch', { name: words.appointments.switch }).click()
   await expect(tip('appointments-create')).toBeVisible()

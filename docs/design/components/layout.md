@@ -317,9 +317,12 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   (`type`). (A step's `panel: false`, which folded the bar's in-place
   panel away from the new version on, is withdrawn by D-68: docked, the
   conversation stands beside the window, not under it.) The first send —
-  the suggestion — docks the chat at the inline end (D-68); tips whose
-  target is inside the dock (发送, 接受, 全屏, 设为长期, 创建) stand on its
-  left, over the page (`side: 'left'`).
+  the suggestion — docks the chat at the inline end (D-68); a tip whose
+  target is inside the dock stands where it covers nothing she must read
+  (D-68 amended): 发送 and 设为长期 above (`side: 'top'`; on their left lie
+  the field's text and the switch's words), 接受, 创建 and 全屏 on the
+  left, over the page (`side: 'left'`; above them lie the proposal, the
+  form and the window's top edge).
   When a shell step's tip appears its target is scrolled into view, the
   least that will do (接受 can stand below the fold of the bar's panel).
   A step marked `celebrate` plays `celebrate()` (`feedback.md`) when its tip

@@ -20,9 +20,10 @@ import { useSend } from './use-send'
 
 // The bar's own padding: one small step on every side and between the suggestions and the field
 // (owner: "聊天框外部上下左右padding有很多没必要", D-62 amended). Docked (D-68) the bar fills its column:
-// the conversation takes what the suggestions and the field leave.
+// the conversation takes what the suggestions and the field leave. Its inline padding is two steps
+// wider, heading, conversation and composer alike (owner: "把聊天框的左右边距拉大一点", D-68 amended).
 const barClass = 'flex min-w-0 flex-col gap-2 p-2'
-const dockedBarClass = 'flex min-h-0 min-w-0 flex-1 flex-col gap-2 p-2'
+const dockedBarClass = 'flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-4 py-2'
 // A dedicated chat's bottom row keeps its padding: not part of that change.
 const threadBarClass = 'flex min-w-0 flex-col gap-3 px-4 py-3 md:px-6 lg:px-8'
 

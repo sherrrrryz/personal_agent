@@ -187,8 +187,10 @@ export const guideSteps: GuideStep[] = [
   // The whole shell is locked behind the window, not blurred; its canvas pans by drag and zooms (D-60 as amended).
   { id: 'settings-workflow', path: afterOnboarding, kind: 'continue', target: settingsCanvas, say: 'guide.settings.workflow', side: 'top', sharp: [], open: canvasOpen, settings: true },
   // The chat bar is sharp from here to 接受: the suggestion, then her two answers, typed in for her, each with 发送.
-  // The suggestion is in the bar at the bottom; what it sends docks the chat at the inline end (D-68), so the
-  // tips after it point into the dock from its left, over the page.
+  // The suggestion is in the bar at the bottom; what it sends docks the chat at the inline end (D-68). Tips
+  // into the dock stand where they cover nothing she must read (D-68 amended, owner: "提示词挡住内容了，让他在
+  // 按钮上方弹出"): 发送 and 设为长期 from above — on their left lie the field's text and the switch's words —
+  // 接受, 创建 and 全屏 from the left, over the page — above them lie the proposal, the form and the window's top.
   {
     id: 'settings-suggest',
     path: afterOnboarding,
@@ -198,8 +200,8 @@ export const guideSteps: GuideStep[] = [
     sharp: ['chat'],
     settings: true,
   },
-  { id: 'settings-send-1', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'left', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
-  { id: 'settings-send-2', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'left', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
+  { id: 'settings-send-1', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
+  { id: 'settings-send-2', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
   // 接受 on the change the AI proposes, in the bar's panel: the canvas then builds version 2 (D-63).
   {
     id: 'settings-accept',
@@ -316,7 +318,8 @@ export const guideSteps: GuideStep[] = [
     chat: scriptId.confirmations,
     target: `${persistence}[data-state="one-off"] [role="switch"]`,
     say: 'guide.appointments.persist',
-    side: 'left',
+    // Above (D-68 amended): on its left the tip would cover the switch's own title and description.
+    side: 'top',
     sharp: ['chat'],
     persistence: 'one-off',
   },
