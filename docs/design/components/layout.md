@@ -394,7 +394,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   kept in `pa.tour` — and opens **`TourEndDialog`**: our `Dialog`, default
   size, titled 引导结束 / Tour complete, its description the owner's words
   to whoever is trying the prototype, word for word (`guide.end.body`;
-  English translated for meaning), one button **自由体验** / Explore freely.
+  English translated for meaning), one button **自由体验** / Explore freely (the title and the button confirmed by the owner, D-69).
   Every way of closing it (the button, the kit's 关闭, Escape, a press on
   the scrim) just closes it: she explores freely, focus on the page's
   heading (`returnFocus`: 完成, which opened it, is gone). Whether it is open is
