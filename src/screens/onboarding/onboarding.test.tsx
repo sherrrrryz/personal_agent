@@ -758,10 +758,13 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(router.state.location.pathname).toBe(thread)
     await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '话题：低敏香波调研' }))
 
-    // The topic page: the tip on the AI's summary, with 返回 and 继续.
+    // The topic page: the tip on the sidebar's 话题, now current, with 返回 and 继续; nothing blurred.
     await waitFor(() => expect(router.state.location.pathname).toBe('/topics/shampoo-research'))
-    await waitFor(() => expect(live()).toHaveTextContent(/把核心要点总结在这里/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
+    expect(blurred()).toEqual([])
+    const topicsEntry = document.querySelector('[data-guide="sidebar-base"] a[href="/topics"]')
+    expect(document.querySelector('body:has([data-guide="topic-summary"]) [data-guide="sidebar-base"] a[href="/topics"]')).toBe(topicsEntry)
+    expect(topicsEntry).toHaveAttribute('aria-current', 'page')
     expect(screen.getByText(/AI 建议补货时优先考虑「绒舒燕麦低敏香波」/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /继续对话/ })).toHaveAttribute('href', thread)
     // 返回: the dedicated chat, the research complete — played once, not again.
@@ -770,7 +773,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent(/调研完成了/))
     expect(researchConversation()[0].messages).toHaveLength(3)
     await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '话题：低敏香波调研' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/把核心要点总结在这里/))
+    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
     await userEvent.click(proceed())
 
     // 预约 (D-65): from the topic page, 预约 in the sidebar; the rest locked — 继续对话 leads nowhere.
@@ -780,7 +783,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(router.state.location.pathname).toBe('/topics/shampoo-research')
     // 返回: the topic page's summary again.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/把核心要点总结在这里/))
+    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
     await userEvent.click(document.querySelector<HTMLElement>('[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]')!)

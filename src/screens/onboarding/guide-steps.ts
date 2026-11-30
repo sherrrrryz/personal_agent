@@ -249,17 +249,19 @@ export const guideSteps: GuideStep[] = [
   },
   // The research plays with no tip; the topic link is marked only once it is complete (`ThreadPage`).
   { id: 'topics-topic', path: researchThread, target: '[data-guide="thread-topic"]', say: 'guide.topics.topic', side: 'bottom', sharp: ['main'] },
-  // The topic page: the AI's summary of what she has talked about here, and the way back to the conversation.
+  // The topic page (D-64 as amended 2026-11-29): the sidebar has moved to 话题, the AI's summary of what she
+  // has talked about here, and the way back to the conversation. Nothing is blurred, so she sees the whole page.
   {
     id: 'topics-summary',
     path: topicPath(researchTopic.id),
     kind: 'continue',
     // 话题 completed the research block (D-64): confetti as its topic page comes in.
     celebrate: true,
-    target: '[data-guide="topic-summary"]',
+    // The sidebar's 话题, current now — pointed at only once the page shows its summary.
+    target: 'body:has([data-guide="topic-summary"]) [data-guide="sidebar-base"] a[href="/topics"]',
     say: 'guide.topics.summary',
-    side: 'bottom',
-    sharp: ['main'],
+    side: 'right',
+    sharp: ['sidebar', 'header', 'main', 'chat'],
   },
   // 预约 (D-65): from the topic page to 预约 in the sidebar's 我的店.
   {
