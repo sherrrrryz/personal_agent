@@ -146,7 +146,7 @@ describe('stock theme (D-43)', () => {
       expect(indexCss.slice(indexCss.indexOf('.surface-frosted {')), name).toContain(`var(${name}`)
   })
 
-  it('the frosted surface is dense enough that text beneath it cannot be read (D-75): 85 % in every palette and mode', () => {
+  it('all 18 frosted aliases sit at 85 % — stock and every palette, both modes (D-75)', () => {
     const frosted = semantic.filter((token) => token.path === 'color.surface-frosted')
     // The stock light and dark, and the eight brand palettes in both modes.
     expect(frosted).toHaveLength(18)

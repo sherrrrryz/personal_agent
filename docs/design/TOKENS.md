@@ -188,12 +188,14 @@ holds any of it.
   modes of each of the eight palettes — and of their primitives; a test
   pins them all at one value. More see-through = a lower step (add the
   primitives, re-point the aliases, delete the old steps); more or less blur
-  = point `surface.frosted.blur` at another `blur.*` step of Tailwind's scale.
+  = point `surface.frosted.blur` at another step of Tailwind's blur scale —
+  only `blur.sm` and `blur.xl` exist, so add the step to
+  `tokens/primitive/dimension.json` first and delete the one left unused.
 - **The dialog scrim is the kit's** (`bg-black/10`, `backdrop-blur-xs`, in
   `src/components/ui/`, D-06) and is not a token: what keeps the page's text
   out of a dialog's is the dialog's own frosted surface (D-75 checked it).
 - **The class:** `surface-frosted` in `src/index.css`, the only reader of the
-  three tokens (`src/test/tokens.test.ts` pins that). It is **unlayered**, so
+  four tokens (`src/test/tokens.test.ts` pins that). It is **unlayered**, so
   it replaces a kit surface's own `bg-popover` and `shadow-*` from our wrapper
   without the kit file being edited; a ring the kit draws on the same element
   stays. Write it beside the surface's stock background (`bg-background` on
@@ -204,9 +206,13 @@ holds any of it.
 - **No foreground token:** text on a frosted surface is the role the surface
   already carries (`foreground` on the bars, `popover-foreground` on an
   overlay). Contrast over it is not measured (D-43).
-- **Where it is used** (the admission test's "two real places"): the shell's
-  header and chat bar row; `DropdownMenu`, `Select`'s list, `Dialog`,
-  `AlertDialog`, `Sheet`. Not the wide `Dialog` (功能设置): it is solid, the
+- **Where it is used** (the admission test's "two real places"): through
+  `shellPanelClass` (`src/shell/panel.ts`) the shell's header, its chat bar
+  row and the docked chat (D-68), 返回上一步 and 重新体验 at the header's end
+  (D-71, D-74), onboarding's top bar and composer (D-54); directly, the ⋯
+  button and 返回上一步 at onboarding's bottom end corner; through our
+  wrappers (`overlaySurface`), `DropdownMenu`, `Select`'s list, `Dialog`
+  (default and roomy), `AlertDialog`, `Sheet`. Not the wide `Dialog` (功能设置): it is solid, the
   kit's opaque `bg-popover` (D-52). The two colours are mapped to Tailwind keys
   (`--color-surface-frosted…`) only because every colour role is; do not
   write `bg-surface-frosted` — use the class.

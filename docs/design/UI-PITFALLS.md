@@ -183,7 +183,7 @@ passes run, task 1; a fix would be a restyle of kit controls, which D-43 rules o
 
 **Rule:** change the density in the token source only — `color.surface-frosted` (in every palette, light and dark) and `surface.frosted.blur` — never with a class or an opacity on one surface; D-75 set them at 85 % and 24 px.
 
-A backdrop blur smaller than the text's stroke spacing (D-47's 12 px over 14 px text) leaves each line as a readable grey band, and at 70 % that band is strong enough to sit under the surface's own words — the owner saw it on the onboarding composer, the welcome and end-of-tour dialogs and the shell's header (Chromium, 2026-11-30). The dialog scrim is not the cause and is the kit's: the dialog's own surface is what hides the page. Each brand palette (D-66) has its own step at that opacity, so changing only the stock alias leaves the shop's colour looking as before.
+A backdrop blur smaller than the text's stroke spacing (D-47's 12 px over 14 px text) leaves each line as a readable grey band, and at 70 % that band is strong enough to sit under the surface's own words — reported by the owner as "浮窗和弹窗的模糊有点不够多，或者透明度有点太低" and reproduced on the onboarding composer, the welcome and end-of-tour dialogs and the shell's header (Chromium, 2026-11-30). The dialog scrim is not the cause and is the kit's: the dialog's own surface is what hides the page. Each brand palette (D-66) has its own step at that opacity, so changing only the stock alias leaves the shop's colour looking as before.
 
 ## 5. UI kit
 
