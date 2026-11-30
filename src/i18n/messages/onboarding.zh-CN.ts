@@ -85,7 +85,7 @@ const messages: Translation<typeof en> = {
   'guide.topics.send': 'AI 还能帮你做调研。我们已经替你写好了一句话，点「发送」交给 AI。',
   'guide.topics.fullScreen': '这次调研的内容比较多。点「全屏」，在完整的对话页里看 AI 一步步调研。',
   'guide.topics.topic': '调研完成了。每段对话都会归到一个话题下，点「话题：低敏香波调研」看看。',
-  'guide.topics.summary': 'AI 会根据你在这个话题下聊过的内容，把核心要点总结在这里。想接着聊，点下面对话旁的「继续对话」，就能回到原来的对话继续。',
+  'guide.topics.summary': '点了「话题」后，侧边栏也跳到了「话题」，你现在就在这里。AI 会根据你在这个话题下聊过的内容，把核心要点总结在这页。想接着聊，点页面里对话旁的「继续对话」，就能回到原来的对话。',
   'guide.appointments.nav': '接下来看看「预约」。点击侧边栏里的「预约」。',
   'guide.appointments.page': '这是「预约」：未来 7 天的预约按美容师排开，每只狗都有自己的头像，今天这一行标成了淡黄色。上方「概况」是今天的预约数、待确认和空档；点开任一预约可以看详情。',
   'guide.appointments.suggest': '试试让 AI 帮你做事。点击这条建议，问问明天的预约，并让它给顾客发确认。',

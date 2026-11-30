@@ -1,19 +1,19 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Brand palette “yellow” (D-66, 黄), dark: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. Applied by `data-brand=\"yellow\"` on <html> (or on any element, to preview it).",
-    "primary": { "$value": "{color.soft-yellow.400}" },
+    "$description": "Brand palette “yellow” (D-66, 黄; brightened 2026-11-29), dark: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. A light, lively fill, so the text on it is dark. Applied by `data-brand=\"yellow\"` on <html> (or on any element, to preview it).",
+    "primary": { "$value": "{color.bright-yellow.400}" },
     "primary-foreground": { "$value": "{color.warm.950}" },
-    "ring": { "$value": "{color.soft-yellow.600}" },
-    "chart-1": { "$value": "{color.soft-yellow.300}" },
-    "chart-2": { "$value": "{color.soft-yellow.400}" },
-    "chart-3": { "$value": "{color.soft-yellow.500}" },
-    "chart-4": { "$value": "{color.soft-yellow.600}" },
-    "chart-5": { "$value": "{color.soft-yellow.700}" },
-    "sidebar-primary": { "$value": "{color.soft-yellow.400}" },
+    "ring": { "$value": "{color.bright-yellow.700}" },
+    "chart-1": { "$value": "{color.bright-yellow.300}" },
+    "chart-2": { "$value": "{color.bright-yellow.400}" },
+    "chart-3": { "$value": "{color.bright-yellow.500}" },
+    "chart-4": { "$value": "{color.bright-yellow.600}" },
+    "chart-5": { "$value": "{color.bright-yellow.700}" },
+    "sidebar-primary": { "$value": "{color.bright-yellow.400}" },
     "sidebar-primary-foreground": { "$value": "{color.warm.950}" },
-    "sidebar-accent": { "$value": "{color.soft-yellow.900}" },
-    "sidebar-accent-foreground": { "$value": "{color.soft-yellow.100}" },
-    "sidebar-ring": { "$value": "{color.soft-yellow.600}" }
+    "sidebar-accent": { "$value": "{color.bright-yellow.900}" },
+    "sidebar-accent-foreground": { "$value": "{color.bright-yellow.100}" },
+    "sidebar-ring": { "$value": "{color.bright-yellow.700}" }
   }
 }

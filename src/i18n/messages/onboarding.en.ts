@@ -105,7 +105,7 @@ const messages = {
   'guide.topics.fullScreen': 'This research has a lot to show. Click Full screen to watch the AI work step by step in the whole conversation.',
   'guide.topics.topic': 'The research is done. Every conversation is filed under a topic: click “Topic: Hypoallergenic shampoo research” to see it.',
   'guide.topics.summary':
-    'Here the AI sums up the core of what you have talked about on this topic. To carry on, click “Continue this conversation” below and you are back in it.',
+    'Clicking the topic moved the sidebar to Topics too: this is where you are now. Here the AI sums up the core of what you have talked about on this topic. To carry on, click “Continue this conversation” beside the conversation on the page.',
   'guide.appointments.nav': 'Next, Appointments. Click Appointments in the sidebar.',
   'guide.appointments.page': 'This is Appointments: the next 7 days of bookings by groomer, each dog with its own portrait, today’s row tinted pale yellow. At a glance above gives today’s bookings, those awaiting confirmation and the free time; open any booking for its details.',
   'guide.appointments.suggest': 'Let the AI do something for you. Click this suggestion to ask about tomorrow’s bookings and have it confirm them with the customers.',
