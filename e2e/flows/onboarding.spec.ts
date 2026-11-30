@@ -77,25 +77,35 @@ async function everyTip(page: Page): Promise<void> {
   expect(seen).toEqual(steps)
 }
 
-/** The regions of the shell the tour blurs (D-60), in a fixed order: which are blurred and inert. */
-async function blurred(page: Page): Promise<string[]> {
+/**
+ * The regions of the shell the tour holds away (D-60), in a fixed order: which are inert. A region held
+ * away is blurred only on the steps that blur (the first five; D-60 as amended 2026-11-30): `blurOn`.
+ */
+async function away(page: Page): Promise<string[]> {
   const regions = { sidebar: '[data-slot="sidebar-inner"]', header: '[data-shell-header]', main: 'main#main', chat: '[data-shell-bar]' }
   const out: string[] = []
   for (const [region, selector] of Object.entries(regions)) {
     const element = page.locator(selector).first()
+    const held = (await element.getAttribute('data-guide-away')) !== null
     const marked = (await element.getAttribute('data-guide-blurred')) !== null
     const inert = await element.evaluate((node) => (node as HTMLElement).inert)
     const filter = await element.evaluate((node) => getComputedStyle(node).filter)
-    expect(marked, `${region}: inert with the mark`).toBe(inert)
+    expect(held, `${region}: inert with the mark`).toBe(inert)
+    expect(!marked || held, `${region}: blurred only when held away`).toBe(true)
     expect(filter === 'none', `${region}: blurred with the mark`).toBe(!marked)
-    if (marked) out.push(region)
+    if (held) out.push(region)
   }
   return out
 }
 
+/** Whether any region of the shell is blurred. */
+async function blurOn(page: Page): Promise<boolean> {
+  return (await page.locator('[data-guide-blurred]').count()) > 0
+}
+
 /**
  * The tour on the shell (D-60), from the moment 完成 lands on 通知: four tips with 继续, each with
- * the part it explains sharp and the rest blurred and inert; nothing but 继续 responds; then
+ * the part it explains sharp and the rest blurred and inert (later steps hold the rest away unblurred); nothing but 继续 responds; then
  * 功能设置, which opens its window — and the tour holds there, the lock still on.
  */
 async function shellTour(
@@ -110,13 +120,15 @@ async function shellTour(
     ['shell-chat', ['header', 'main']],
     ['shell-notifications', ['sidebar', 'header', 'chat']],
   ]
-  for (const [id, blur] of steps) {
+  for (const [id, held] of steps) {
     const tip = page.locator(`[data-guide-tip="${id}"]`)
     await expect(tip).toBeVisible()
     const proceed = tip.getByRole('button', { name: words.proceed })
     // 继续 takes focus when its tip appears.
     await expect(proceed).toBeFocused()
-    await expect.poll(() => blurred(page)).toEqual(blur)
+    await expect.poll(() => away(page)).toEqual(held)
+    // The first steps show her the parts of the interface: what they are not about is blurred.
+    expect(await blurOn(page)).toBe(true)
     await settle(page)
     await shot(page, `${prefix}-${id}`)
     // Where `main` is sharp the page is clean. Elsewhere it is inert, and so out of the accessibility tree
@@ -143,7 +155,7 @@ async function shellTour(
       // 返回 plays 我的店 again, with its blur.
       await tip.getByRole('button', { name: words.back, exact: true }).click()
       await expect(page.locator('[data-guide-tip="shell-shop"]')).toBeVisible()
-      await expect.poll(() => blurred(page)).toEqual(['header', 'main', 'chat'])
+      await expect.poll(() => away(page)).toEqual(['header', 'main', 'chat'])
       await page.locator('[data-guide-tip="shell-shop"]').getByRole('button', { name: words.proceed }).click()
       await expect(tip).toBeVisible()
     }
@@ -152,19 +164,21 @@ async function shellTour(
   }
   // 功能设置: the header sharp, the rest blurred; a click on it opens its window.
   await expect(page.locator('[data-guide-tip="shell-settings"]')).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'main', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'main', 'chat'])
+  expect(await blurOn(page)).toBe(true)
   await expect(page.locator('[data-guide-tip="shell-settings"]').getByRole('button', { name: words.back, exact: true })).toBeVisible()
   await settle(page)
   await shot(page, `${prefix}-shell-settings`)
   await page.getByRole('button', { name: words.settings, exact: true }).click()
   const window = page.getByRole('dialog', { name: words.settings })
   await expect(window).toBeVisible()
-  // The tour goes on in the window (D-63): first what its workflow is — the shell blurred behind it,
+  // The tour goes on in the window (D-63): first what its workflow is — the shell held away behind it, unblurred,
   // the lock on: the window's own close button and Escape do nothing.
   const first = page.locator('[data-guide-tip="settings-workflow"]')
   await expect(first).toBeVisible()
   await expect(first.getByRole('button', { name: words.proceed })).toBeFocused()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await window.getByRole('button', { name: words.close }).click()
   await page.keyboard.press('Escape')
   await expect(window).toBeVisible()
@@ -238,7 +252,8 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
 
   // The suggestion: the chat bar sharp, the rest blurred.
   await expect(tip('settings-suggest')).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'main'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   const chip = bar.locator('[data-suggestion="group-notices"]')
   await expect(chip).toHaveText(words.chip)
   await settle(page)
@@ -313,7 +328,8 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   }
   const added = window.locator('.react-flow__node[data-id="group-by-module"]')
   await expect(added).toContainText(words.step)
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'main', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await settle(page)
   await shot(page, `${prefix}-settings-version`)
   // 返回: version 1 again, the proposal waiting for 接受.
@@ -331,7 +347,8 @@ async function settingsConversation(page: Page, words: ConversationWords, prefix
   await expect(window).toBeHidden()
   const fresh = tip('notifications-new')
   await expect(fresh).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   const groups = page.locator('main [data-block-key^="important-"]')
   await expect(groups).toHaveCount(words.groups.length)
   for (const [index, title] of words.groups.entries()) await expect(groups.nth(index).getByRole('heading').first()).toHaveText(title)
@@ -367,7 +384,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   await expect(tip('topics-send')).toBeVisible()
   await expect(field).toHaveValue(words.research.sentence)
   await expect(panel).toHaveCount(0)
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'main'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'main'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await settle(page)
   await shot(page, `${prefix}-topics-send`)
   // 返回: the new 通知 page again; on again.
@@ -395,7 +413,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   await expect(page).toHaveURL(/\/chat\/[^/]+$/)
   const thread = page.url()
   await expect(main.locator('[data-phase="working"]')).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
   await shot(page, `${prefix}-topics-researching`)
   await expect(tip('topics-topic')).toBeVisible({ timeout: 20_000 })
@@ -427,7 +446,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   }
   await expect(main).toContainText(words.research.summary)
   await expect(main.getByRole('link', { name: words.research.continue })).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual([])
+  await expect.poll(() => away(page)).toEqual([])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   const topicsEntry = page.locator('[data-guide="sidebar-base"] a[href="/topics"]')
   await expect(topicsEntry).toHaveAttribute('aria-current', 'page')
   // The tip stands to the right of the sidebar's 话题, level with it.
@@ -462,7 +482,8 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
 
   // From the topic page: 预约 in the sidebar, the sidebar sharp.
   await expect(tip('appointments-nav')).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['header', 'main', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['header', 'main', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await settle(page)
   await shot(page, `${prefix}-appointments-nav`)
   await page.locator('[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]').click()
@@ -472,7 +493,8 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
   const explained = tip('appointments-page')
   await expect(explained).toBeVisible()
   await expect(main.locator('[data-today]').first()).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await clean(page, 'appointments-page')
   await shot(page, `${prefix}-appointments-page`)
   await explained.getByRole('button', { name: words.proceed }).click()
@@ -526,7 +548,8 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
     await expect(confetti).toHaveCount(0, { timeout: 4000 })
   }
   await expect(main.locator('[data-block-key="customers"]').getByText(words.appointments.waiting, { exact: true })).toHaveCount(4)
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   await clean(page, 'confirmations-page')
   await shot(page, `${prefix}-confirmations-page`)
   // 返回: 预约 with the confirmation open, nothing created; 创建 again.
@@ -539,7 +562,8 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
 
   // The tour holds (D-65): no tip, 预约确认 in view, the lock on — its link leads nowhere.
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
+  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
   const url = page.url()
   await main.locator('[data-block-key="note"] a').first().click()
   expect(page.url()).toBe(url)

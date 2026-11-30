@@ -66,6 +66,7 @@ platform/version it was observed.>
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
 | The guided tour skips a step when she clicks the text of a radio option or a checkbox | [§8](#8-tooling-and-the-shell) |
 | The guided tour stops showing tips half-way through onboarding, and a fresh first run shows nothing wrong | [§8](#8-tooling-and-the-shell) |
+| A merge's conflict markers reached `main` and every gate was green | [§8](#8-tooling-and-the-shell) |
 | 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back | [§8](#8-tooling-and-the-shell) |
 | The walking paws disappear under reduced motion, or the paw texture covers an empty state's words | `components/feedback.md` § Pitfalls |
 
@@ -516,6 +517,17 @@ the tour still ends on a reload — its steps stand on conversations the
 reload has lost. The e2e flow now records every tip drawn and fails unless
 each step of `guideSteps` showed one, in order. Seen in the owner's test
 after D-66, task 5 (D-66 as amended 2026-11-30).
+
+### A merge's conflict markers reached `main` and every gate was green
+
+**Rule:** after `git merge`, read its whole output (or `git diff --name-only --diff-filter=U`) before committing — never only its last line; `check:docs` now fails on a line starting `<<<<<<< ` or `>>>>>>> ` in any doc.
+
+A merge of `origin/main` conflicted in two docs; the command's output was cut
+to its last line, which named only `UI-PITFALLS.md`. That one was resolved;
+`DECISIONS.md` was committed with D-65 and D-66 standing twice between the
+markers, and pushed. Code would have failed the build — a Markdown table
+row does not, and `check:docs` checked structure only. Seen 2026-11-30,
+task 5 (fixed in the next commit).
 
 ### A pet shows the paw on one page and its portrait on another
 

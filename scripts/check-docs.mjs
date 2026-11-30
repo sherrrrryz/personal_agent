@@ -2,13 +2,16 @@
 /**
  * Gate for `docs/**` — wire it into the project's verify command.
  *
- * Four rules:
+ * Five rules:
  *   (a) every `docs/**\/*.md` carries a recognized `> Status:` header within
  *       its first 10 lines
  *   (b) every such file is linked from `docs/README.md`
  *   (c) every relative `.md` link in `docs/README.md` resolves
  *   (d) every spec row's status cell in `docs/README.md` names the same status
  *       word as that spec's own header
+ *   (e) no document holds a merge's conflict markers (a line starting
+ *       `<<<<<<< ` or `>>>>>>> `) — a merge committed unresolved passed every
+ *       other rule (D-66 as amended 2026-11-30, `UI-PITFALLS.md` § 8)
  *
  * It checks structure only. It cannot tell whether an `evergreen` document is
  * still true — that rests on the same-PR docs rule.
@@ -55,6 +58,15 @@ export function statusOf(content) {
   return null;
 }
 
+/** The 1-based lines of a merge's conflict markers in `content`. */
+export function conflictLines(content) {
+  const lines = [];
+  content.split("\n").forEach((line, at) => {
+    if (/^(<{7}|>{7})( |$)/.test(line)) lines.push(at + 1);
+  });
+  return lines;
+}
+
 export function indexLinks(indexContent) {
   const links = [];
   const linkRe = /\[[^\]]*\]\(([^)#\s]+\.md)(#[^)]*)?\)/g;
@@ -82,7 +94,11 @@ function main() {
   const docs = listDocs(DOCS_DIR);
   const statuses = new Map();
   for (const doc of docs) {
-    const status = statusOf(readFileSync(join(ROOT, doc), "utf8"));
+    const content = readFileSync(join(ROOT, doc), "utf8");
+    const status = statusOf(content);
+    const markers = conflictLines(content);
+    if (markers.length > 0)
+      errors.push(`${doc}: merge conflict markers at line(s) ${markers.join(", ")}`);
     statuses.set(doc, status);
     if (!status)
       errors.push(

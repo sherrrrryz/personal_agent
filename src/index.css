@@ -263,8 +263,10 @@
 
 /*
  * Guided tour, on the shell (D-60) — the one place where the blur of what a
- * step is not about is written. The tour marks each part of the shell outside
- * the step's sharp regions with `data-guide-blurred` (and makes it inert); the
+ * step is not about is written. On the steps that blur (the first five on the
+ * shell; D-60 as amended 2026-11-30) the tour marks each part of the shell
+ * outside the step's sharp regions with `data-guide-blurred` (it makes every
+ * such part inert on every shell step); the
  * part is blurred by a token (tokens/semantic: guide.blur). There is no
  * transition, so reduced motion has nothing to honour.
  *
