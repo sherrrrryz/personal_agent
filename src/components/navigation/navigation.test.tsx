@@ -150,17 +150,23 @@ describe('Sidebar', () => {
     const tooltip = () => document.querySelector('[data-slot="tooltip-content"]')
     afterEach(() => vi.restoreAllMocks())
 
-    it('an item: on hover and on focus, with the whole label and not its badge', async () => {
+    it('an item: on hover, with the whole label and not its badge', async () => {
+      widths((element) => element.textContent?.startsWith('通知') ?? false)
+      render(<Example defaultOpen />)
+      await userEvent.hover(screen.getByRole('link', { name: /^通知\s*3$/ }))
+      await waitFor(() => expect(tooltip()).not.toHaveAttribute('hidden'))
+      expect(tooltip()).toHaveTextContent(/^通知$/)
+    })
+
+    it('an item: on keyboard focus alone, with no pointer over it', async () => {
       widths((element) => element.textContent?.startsWith('调整周六的预约') ?? false)
       render(<Example defaultOpen />)
       await userEvent.click(screen.getByRole('button', { name: '最近对话' }))
       const long = screen.getByRole('link', { name: '调整周六的预约' })
-      await userEvent.hover(long)
-      await waitFor(() => expect(tooltip()).toHaveTextContent('调整周六的预约'))
-      expect(tooltip()).not.toHaveAttribute('hidden')
-      await userEvent.unhover(long)
-      // Keyboard: focus alone shows it.
-      long.focus()
+      // Tab to it from the heading before it: nothing was hovered, so only focus can have shown the tooltip.
+      expect(tooltip()).toBeNull()
+      await userEvent.tab()
+      expect(long).toHaveFocus()
       await waitFor(() => expect(tooltip()).not.toHaveAttribute('hidden'))
       expect(tooltip()).toHaveTextContent('调整周六的预约')
     })

@@ -23,7 +23,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useT } from '@/i18n'
 
-import { SidebarPlacementContext, useSidebar, type SidebarPlacement } from './sidebar-context'
+import { SidebarPlacementContext, useSidebar, type SidebarMode, type SidebarPlacement } from './sidebar-context'
 
 export type SidebarProviderProps = {
   /** Open with labels, or folded into the icon rail. The shell decides it from the size class. */
@@ -248,16 +248,18 @@ const badgeClass = 'static shrink-0 text-inherit'
 
 /**
  * Whether a label is cut short, read when the pointer enters its item or the item takes focus — the moments
- * its tooltip can show. jsdom lays nothing out: there both widths are 0 and nothing is cut.
+ * its tooltip can show. Only the open sidebar is measured: in the rail the label is visually hidden (a 1 px
+ * box, always "cut") and in the sheet there is no tooltip; a reading left from another mode never counts.
+ * jsdom lays nothing out: there both widths are 0 and nothing is cut.
  */
-function useCut<T extends HTMLElement>() {
+function useCut<T extends HTMLElement>(mode: SidebarMode) {
   const ref = useRef<T>(null)
-  const [cut, setCut] = useState(false)
+  const [reading, setReading] = useState<{ mode: SidebarMode; cut: boolean }>({ mode, cut: false })
   const measure = () => {
     const label = ref.current
-    setCut(label != null && label.scrollWidth > label.clientWidth)
+    setReading({ mode, cut: mode === 'open' && label != null && label.scrollWidth > label.clientWidth })
   }
-  return { ref, cut, measure }
+  return { ref, cut: reading.mode === mode && reading.cut, measure }
 }
 
 export type SidebarItemProps = {
@@ -283,7 +285,7 @@ export type SidebarItemProps = {
 export function SidebarItem({ icon, label, badge, current = false, disabled, render, onClick, children }: SidebarItemProps) {
   const { mode } = useSidebar()
   const rail = mode === 'rail'
-  const { ref, cut, measure } = useCut<HTMLSpanElement>()
+  const { ref, cut, measure } = useCut<HTMLSpanElement>(mode)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -333,7 +335,7 @@ export type SidebarSubItemProps = {
  */
 export function SidebarSubItem({ label, current = false, render }: SidebarSubItemProps) {
   const { mode } = useSidebar()
-  const { ref, cut, measure } = useCut<HTMLSpanElement>()
+  const { ref, cut, measure } = useCut<HTMLSpanElement>(mode)
   const button = (
     <SidebarMenuSubButton
       // Never in the sheet, for the reason `SidebarItem` gives.
