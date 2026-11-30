@@ -351,6 +351,8 @@ function ThreadBar({ conversationId }: { conversationId: string }) {
       <ChatComposer
         placement="thread"
         label={t('thread.label')}
+        // The label is not drawn (D-62 amended): as in the bar, a short placeholder is the visible wording.
+        placeholder={t('thread.placeholder')}
         value={text}
         onValueChange={setText}
         onSend={(message) => send(message, conversationId)}

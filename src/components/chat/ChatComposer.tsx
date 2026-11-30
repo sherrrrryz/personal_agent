@@ -12,16 +12,18 @@ export type ChatComposerProps = {
   /**
    * Where it stands. `bar`: the shell's chat bar — as low as it gets: one
    * line high with the send button beside the text (D-62), growing as she
-   * types; the key hint kept for assistive technology only. `thread`: a dedicated chat.
+   * types; the label and the key hint kept for assistive technology only.
+   * `thread`: a dedicated chat — the bar's composer exactly, the same one row
+   * (D-62 amended 2026-11-29).
    * `onboarding`: the interview — the kit's own height, the label and the
    * key hint kept for assistive technology only, and no frame of its own: the
    * panel it floats in is the one layer around it (D-54).
    */
   placement?: ChatComposerPlacement
   /**
-   * The label; it names the text control. Default: the placement's own. Visible
-   * in `thread`; in `bar` (D-49) and `onboarding` (D-54) it is kept for
-   * assistive technology only.
+   * The label; it names the text control. Default: the placement's own. Never
+   * drawn: in `bar` and `thread` (D-49, D-62 amended) and `onboarding` (D-54) it
+   * is kept for assistive technology only.
    */
   label?: string
   /** Shown while nothing is typed. Never the label; keep it shorter than the narrowest line. */
@@ -41,7 +43,7 @@ export type ChatComposerProps = {
 }
 
 // The kit's text control grows with what is typed (`field-sizing: content`).
-// Here it starts one line high in the bar and in a thread, at the kit's own
+// Here it starts one line high in the bar and in a thread (the same row), at the kit's own
 // height in the onboarding interview, and in every
 // placement stops at six lines — the kit sets the text smaller from `md` up,
 // hence two maxima (six lines and the control's padding) — then scrolls inside.
@@ -69,18 +71,23 @@ const oneRow = '[&_[data-slot=input-group]]:items-end'
 // `InputGroup` take no class.
 const roomyRow =
   '[&_textarea]:py-4 [&_[data-slot=input-group-addon]]:py-2 [&_textarea]:max-h-44 md:[&_textarea]:max-h-38'
+const barSize = `${roomyRow} ${oneRow} [&_textarea]:min-h-8 [&_label]:sr-only`
+// A dedicated chat's composer is the bar's, value for value (owner: "这里聊天框太大了，还是一行，和主页面的
+// 聊天框一样的尺寸", D-62 amended 2026-11-29): the same constants, so the two cannot drift apart.
 const sizeClass: Record<ChatComposerPlacement, string> = {
-  bar: `${roomyRow} ${oneRow} [&_textarea]:min-h-8 [&_label]:sr-only`,
-  thread: `${sixLines} [&_textarea]:min-h-8`,
+  bar: barSize,
+  thread: barSize,
   onboarding: `${sixLines} ${oneLayer}`,
 }
 
-// Where the send button stands: beside the text in the bar (D-62), under it elsewhere, as the kit's Chat.
-const sendAlign: Record<ChatComposerPlacement, 'inline' | 'block'> = { bar: 'inline', thread: 'block', onboarding: 'block' }
+// Where the send button stands: beside the text in the bar (D-62) and in a thread, under it in the
+// interview, as the kit's Chat.
+const sendAlign: Record<ChatComposerPlacement, 'inline' | 'block'> = { bar: 'inline', thread: 'inline', onboarding: 'block' }
 
-// Where the key hint (Enter sends, Shift+Enter a new line) is drawn under the field. Elsewhere it is
-// kept for assistive technology only: in the bar for room, in the interview on the owner's word (D-54).
-const visibleHint: Record<ChatComposerPlacement, boolean> = { bar: false, thread: true, onboarding: false }
+// The key hint (Enter sends, Shift+Enter a new line) is never drawn under the field: it is kept for
+// assistive technology only — in the bar and a thread for room (D-49, D-62 amended), in the interview
+// on the owner's word (D-54).
+const visibleHint: Record<ChatComposerPlacement, boolean> = { bar: false, thread: false, onboarding: false }
 
 // The send button with nothing to send: faded like the kit's disabled button
 // (which fades only on the `disabled` attribute), but not while it is busy.
@@ -89,7 +96,7 @@ const formClass = 'min-w-0 [&_button[aria-disabled=true]:not([aria-busy=true])]:
 /**
  * Where a message to the AI is written and sent, composed as the kit's Chat
  * composes its field (D-45): an `InputGroup` holding the text and, under it,
- * the add-on row with the send button — in the chat bar beside it (D-62). Enter sends, Shift+Enter starts a new
+ * the add-on row with the send button — in the chat bar and a dedicated chat beside it (D-62). Enter sends, Shift+Enter starts a new
  * line; the send button does the same for a pointer. It is the same component
  * in the chat bar, in a dedicated chat and in the onboarding interview (D-30).
  */

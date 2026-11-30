@@ -32,11 +32,11 @@ describe('ChatComposer', () => {
     const bar = screen.getByRole('textbox', { name: '问 AI' })
     // The label is text wired to the control; the key hint describes it in every placement.
     expect(screen.getByText('问 AI').tagName).toBe('LABEL')
-    // In the bar (D-49) and the interview (D-54) the label is not drawn: the composer hides its own label
-    // there; a dedicated chat draws it.
+    // The label is never drawn: the composer hides its own label in the bar (D-49), a dedicated chat
+    // (D-62 amended) and the interview (D-54).
     const hidesLabel = (box: HTMLElement) => box.closest('form')?.className.includes('[&_label]:sr-only')
     expect(hidesLabel(bar)).toBe(true)
-    expect(hidesLabel(screen.getByRole('textbox', { name: '回复' }))).toBe(false)
+    expect(hidesLabel(screen.getByRole('textbox', { name: '回复' }))).toBe(true)
     expect(hidesLabel(screen.getByRole('textbox', { name: '你的回答' }))).toBe(true)
     expect(bar).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
     expect(screen.getByRole('textbox', { name: '回复' })).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
@@ -44,10 +44,11 @@ describe('ChatComposer', () => {
     expect(screen.getByRole('textbox', { name: '你的回答' })).toHaveAccessibleDescription('按 Enter 发送，按 Shift+Enter 换行。')
     expect(screen.getByRole('textbox', { name: '关于本周排班' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '发送' })).toHaveLength(4)
-    // In the bar (one row less above `main`) and the interview (D-54) the hint is kept for assistive
-    // technology only; only a dedicated chat draws it.
+    // The hint is kept for assistive technology only, everywhere: in the bar and a dedicated chat for
+    // room (D-62 amended), in the interview on the owner's word (D-54).
     const hints = screen.getAllByText('按 Enter 发送，按 Shift+Enter 换行。')
-    expect(hints.filter((hint) => hint.classList.contains('sr-only'))).toHaveLength(3)
+    expect(hints).toHaveLength(4)
+    expect(hints.filter((hint) => hint.classList.contains('sr-only'))).toHaveLength(4)
     // Only the interview drops the field's own frame — its border, fill and focus ring — so the panel
     // it floats in is the one layer (D-54).
     const noBorder = (box: HTMLElement) =>
@@ -168,7 +169,7 @@ describe('ChatComposer', () => {
     expect(tokens(form).filter((token) => /(?:^|:)(?:h|size)-/.test(token))).toEqual([])
   })
 
-  it('in the bar is one row: the send button beside the text, at its end as it grows (D-62)', async () => {
+  it('in the bar and a dedicated chat is one row: the send button beside the text, at its end as it grows (D-62)', async () => {
     const { container } = zh(
       <>
         <ChatComposer placement="bar" onSend={() => undefined} />
@@ -182,14 +183,15 @@ describe('ChatComposer', () => {
     expect(tokens(bar)).toEqual(expect.arrayContaining(['[&_[data-slot=input-group]]:items-end', '[&_textarea]:min-h-8', '[&_textarea]:max-h-44']))
     // A roomier row (D-62 amended): the text and the send button's add-on take the same padding, the button centred on one line.
     expect(tokens(bar)).toEqual(expect.arrayContaining(['[&_textarea]:py-4', '[&_[data-slot=input-group-addon]]:py-2']))
-    expect(tokens(thread)).not.toContain('[&_textarea]:py-4')
+    // A dedicated chat's composer is the bar's, value for value (D-62 amended 2026-11-29).
+    expect(thread.className).toBe(bar.className)
+    expect(addOn(thread)).toHaveAttribute('data-align', 'inline-end')
     // The kit's own auto-size: the field is as tall as what is typed, up to the cap, then scrolls.
     const field = within(bar).getByRole('textbox', { name: '问 AI' })
     expect(tokens(field)).toContain('field-sizing-content')
     await userEvent.type(field, '一{Shift>}{Enter}{/Shift}二{Shift>}{Enter}{/Shift}三')
     expect(field).toHaveValue('一\n二\n三')
-    // Elsewhere the send button keeps its row under the text, as the kit's Chat.
-    expect(addOn(thread)).toHaveAttribute('data-align', 'block-end')
+    // In the interview the send button keeps its row under the text, as the kit's Chat.
     expect(addOn(onboarding)).toHaveAttribute('data-align', 'block-end')
   })
 })

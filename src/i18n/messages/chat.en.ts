@@ -24,6 +24,7 @@ const messages = {
   'attachment.noData': 'No data yet',
 
   'thread.label': 'Reply in this chat',
+  'thread.placeholder': 'Carry on the conversation',
   'thread.untitled': 'Chat',
   'thread.topic': 'Topic: {topic}',
   'thread.module': 'Feature: {module}',

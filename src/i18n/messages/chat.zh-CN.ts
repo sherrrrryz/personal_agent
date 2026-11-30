@@ -21,6 +21,7 @@ const messages: Translation<typeof en> = {
   'attachment.noData': '尚无数据',
 
   'thread.label': '在这段对话中回复',
+  'thread.placeholder': '继续聊',
   'thread.untitled': '对话',
   'thread.topic': '话题：{topic}',
   'thread.module': '功能：{module}',
