@@ -1,6 +1,6 @@
 import type { Messages } from '../types'
 
-// Namespace `onboarding` — the three steps before the shell (D-30), and the
+// Namespace `onboarding` — the steps before the shell (D-30, D-66), and the
 // two compositions they share with settings: the module set and the
 // connector list.
 const messages = {
@@ -29,8 +29,51 @@ const messages = {
     'Every AI reply, the shop’s data and each flow are written in advance, only to show the design. Your answers type themselves into the box; you just press send.',
   'intro.start': 'Start',
 
+  // The welcome step (D-66): who the AI is, and which way to build it — only work in the prototype.
+  'welcome.title': 'Hi, I’m your AI agent',
+  'welcome.description':
+    'I learn how you work, then build the pages you need and the workflows that run every day on their own. Nothing happens until you confirm it.',
+  'welcome.direction': 'What should I help you with?',
+  'welcome.life.title': 'Personal life',
+  'welcome.life.body': 'Your calendar, bills and things at home.',
+  'welcome.life.disabled': 'This prototype shows work only',
+  'welcome.work.title': 'Work',
+  'welcome.work.body': 'Your shop, your clients and the day-to-day running.',
+
+  // The brand step (D-66): a demo — the upload uses the prepared logo; the colour re-themes the app.
+  'brand.title': 'Make it look like your shop',
+  'brand.description': 'Upload your shop’s logo and pick a colour. Your whole workspace will use them.',
+  'brand.logo': 'Shop logo',
+  'brand.logo.empty.title': 'Upload your shop’s logo',
+  'brand.logo.empty.body': 'PNG or SVG; square works best.',
+  'brand.logo.choose': 'Choose file',
+  'brand.logo.alt': 'Shop logo',
+  'brand.logo.file': 'paws-logo.png',
+  'brand.logo.uploaded': 'Uploaded',
+  'brand.colour': 'Shop colour',
+  'brand.colour.description': 'The buttons, highlights and charts take this colour.',
+  'brand.palette.stock': 'Default',
+  'brand.palette.red': 'Red',
+  'brand.palette.orange': 'Orange',
+  'brand.palette.yellow': 'Yellow',
+  'brand.palette.green': 'Green',
+  'brand.palette.cyan': 'Cyan',
+  'brand.palette.blue': 'Blue',
+  'brand.palette.purple': 'Purple',
+  'brand.palette.pink': 'Pink',
+  'brand.preview': 'Preview',
+  'brand.preview.shop': 'My shop',
+  'brand.preview.action': 'New booking',
+  'brand.preview.item': 'Appointments',
+  'brand.preview.progress': 'Today’s bookings',
+  'brand.next': 'Next',
+
   // The guided tour (D-57): 返回上一步, and what the guide says at each step.
   'guide.back': 'Back a step',
+  'guide.welcome.work': 'This prototype shows work. Click Work to have the AI help run your shop.',
+  'guide.brand.upload': 'Your shop’s logo is ready. Click here to upload it.',
+  'guide.brand.colour': 'Pick your shop’s colour. The whole interface takes it at once.',
+  'guide.brand.next': 'The preview is on the right. If you like it, click Next to tell the AI about your work.',
   'guide.answer.1': 'Your answer is already written for you. Click here to send it to the AI.',
   'guide.continue': 'Click to continue',
   'guide.next': 'From your answers the AI proposes four features. Click Next to see them.',

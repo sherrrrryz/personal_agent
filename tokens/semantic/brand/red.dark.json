@@ -1,0 +1,19 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "Brand palette “red” (D-66, 红), dark: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. Applied by `data-brand=\"red\"` on <html> (or on any element, to preview it).",
+    "primary": { "$value": "{color.soft-red.400}" },
+    "primary-foreground": { "$value": "{color.warm.950}" },
+    "ring": { "$value": "{color.soft-red.600}" },
+    "chart-1": { "$value": "{color.soft-red.300}" },
+    "chart-2": { "$value": "{color.soft-red.400}" },
+    "chart-3": { "$value": "{color.soft-red.500}" },
+    "chart-4": { "$value": "{color.soft-red.600}" },
+    "chart-5": { "$value": "{color.soft-red.700}" },
+    "sidebar-primary": { "$value": "{color.soft-red.400}" },
+    "sidebar-primary-foreground": { "$value": "{color.warm.950}" },
+    "sidebar-accent": { "$value": "{color.soft-red.900}" },
+    "sidebar-accent-foreground": { "$value": "{color.soft-red.100}" },
+    "sidebar-ring": { "$value": "{color.soft-red.600}" }
+  }
+}

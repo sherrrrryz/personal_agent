@@ -59,6 +59,10 @@ export type GuideRegion = 'sidebar' | 'header' | 'main' | 'chat'
 
 // The first 发送 is explained; the three after it only say 点击继续.
 type GuideMessage =
+  | 'guide.welcome.work'
+  | 'guide.brand.upload'
+  | 'guide.brand.colour'
+  | 'guide.brand.next'
   | 'guide.answer.1'
   | 'guide.continue'
   | 'guide.next'
@@ -85,8 +89,8 @@ const canvasOpen = { press: settingsCanvas, use: '[data-slot="module-settings"] 
 const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
 
 /**
- * The tour, in order. It is built a part at a time: so far, the interview
- * (step 1, D-57) and the module set (step 2, D-58): one tip, on 确认并生成,
+ * The tour, in order. It is built a part at a time: so far, the welcome
+ * step's 工作 and the brand step (D-66), the interview (D-57) and the module set (step 2, D-58): one tip, on 确认并生成,
  * which leaves the page — 移除 and 添加功能 are not led to; they are free
  * under the lock and answer only when she tries them herself (`ModuleSet`
  * `demo`); 重命名 stays locked. Then step 3 (D-59): 完成, which leaves
@@ -98,6 +102,11 @@ const barSend = '[data-shell-bar] [data-guide-typed] button[type="submit"]'
  * there the tour holds, the lock still on.
  */
 export const guideSteps: GuideStep[] = [
+  // The start (D-66): 工作 on the welcome step, then the brand step — 上传, a colour (any of them), 下一步.
+  { id: 'welcome-work', path: onboardingPaths.welcome, target: '[data-guide="welcome-work"]', say: 'guide.welcome.work', side: 'bottom' },
+  { id: 'brand-upload', path: onboardingPaths.brand, target: '[data-guide="brand-upload"]', say: 'guide.brand.upload', side: 'bottom' },
+  { id: 'brand-colour', path: onboardingPaths.brand, target: '[data-guide="brand-colour"] [role="radiogroup"]', say: 'guide.brand.colour', side: 'bottom' },
+  { id: 'brand-next', path: onboardingPaths.brand, target: '[data-guide="brand-next"]', say: 'guide.brand.next', side: 'right' },
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
   { id: 'answer-2', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-3', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },

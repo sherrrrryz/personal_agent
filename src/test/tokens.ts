@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { SOURCES } from '../../scripts/build-tokens.mjs'
+import { BRAND_SOURCES, SOURCES } from '../../scripts/build-tokens.mjs'
 
 export const REPO_ROOT = join(import.meta.dirname, '..', '..')
 
@@ -20,6 +20,8 @@ export interface SourceToken {
   value: unknown
   extensions: Record<string, unknown> | undefined
   file: string
+  /** The brand palette the token belongs to (D-66); unset for the base theme. */
+  brand?: string
 }
 
 interface Group {
@@ -53,12 +55,17 @@ function load(files: readonly string[], tier: Tier, mode: Mode): SourceToken[] {
   )
 }
 
-/** Every token of the source: primitives, semantic (light) and semantic (dark). */
+/** Every token of the source: primitives, semantic (light) and semantic (dark), then the brand palettes' (D-66), marked with `brand`. */
 export function readTokens(): SourceToken[] {
+  const brands = Object.entries(BRAND_SOURCES as Record<string, { light: string; dark: string }>).flatMap(([brand, files]) => [
+    ...load([files.light], 'semantic', 'light').map((token) => ({ ...token, brand })),
+    ...load([files.dark], 'semantic', 'dark').map((token) => ({ ...token, brand })),
+  ])
   return [
     ...load(SOURCES.primitive, 'primitive', 'light'),
     ...load(SOURCES.semantic, 'semantic', 'light'),
     ...load(SOURCES.dark, 'semantic', 'dark'),
+    ...brands,
   ]
 }
 
@@ -78,7 +85,9 @@ export function resolveRawColor(
   mode: Mode,
   tokens: SourceToken[] = readTokens(),
 ): { oklch: Oklch; alpha: number } {
-  const token = tokens.find((candidate) => candidate.tier === 'semantic' && candidate.mode === mode && candidate.path === path)
+  const token = tokens.find(
+    (candidate) => candidate.tier === 'semantic' && candidate.mode === mode && candidate.path === path && candidate.brand === undefined,
+  )
   if (!token) throw new Error(`No semantic token ${path} in ${mode} mode`)
   const target = aliasTarget(token.value)
   const primitive = tokens.find((candidate) => candidate.tier === 'primitive' && candidate.path === target)

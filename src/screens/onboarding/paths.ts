@@ -1,14 +1,22 @@
 import { createContext, useContext } from 'react'
 import { useSearchParams } from 'react-router'
 
-/** The three steps, in order (D-30). */
+/** The steps, in order (D-30; the welcome and the brand step come first, D-66). */
 export const onboardingPaths = {
+  welcome: '/onboarding/welcome',
+  brand: '/onboarding/brand',
   profession: '/onboarding/profession',
   modules: '/onboarding/modules',
   accounts: '/onboarding/accounts',
 } as const
 
-export const onboardingSteps = [onboardingPaths.profession, onboardingPaths.modules, onboardingPaths.accounts] as const
+export const onboardingSteps = [
+  onboardingPaths.welcome,
+  onboardingPaths.brand,
+  onboardingPaths.profession,
+  onboardingPaths.modules,
+  onboardingPaths.accounts,
+] as const
 
 export const settingsPaths = {
   home: '/settings',

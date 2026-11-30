@@ -4,6 +4,7 @@ import { GuideProvider } from '@/screens/onboarding/Guide'
 import { Shell } from '@/shell'
 
 import { settingsPanels } from './settings-panels'
+import { useBrandPalette } from './use-brand-palette'
 
 /**
  * The element of the root route: what surrounds every screen. The layout line
@@ -23,8 +24,11 @@ import { settingsPanels } from './settings-panels'
  * The guided tour (`GuideProvider`, D-57) is held here, above every screen,
  * so it goes on from onboarding's 完成 onto the shell (D-60). It starts only
  * when the welcome closes, so never on re-entry or under a forced preview.
+ *
+ * The shop's colour (D-66) is put on `<html>` here, for every screen.
  */
 export function RootLayout() {
+  useBrandPalette()
   return (
     <ModuleSettingsPanelsContext value={settingsPanels}>
       <GuideProvider>

@@ -231,8 +231,13 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       }
       const target = readyTarget(current.current)
       if (target && where && target.contains(where) && (current.current?.kind ?? 'click') === 'click') {
-        // The page acts on the click first; then the tour moves on.
-        if (event.type === 'click') setTimeout(() => setIndex((at) => (at === null ? null : at + 1)))
+        // The page acts on the click first; then the tour moves on — from this step only: a click on a
+        // label is followed by the click it forwards to its control (a colour on the brand step, D-66),
+        // and that second click must not skip the next step.
+        if (event.type === 'click') {
+          const from = current.current?.id
+          setTimeout(() => setIndex((at) => (at === null || guideSteps[at]?.id !== from ? at : at + 1)))
+        }
         return
       }
       event.preventDefault()

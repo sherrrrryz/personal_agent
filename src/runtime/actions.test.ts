@@ -505,6 +505,27 @@ const effects: Record<keyof RuntimeActions, () => void | Promise<void>> = {
     expect(runtime.getState().pins).toEqual({})
     expect(storage.items.get('pa.pins')).toBe('{}')
   },
+  setBrand() {
+    // The shop's look (D-66): stock and no logo at first; kept in storage, through a reload and a scene jump.
+    const storage = memoryStorage()
+    const runtime = createRuntime({ delay: 0, storage, search: '?scene=s1' })
+    expect(runtime.getState().brand).toEqual({ palette: 'stock', logo: false })
+    runtime.actions.setBrand({ logo: true })
+    runtime.actions.setBrand({ palette: 'green' })
+    expect(runtime.getState().brand).toEqual({ palette: 'green', logo: true })
+    expect([storage.items.get('pa.brand'), storage.items.get('pa.logo')]).toEqual(['green', '1'])
+    expect(createRuntime({ delay: 0, storage, search: '' }).getState().brand).toEqual({ palette: 'green', logo: true })
+    runtime.actions.jumpToScene('s0')
+    expect(runtime.getState().brand).toEqual({ palette: 'green', logo: true })
+    // Back to stock leaves nothing in storage; 重新开始 clears the rest.
+    runtime.actions.setBrand({ palette: 'stock' })
+    expect(storage.items.has('pa.brand')).toBe(false)
+    runtime.restart()
+    expect(runtime.getState().brand).toEqual({ palette: 'stock', logo: false })
+    expect(storage.items.has('pa.logo')).toBe(false)
+    // A stored name that is no palette is ignored.
+    expect(createRuntime({ delay: 0, storage: memoryStorage({ 'pa.brand': 'plaid' }), search: '' }).getState().brand.palette).toBe('stock')
+  },
 
   setPreview() {
     const runtime = runtimeIn('s1')

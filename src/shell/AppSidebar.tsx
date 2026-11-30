@@ -14,6 +14,7 @@ import {
   useSidebar,
 } from '@/components/navigation'
 import { useLocale, useT } from '@/i18n'
+import logo from '@/assets/brand/paws-logo-256.png'
 import { awaitingCount, navigationOf, resolveModule, useRuntimeState, type Module } from '@/runtime'
 
 import { modulePath, partsOf } from './crumbs'
@@ -26,6 +27,10 @@ import { moduleIconComponents } from './module-icons'
  * base modules and 话题; the profession heading with her modules, each with
  * its sub-modules one level down; the chat's recent list (`recent`, a slot);
  * the footer with 设置 and the preferences menu.
+ *
+ * Her shop's logo (D-66), once the brand step has "uploaded" it, stands at the
+ * start of the header, before the trigger; the rail, too narrow for both,
+ * keeps only the trigger. Before the upload the header is as it was.
  *
  * It reads the state itself, never a resource: a forced 状态预览 must not
  * empty the navigation.
@@ -85,7 +90,10 @@ export function AppSidebar({ recent: Recent }: { recent?: ComponentType }) {
     <Sidebar aria-label={t('nav.label')}>
       {mode !== 'sheet' && (
         <SidebarHeader>
-          <div className="flex">
+          <div className="flex items-center justify-between gap-2">
+            {state.brand.logo && mode !== 'rail' && (
+              <img src={logo} alt={t('nav.logo')} className="size-10 rounded-md border" data-shop-logo="" />
+            )}
             <SidebarTrigger />
           </div>
         </SidebarHeader>

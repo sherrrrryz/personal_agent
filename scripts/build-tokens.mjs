@@ -10,6 +10,15 @@
  *                                        @theme (breakpoints, as literals)
  *   src/tokens/generated/breakpoints.ts  the same breakpoints as constants
  *   src/tokens/generated/motion.ts       the motion tokens as milliseconds, for timers
+ *   src/tokens/generated/brands.ts       the brand palettes' names (D-66)
+ *
+ * Brand palettes (D-66) are a second mode axis on the semantic tier: each is
+ * a pair of files, tokens/semantic/brand/<name>.json (light) and
+ * <name>.dark.json, that re-points the same few roles (primary, ring, the
+ * charts, the sidebar's primary, accent and ring). They are emitted as
+ * `[data-brand="<name>"]` blocks after `.dark`, plus `stock`, which puts the
+ * stock values of those roles back (so a preview of 默认 inside a branded page
+ * shows the stock colours). The attribute works on <html> and on any element.
  *
  * Tiers are folders: tokens/primitive/ holds raw values, tokens/semantic/
  * holds aliases of primitives only. Modes exist on the semantic tier only:
@@ -49,6 +58,14 @@ export const SOURCES = {
   ],
   dark: ['tokens/semantic/color.dark.json'],
 }
+
+/** The brand palettes (D-66), in output order. `stock` is not a file: it is the base values of the roles the palettes change. */
+export const BRANDS = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink']
+
+/** Each brand palette's two files: light and dark. */
+export const BRAND_SOURCES = Object.fromEntries(
+  BRANDS.map((brand) => [brand, { light: `tokens/semantic/brand/${brand}.json`, dark: `tokens/semantic/brand/${brand}.dark.json` }]),
+)
 
 const HEADER =
   'generated — do not edit. Source: tokens/ · build: npm run tokens:build (scripts/build-tokens.mjs)'
@@ -132,7 +149,7 @@ function aliasCss(token, primitives) {
 }
 
 /** Tier and mode rules. Throws on the first set of problems found. */
-function validate(tokens, darkTokens) {
+function validate(tokens, darkTokens, brandTokens = []) {
   const problems = []
   const primitives = new Map()
   for (const token of tokens) if (tierOf(token) === 'primitive') primitives.set(pathKey(token), token)
@@ -159,15 +176,47 @@ function validate(tokens, darkTokens) {
   for (const key of light) if (!dark.has(key)) problems.push(`${key}: no dark value`)
   for (const key of dark) if (!light.has(key)) problems.push(`${key}: a dark value without a light one`)
 
+  // Brand palettes (D-66): every palette re-points the same roles, in both modes, and only roles that exist.
+  const brandRoles = brandTokens.length > 0 ? brandTokens[0].light.map(pathKey) : []
+  for (const { brand, light: lightBrand, dark: darkBrand } of brandTokens) {
+    for (const token of lightBrand) checkSemantic(token, ` (brand ${brand})`)
+    for (const token of darkBrand) checkSemantic(token, ` (brand ${brand}, dark)`)
+    for (const [mode, list] of [['light', lightBrand], ['dark', darkBrand]]) {
+      const keys = list.map(pathKey)
+      for (const key of keys) if (!light.has(key)) problems.push(`brand ${brand} (${mode}): ${key} is not a colour role`)
+      if (keys.join(' ') !== brandRoles.join(' '))
+        problems.push(`brand ${brand} (${mode}): re-points ${keys.join(', ')}; every palette re-points ${brandRoles.join(', ')}, in that order`)
+    }
+  }
+
   if (problems.length > 0)
     throw new Error(`tokens:build — ${problems.length} problem(s) in the token source:\n  ${problems.join('\n  ')}`)
-  return { primitives, semantic }
+  return { primitives, semantic, brandRoles }
 }
 
 const declarations = (lines) => lines.map(([name, value]) => `  ${name}: ${value};`).join('\n')
 
 function formatCss({ dictionary, options }) {
-  const { primitives, semantic } = validate(dictionary.allTokens, options.darkTokens)
+  const { primitives, semantic, brandRoles } = validate(dictionary.allTokens, options.darkTokens, options.brandTokens)
+  const roleSet = new Set(brandRoles)
+  const values = (list) => declarations(list.map((token) => [cssName(token.path, 'semantic'), aliasCss(token, primitives)]))
+  const palette = (brand, light, dark) => [
+    `[data-brand="${brand}"] {`,
+    values(light),
+    '}',
+    '',
+    `.dark[data-brand="${brand}"],`,
+    `.dark [data-brand="${brand}"] {`,
+    values(dark),
+    '}',
+    '',
+  ]
+  const ofRoles = (list) => brandRoles.map((key) => list.find((token) => pathKey(token) === key))
+  const brands = [
+    '/* Brand palettes (D-66): on <html> they re-theme the app; on any element, that element and what is in it. */',
+    ...palette('stock', ofRoles(semantic.filter((token) => roleSet.has(pathKey(token)))), ofRoles(options.darkTokens)),
+    ...options.brandTokens.flatMap(({ brand, light, dark }) => palette(brand, light, dark)),
+  ]
   const breakpoints = [...primitives.values()].filter((token) => token.path[0] === 'breakpoint')
   const emitted = [...primitives.values()].filter((token) => token.path[0] !== 'breakpoint')
 
@@ -186,6 +235,7 @@ function formatCss({ dictionary, options }) {
     declarations(options.darkTokens.map((token) => [cssName(token.path, 'semantic'), aliasCss(token, primitives)])),
     '}',
     '',
+    ...brands,
     '/* Breakpoints are literals: a media or container query cannot read a custom property. */',
     '@theme {',
     declarations(breakpoints.map((token) => [`--${token.path.join('-')}`, rawCss(token)])),
@@ -244,6 +294,18 @@ function formatMotion({ dictionary }) {
   ].join('\n')
 }
 
+function formatBrands() {
+  return [
+    `// ${HEADER}`,
+    '',
+    '/** The brand palettes (D-66): `stock` (the base values), then one per `tokens/semantic/brand/<name>.json`. */',
+    `export const brandPalettes = [${['stock', ...BRANDS].map((brand) => `'${brand}'`).join(', ')}] as const`,
+    '',
+    'export type BrandPalette = (typeof brandPalettes)[number]',
+    '',
+  ].join('\n')
+}
+
 const absolute = (files) => files.map((file) => join(ROOT, file))
 const LOG = { verbosity: 'silent', warnings: 'error' }
 /** Style Dictionary's own collision check runs on these names, so two tokens can never share one. */
@@ -251,13 +313,13 @@ const TRANSFORMS = {
   'pa/name': { type: 'name', transform: (token) => cssName(token.path, tierOf(token)) },
 }
 
-/** The dark values, resolved by their own Style Dictionary run over the primitives. */
-async function loadDarkTokens() {
+/** The values of a mode (dark, a brand palette), resolved by their own Style Dictionary run over the primitives. */
+async function loadModeTokens(files) {
   const sd = new StyleDictionary({
     usesDtcg: true,
     log: LOG,
     include: absolute(SOURCES.primitive),
-    source: absolute(SOURCES.dark),
+    source: absolute(files),
     hooks: { transforms: TRANSFORMS },
     platforms: { web: { transforms: ['pa/name'] } },
   })
@@ -266,23 +328,36 @@ async function loadDarkTokens() {
 }
 
 async function createBuild() {
-  const darkTokens = await loadDarkTokens()
+  const darkTokens = await loadModeTokens(SOURCES.dark)
+  const brandTokens = []
+  for (const brand of BRANDS)
+    brandTokens.push({
+      brand,
+      light: await loadModeTokens([BRAND_SOURCES[brand].light]),
+      dark: await loadModeTokens([BRAND_SOURCES[brand].dark]),
+    })
   return new StyleDictionary({
     usesDtcg: true,
     log: LOG,
     source: absolute([...SOURCES.primitive, ...SOURCES.semantic]),
     hooks: {
       transforms: TRANSFORMS,
-      formats: { 'pa/css': formatCss, 'pa/breakpoints-ts': formatBreakpoints, 'pa/motion-ts': formatMotion },
+      formats: {
+        'pa/css': formatCss,
+        'pa/breakpoints-ts': formatBreakpoints,
+        'pa/motion-ts': formatMotion,
+        'pa/brands-ts': formatBrands,
+      },
     },
     platforms: {
       web: {
         transforms: ['pa/name'],
         buildPath: join(ROOT, OUT_DIR) + '/',
         files: [
-          { destination: 'tokens.css', format: 'pa/css', options: { darkTokens } },
+          { destination: 'tokens.css', format: 'pa/css', options: { darkTokens, brandTokens } },
           { destination: 'breakpoints.ts', format: 'pa/breakpoints-ts' },
           { destination: 'motion.ts', format: 'pa/motion-ts' },
+          { destination: 'brands.ts', format: 'pa/brands-ts' },
         ],
       },
     },

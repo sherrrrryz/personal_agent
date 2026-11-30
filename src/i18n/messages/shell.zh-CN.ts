@@ -4,6 +4,7 @@ import type en from './shell.en'
 const messages: Translation<typeof en> = {
   skip: '跳到主要内容',
 
+  'nav.logo': '店铺 logo',
   'nav.label': '功能导航',
   'nav.base': '基础',
   'nav.profession': '我的店 · 宠物美容',

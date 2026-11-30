@@ -12,7 +12,6 @@ import { REPLY_PACE, useRuntimeState, type Message } from '@/runtime'
 import { shellPanelClass } from '@/shell/panel'
 
 import { useGuide } from './guide-steps'
-import { IntroDialog } from './IntroDialog'
 import { onboardingPaths, settingsPaths, useOnboarding, useOnboardingBar, useReentry } from './paths'
 
 const total = interview.questions.length
@@ -47,10 +46,11 @@ function shown(messages: Message[], said: Record<number, string>, locale: Locale
  * out. The states follow 状态预览 from the address: 加载中 is a
  * reply still arriving, 出错 a reply that failed (retry in the list), 超长内容
  * the 40-message interview. Empty is how the step opens: the first question
- * is already there. A first run opens under the welcome (D-56, `IntroDialog`);
- * her first answer starts typing once she has closed it, and the guided tour
- * (D-57) begins: its tip points at 发送 once each answer is written out, then at
- * 下一步. 返回上一步 puts the interview back as it was when that step began.
+ * is already there, and her first answer starts typing. The welcome (D-56) and
+ * the start of the guided tour (D-57) are on the steps before (D-66); here its
+ * tip points at 发送 once each answer is written out, then at 下一步.
+ * 返回上一步 puts the interview back as it was when that step began; from the
+ * first answer it goes back to the brand step's 下一步.
  */
 export function ProfessionStep() {
   const t = useT('onboarding')
@@ -58,16 +58,13 @@ export function ProfessionStep() {
   const navigate = useNavigate()
   const { reentry, to } = useReentry()
   const preview = useRuntimeState((state) => state.preview)
-  const { answered, setAnswered, said, setSaid, introduced, setIntroduced } = useOnboarding()
-  // The welcome (D-56): once, at the start of a first run — not on re-entry from settings, and not
-  // under a forced state preview (状态预览 shows the step's state, not the welcome).
+  const { answered, setAnswered, said, setSaid } = useOnboarding()
   // After she sends: the AI thinks for a beat, then its next question is written out.
   const [reply, setReply] = useState<'idle' | 'thinking' | 'writing' | 'failed'>('idle')
   const [draft, setDraft] = useState('')
   const bar = useOnboardingBar()
   const guide = useGuide()
 
-  const intro = !reentry && !introduced && preview === 'normal'
   const long = preview === 'long'
   const done = long || answered >= total
   // A forced preview shows its state at once: as if she had just answered.
@@ -106,8 +103,7 @@ export function ProfessionStep() {
   // Her scripted answer types itself into the composer, a character a frame, as soon as a question
   // is waiting; she reads it, changes it if she likes, and sends (D-48). With reduced motion it is
   // there at once. Whatever she types herself stops it.
-  // Not while the welcome is open: it would type unseen, under the dialog.
-  const scripted = !intro && !done && pending === 'idle' ? interview.questions[answered].answer[locale] : null
+  const scripted = !done && pending === 'idle' ? interview.questions[answered].answer[locale] : null
   const frame = useRef(0)
   useEffect(() => {
     if (scripted === null) return
@@ -123,14 +119,13 @@ export function ProfessionStep() {
     return () => cancelAnimationFrame(frame.current)
   }, [scripted])
 
-  // The tour's 返回上一步 (D-57): the interview goes back to where that step began — the welcome,
-  // a question with its answer typing itself in again, or the summary with 下一步.
+  // The tour's 返回上一步 (D-57): the interview goes back to where that step began — a question
+  // with its answer typing itself in again, or the summary with 下一步.
   const { onRewind } = guide
   useEffect(() => {
     onRewind((to) => {
-      const asked = to === 'welcome' ? 0 : to === 'next' ? total : Number(to.replace('answer-', '')) - 1
+      const asked = to === 'next' ? total : Number(to.replace('answer-', '')) - 1
       cancelAnimationFrame(frame.current)
-      setIntroduced(to !== 'welcome')
       setAnswered(asked)
       setSaid(Object.fromEntries(Object.entries(said).filter(([at]) => Number(at) < asked)))
       setReply('idle')
@@ -199,7 +194,12 @@ export function ProfessionStep() {
           <Button variant="secondary" onClick={() => navigate(settingsPaths.profession)}>
             {t('action.cancel')}
           </Button>
-        ) : undefined
+        ) : (
+          // A first run came from the brand step (D-66): 上一步 goes back there.
+          <Button variant="secondary" onClick={() => navigate(onboardingPaths.brand)}>
+            {t('action.back')}
+          </Button>
+        )
       }
     >
       {/* The page scrolls here, not the list: its own following is off, the step brings the end into view (above). */}
@@ -221,13 +221,6 @@ export function ProfessionStep() {
       {/* The composer floats in the layout's bottom bar (D-54) while the interview scrolls beneath it. */}
       {bar ? createPortal(composer, bar) : composer}
       <div ref={end} />
-      <IntroDialog
-        open={intro}
-        onStart={() => {
-          setIntroduced(true)
-          guide.start()
-        }}
-      />
     </Page>
   )
 }

@@ -1,0 +1,19 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "Brand palette “green” (D-66, 绿), light: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. Applied by `data-brand=\"green\"` on <html> (or on any element, to preview it).",
+    "primary": { "$value": "{color.soft-green.600}" },
+    "primary-foreground": { "$value": "{color.warm.50}" },
+    "ring": { "$value": "{color.soft-green.400}" },
+    "chart-1": { "$value": "{color.soft-green.300}" },
+    "chart-2": { "$value": "{color.soft-green.400}" },
+    "chart-3": { "$value": "{color.soft-green.500}" },
+    "chart-4": { "$value": "{color.soft-green.600}" },
+    "chart-5": { "$value": "{color.soft-green.700}" },
+    "sidebar-primary": { "$value": "{color.soft-green.600}" },
+    "sidebar-primary-foreground": { "$value": "{color.warm.50}" },
+    "sidebar-accent": { "$value": "{color.soft-green.100}" },
+    "sidebar-accent-foreground": { "$value": "{color.soft-green.800}" },
+    "sidebar-ring": { "$value": "{color.soft-green.400}" }
+  }
+}

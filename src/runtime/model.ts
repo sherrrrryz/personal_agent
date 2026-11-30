@@ -1,3 +1,4 @@
+import type { BrandPalette } from '@/tokens/generated/brands'
 import type { BlockId, ChangeSet, ProposalPartState } from '@/blocks/types'
 import type { BehaviourMode } from '@/lib/vocab'
 
@@ -388,7 +389,12 @@ export type RuntimeState = Snapshot & {
   onboarded: boolean
   /** Per module, the pinned blocks by `key` and the position each keeps (D-12). */
   pins: Record<string, Record<string, number>>
+  /** Her shop's look, chosen in onboarding's brand step (D-66): the palette that re-themes the app, and whether her logo is up (a demo: always the prepared PAWS logo). */
+  brand: Brand
 }
+
+/** The shop's look (D-66): a brand palette from the token source (`stock` until she picks one) and whether the logo has been "uploaded". */
+export type Brand = { palette: BrandPalette; logo: boolean }
 
 // ── Story templates and scripts (held in `src/fixtures/`, never in the state) ─
 

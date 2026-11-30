@@ -28,7 +28,12 @@ export type RadioGroupProps<Value extends string = string> = {
   readOnly?: boolean
   required?: boolean
   name?: string
+  /** Options side by side, as many to a row (D-66: the nine shop colours, three a row). Unset: one a row. */
+  columns?: 2 | 3
 }
+
+// The option rows, `columns` to a row; the kit's grid keeps its gap.
+const columnClass = { 2: 'grid-cols-2', 3: 'grid-cols-3' } as const
 
 /** One of a few, all visible. Each option is a labelled row that is the target as a whole. */
 export function RadioGroup<Value extends string = string>({
@@ -38,6 +43,7 @@ export function RadioGroup<Value extends string = string>({
   options,
   onValueChange,
   disabled,
+  columns,
   ...rest
 }: RadioGroupProps<Value>) {
   const id = useId()
@@ -57,6 +63,7 @@ export function RadioGroup<Value extends string = string>({
         aria-labelledby={`${id}-legend`}
         aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={invalid || undefined}
+        className={columns ? columnClass[columns] : undefined}
       >
         {options.map((option, index) => {
           const optionDescriptionId = option.description ? `${id}-${index}-description` : undefined

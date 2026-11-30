@@ -8,7 +8,8 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { cssName, renderTokens } from '../../scripts/build-tokens.mjs'
+import { BRANDS, cssName, renderTokens } from '../../scripts/build-tokens.mjs'
+import { brandPalettes } from '../tokens/generated/brands'
 import { aliasTarget, readTokens, REPO_ROOT, resolveRawColor } from './tokens'
 
 const tokens = readTokens()
@@ -19,7 +20,7 @@ const indexCss = readFileSync(join(REPO_ROOT, 'src/index.css'), 'utf8')
 
 const isRole = (token: (typeof tokens)[number]) => token.type === 'color'
 const roles = (mode: 'light' | 'dark') =>
-  semantic.filter((token) => token.mode === mode && isRole(token)).map((token) => token.path)
+  semantic.filter((token) => token.mode === mode && isRole(token) && token.brand === undefined).map((token) => token.path)
 
 describe('tiers', () => {
   it('has primitives and semantic tokens, and no component tier', () => {
@@ -45,7 +46,7 @@ describe('tiers', () => {
 
   it('every token has a $type, and no path is defined twice in a mode', () => {
     expect(tokens.filter((token) => !token.type).map((token) => token.path)).toEqual([])
-    const keys = tokens.map((token) => `${token.path} · ${token.mode}`)
+    const keys = tokens.map((token) => `${token.path} · ${token.mode} · ${token.brand ?? 'base'}`)
     expect(keys.filter((key, index) => keys.indexOf(key) !== index)).toEqual([])
   })
 
@@ -200,10 +201,48 @@ describe('stock theme (D-43)', () => {
   })
 })
 
+describe('brand palettes (D-66)', () => {
+  const brandRoles = (brand: string, mode: 'light' | 'dark') =>
+    semantic.filter((token) => token.brand === brand && token.mode === mode).map((token) => token.path)
+  const expected = [
+    'color.primary',
+    'color.primary-foreground',
+    'color.ring',
+    'color.chart-1',
+    'color.chart-2',
+    'color.chart-3',
+    'color.chart-4',
+    'color.chart-5',
+    'color.sidebar-primary',
+    'color.sidebar-primary-foreground',
+    'color.sidebar-accent',
+    'color.sidebar-accent-foreground',
+    'color.sidebar-ring',
+  ]
+
+  it('stock, then eight muted palettes — red, orange, yellow, green, cyan, blue, purple, pink (owner: “红橙黄绿青蓝紫粉”)', () => {
+    expect(brandPalettes).toEqual(['stock', ...BRANDS])
+    expect(BRANDS).toEqual(['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'])
+  })
+
+  it('every palette re-points the primary family, the charts and the sidebar’s accent, in both modes, and nothing else', () => {
+    for (const brand of BRANDS)
+      for (const mode of ['light', 'dark'] as const) expect(brandRoles(brand, mode), `${brand} (${mode})`).toEqual(expected)
+  })
+
+  it('is muted: no step of a palette has a chroma above 0.1 (owner: “饱和度不要太高”)', () => {
+    for (const token of semantic.filter((each) => each.brand !== undefined)) {
+      const value = primitiveByPath.get(aliasTarget(token.value)!)?.value as { components: number[] }
+      expect(value.components[1], `${token.brand} ${token.path} (${token.mode})`).toBeLessThanOrEqual(0.1)
+    }
+  })
+})
+
 describe('build', () => {
   it('the generated files are what the build writes now (never hand-edited, never stale)', async () => {
     const rendered = await renderTokens()
     expect(Object.keys(rendered).sort()).toEqual([
+      'src/tokens/generated/brands.ts',
       'src/tokens/generated/breakpoints.ts',
       'src/tokens/generated/motion.ts',
       'src/tokens/generated/tokens.css',

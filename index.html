@@ -22,6 +22,14 @@
         var root = document.documentElement
         root.classList.toggle('dark', dark)
         root.style.colorScheme = dark ? 'dark' : 'light'
+        // The shop's colour (D-66): the brand palette `pa.brand` picked in
+        // onboarding. src/app/use-brand-palette.ts keeps it in step after load.
+        try {
+          var brand = localStorage.getItem('pa.brand')
+          if (brand && /^[a-z]+$/.test(brand)) root.setAttribute('data-brand', brand)
+        } catch (error) {
+          // Storage can be blocked; the stock colours stay.
+        }
       })()
     </script>
   </head>

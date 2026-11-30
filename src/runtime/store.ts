@@ -2,12 +2,14 @@ import type { ProposalPartState } from '@/blocks/types'
 import { scene } from '@/fixtures/scenes'
 import { prefersReducedMotion } from '@/lib/reduced-motion'
 import type { BehaviourMode } from '@/lib/vocab'
+import { brandPalettes, type BrandPalette } from '@/tokens/generated/brands'
 
 import { answerOf, type AnswerOf, type ResourceKind, type ResourceRef } from './facade'
 import {
   previewIds,
   sceneIds,
   scenesWithHalves,
+  type Brand,
   type CreateSubModuleInput,
   type PreviewId,
   type RuntimeState,
@@ -26,10 +28,10 @@ import type { Text } from './text'
 // The store (spec part 2 § Fake workflow runtime, "Store"): one in-memory
 // state, read through `useSyncExternalStore` (`hooks.ts`), changed only by the
 // runtime actions below. State = the scene's snapshot + her actions since the
-// jump. `localStorage` keeps the scene, the onboarding flag and the pins.
+// jump. `localStorage` keeps the scene, the onboarding flag, the pins and the shop's look (D-66).
 
-/** The `localStorage` keys the runtime owns (`pa.theme` and `pa.locale` belong to their providers). */
-export const storageKeys = { scene: 'pa.scene', onboarded: 'pa.onboarded', pins: 'pa.pins' } as const
+/** The `localStorage` keys the runtime owns (`pa.theme` and `pa.locale` belong to their providers). `pa.brand` is also read before first paint (`index.html`). */
+export const storageKeys = { scene: 'pa.scene', onboarded: 'pa.onboarded', pins: 'pa.pins', brand: 'pa.brand', logo: 'pa.logo' } as const
 
 /**
  * How long a read and a run take, in milliseconds — simulated, fixed, from the
@@ -120,6 +122,8 @@ export type RuntimeActions = {
   addModule(input: { name: string | Text; description?: string | Text } | { restore: string }): string | null
   removeModule(moduleId: string): void
   togglePin(input: { moduleId: string; blockKey: string; index?: number }): void
+  /** The shop's look (D-66): the palette that re-themes the app, the logo up or not. Kept across reloads. */
+  setBrand(brand: Partial<Brand>): void
   setPreview(preview: PreviewId): void
   /** Replaces the snapshot, resets the preview, keeps the pins. `s3-resolved` names a resolved half. */
   jumpToScene(ref: SceneRef): void
@@ -143,6 +147,7 @@ export const runtimeActionNames = [
   'addModule',
   'removeModule',
   'togglePin',
+  'setBrand',
   'setPreview',
   'jumpToScene',
 ] as const satisfies ReadonlyArray<keyof RuntimeActions>
@@ -173,6 +178,14 @@ function browserStorage(): StorageLike | null {
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {
     return null
+  }
+}
+
+function readBrand(read: (key: string) => string | null): Brand {
+  const palette = read(storageKeys.brand)
+  return {
+    palette: (brandPalettes as readonly string[]).includes(palette ?? '') ? (palette as BrandPalette) : 'stock',
+    logo: read(storageKeys.logo) === '1',
   }
 }
 
@@ -220,6 +233,7 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     preview: parsePreview(query.get('preview')) ?? 'normal',
     onboarded: asked !== null || stored(storageKeys.onboarded) === '1',
     pins: readPins(storage),
+    brand: readBrand(stored),
   }
 
   /** Runs a change on a copy of the state, then tells every reader. */
@@ -238,7 +252,7 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     if (state.epoch === epoch) step()
   }
 
-  function enter(target: { scene: SceneId; half: SceneHalf }, session: Pick<RuntimeState, 'onboarded' | 'pins'>) {
+  function enter(target: { scene: SceneId; half: SceneHalf }, session: Pick<RuntimeState, 'onboarded' | 'pins' | 'brand'>) {
     state = { ...scene(target.scene, target.half), epoch: state.epoch + 1, preview: 'normal', ...session }
     for (const listener of [...listeners]) listener()
   }
@@ -317,11 +331,18 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
       change((draft) => reduce.togglePin(draft, input))
       keep(storageKeys.pins, JSON.stringify(state.pins))
     },
+    setBrand(brand) {
+      change((draft) => {
+        draft.brand = { ...draft.brand, ...brand }
+      })
+      keep(storageKeys.brand, state.brand.palette === 'stock' ? null : state.brand.palette)
+      keep(storageKeys.logo, state.brand.logo ? '1' : null)
+    },
     setPreview: (preview) => change((draft) => reduce.setPreview(draft, preview)),
     jumpToScene(ref) {
       const target = parseSceneRef(ref)
       if (!target) return
-      enter(target, { onboarded: state.onboarded, pins: state.pins })
+      enter(target, { onboarded: state.onboarded, pins: state.pins, brand: state.brand })
       keep(storageKeys.scene, target.scene)
     },
   }
@@ -339,10 +360,13 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     actions,
     restart() {
       for (const key of Object.values(storageKeys)) keep(key, null)
-      enter({ scene: sceneIds[0], half: 'pending' }, { onboarded: false, pins: {} })
+      enter({ scene: sceneIds[0], half: 'pending' }, { onboarded: false, pins: {}, brand: { palette: 'stock', logo: false } })
     },
     restore(earlier) {
       state = { ...structuredClone(earlier), epoch: state.epoch }
+      // The shop's look is kept in storage too: 返回 past the brand step takes it back there as well.
+      keep(storageKeys.brand, state.brand.palette === 'stock' ? null : state.brand.palette)
+      keep(storageKeys.logo, state.brand.logo ? '1' : null)
       for (const listener of [...listeners]) listener()
     },
   }

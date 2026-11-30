@@ -6,6 +6,7 @@ import type { Messages } from '../types'
 const messages = {
   skip: 'Skip to main content',
 
+  'nav.logo': 'Shop logo',
   'nav.label': 'Feature navigation',
   'nav.base': 'Base',
   'nav.profession': 'My shop · Pet grooming',
