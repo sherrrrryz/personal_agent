@@ -83,7 +83,7 @@ export function stepPath(step: GuideStep, state: RuntimeState): string {
 /** A part of the shell the tour can leave sharp or blur (D-60). */
 export type GuideRegion = 'sidebar' | 'header' | 'main' | 'chat'
 
-// The first 发送 is explained; the three after it only say 点击继续.
+// The first 发送 is explained; the three after it only say 点「发送」.
 type GuideMessage =
   | 'guide.welcome.work'
   | 'guide.brand.upload'

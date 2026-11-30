@@ -115,8 +115,9 @@ describe('onboarding, the first run (B-14)', () => {
       '先跟着引导走，之后自由探索',
       '这是一个原型，没有接入 AI',
     ])
-    expect(within(welcome).getByText(/引导期间只有它指向的按钮可以点/)).toBeInTheDocument()
-    expect(within(welcome).getByText(/引导结束后，整个原型随你探索/)).toBeInTheDocument()
+    expect(within(welcome).getByText(/引导期间只有它指向的按钮能点/)).toBeInTheDocument()
+    // That she is free once it ends is said by the point's title (D-56), not again in its body (D-70).
+    expect(within(welcome).queryByText(/引导结束后/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
     await closeWelcome()
@@ -124,7 +125,7 @@ describe('onboarding, the first run (B-14)', () => {
     // The welcome step (D-66): who the AI is, and 个人生活 or 工作 — only 工作 leads on.
     await heading('你好，我是你的 AI 助手')
     expect(screen.getByText('第 1 步，共 5 步')).toBeInTheDocument()
-    expect(screen.getByText(/我会先了解你怎么工作，再为你搭好要用的页面/)).toBeInTheDocument()
+    expect(screen.getByText(/我先了解你怎么工作，再为你搭好要用的页面/)).toBeInTheDocument()
     const life = screen.getByRole('button', { name: /^个人生活/ })
     expect(life).toHaveAttribute('aria-disabled', 'true')
     expect(life).toHaveAccessibleName(/原型只演示工作方向/)
@@ -185,7 +186,7 @@ describe('onboarding, the first run (B-14)', () => {
     // 添加功能 is a demonstration: the dialog says so, and saving adds nothing.
     await userEvent.click(screen.getByRole('button', { name: '添加功能' }))
     const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
-    expect(add.getByText('这里只是一个小展示：你填写的内容不会添加新的功能。')).toHaveClass('sr-only')
+    expect(add.getByText('这只是演示，填写的内容不会真的添加功能。')).toHaveClass('sr-only')
     await userEvent.type(add.getByRole('textbox', { name: '名称' }), '寄养')
     await userEvent.type(add.getByRole('textbox', { name: '它要做什么' }), '记录寄养的狗和天数。')
     await userEvent.click(add.getByRole('button', { name: '保存' }))
@@ -414,7 +415,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: '添加功能' }))
     const add = within(await screen.findByRole('dialog', { name: '添加功能' }))
-    expect(add.queryByText('这里只是一个小展示：你填写的内容不会添加新的功能。')).toBeNull()
+    expect(add.queryByText('这只是演示，填写的内容不会真的添加功能。')).toBeNull()
     await userEvent.type(add.getByRole('textbox', { name: '名称' }), '寄养{Enter}')
     await waitFor(() => expect(rows()).toHaveLength(5))
 
@@ -721,8 +722,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(proceed()).toHaveFocus())
     expect(away()).toEqual(['header', 'main', 'chat'])
     expect(blur()).toBe(true)
-    expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/)
-    expect(proceed()).toHaveAccessibleDescription(/「基础」里是每个人都有的功能/)
+    expect(live()).toHaveTextContent(/「基础」是人人都有的功能/)
+    expect(proceed()).toHaveAccessibleDescription(/「基础」是人人都有的功能/)
     // The lock: a link in the sharp sidebar, Enter on it, a key — nothing responds but 继续.
     await userEvent.click(screen.getByRole('link', { name: '预约' }))
     expect(router.state.location.pathname).toBe('/m/notifications')
@@ -741,23 +742,23 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(away()).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: '完成' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
-    await waitFor(() => expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/))
+    await waitFor(() => expect(live()).toHaveTextContent(/「基础」是人人都有的功能/))
 
     // 我的店, then the chat box (the sidebar and the chat sharp), then 通知's content.
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
+    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是你刚确认的功能/))
     expect(away()).toEqual(['header', 'main', 'chat'])
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
+    await waitFor(() => expect(live()).toHaveTextContent(/每个页面底部都有对话框/))
     expect(away()).toEqual(['header', 'main'])
     // 返回 plays 我的店 again, its blur restored.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
+    await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是你刚确认的功能/))
     expect(away()).toEqual(['header', 'main', 'chat'])
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
+    await waitFor(() => expect(live()).toHaveTextContent(/每个页面底部都有对话框/))
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/「通知」汇总各个功能/))
     expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
 
@@ -768,7 +769,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(screen.queryByRole('button', { name: '继续' })).toBeNull()
     // 返回 is there too: back to the content, then on again.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/「通知」汇总各个功能/))
     expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
@@ -779,7 +780,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // the window, not blurred (D-60 as amended 2026-11-30), and the lock is on — the window's close button and Escape do nothing.
     await waitFor(() => expect(away()).toEqual(['sidebar', 'header', 'main', 'chat']))
     expect(blur()).toBe(false)
-    await waitFor(() => expect(live()).toHaveTextContent(/这是「通知」的流程/))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是「通知」背后的流程/))
     expect(proceed()).toBeInTheDocument()
     await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
     await userEvent.keyboard('{Escape}')
@@ -820,7 +821,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
     // 继续 (D-63): the suggestion in the chat bar, which is sharp now; the rest stays blurred.
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent('试试让 AI 把同类型的通知放在一起。'))
+    await waitFor(() => expect(live()).toHaveTextContent('点这条建议，让 AI 把同类通知放在一起。'))
     expect(away()).toEqual(['sidebar', 'header', 'main'])
     const bar = document.querySelector<HTMLElement>('[data-shell-bar]')!
     const field = within(bar).getByRole('textbox')
@@ -828,21 +829,21 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(within(bar).getByRole('button', { name: '把同类型通知放在一起' }))
     // Once the AI has asked, her answer types itself in, and the tip points at 发送.
     await waitFor(() => expect(field).toHaveValue('对，按功能分。'))
-    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    await waitFor(() => expect(live()).toHaveTextContent('点「发送」'))
     // 返回: the suggestion again — no conversation, the field empty.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent('试试让 AI'))
+    await waitFor(() => expect(live()).toHaveTextContent('让 AI 把同类通知'))
     expect(field).toHaveValue('')
     expect(runtime.getState().conversations.filter((conversation) => conversation.topicId === 'notice-groups')).toEqual([])
     await userEvent.click(within(bar).getByRole('button', { name: '把同类型通知放在一起' }))
     await waitFor(() => expect(field).toHaveValue('对，按功能分。'))
-    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    await waitFor(() => expect(live()).toHaveTextContent('点「发送」'))
     await userEvent.click(send())
     await waitFor(() => expect(field).toHaveValue('就这样排，待我确认的单独放最上面。'))
-    await waitFor(() => expect(live()).toHaveTextContent('点击发送'))
+    await waitFor(() => expect(live()).toHaveTextContent('点「发送」'))
     await userEvent.click(send())
     // The AI says what it will change and proposes it; 接受 builds version 2 on the canvas.
-    await waitFor(() => expect(live()).toHaveTextContent('点击接受，保存新的流程'))
+    await waitFor(() => expect(live()).toHaveTextContent('点「接受」，保存新流程'))
     const notices = () => runtime.getState().workflows.find((workflow) => workflow.moduleId === 'notifications')!
     expect(notices().proposed).toBeDefined()
     await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
@@ -854,7 +855,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(away()).toEqual(['sidebar', 'header', 'main', 'chat'])
     // 返回: version 1 again, the change waiting for 接受.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent('点击接受'))
+    await waitFor(() => expect(live()).toHaveTextContent('点「接受」，保存新流程'))
     expect(notices().current).toBe(1)
     await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
     await waitFor(() => expect(live()).toHaveTextContent(/流程更新为第 2 版/), { timeout: 6000 })
@@ -863,7 +864,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // 关闭, then the new 通知 page, grouped by feature; the tip compares it with the old one.
     await waitFor(() => expect(live()).toHaveTextContent('关闭窗口，看看新的通知页面'))
     await userEvent.click(within(screen.getByRole('dialog', { name: '功能设置' })).getByRole('button', { name: '关闭' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知页/))
     expect(screen.queryByRole('dialog', { name: '功能设置' })).toBeNull()
     expect(away()).toEqual(['sidebar', 'header', 'chat'])
     expect(blur()).toBe(false)
@@ -879,7 +880,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent('关闭窗口'))
     expect(screen.getByRole('dialog', { name: '功能设置' })).toBeInTheDocument()
     await userEvent.click(within(screen.getByRole('dialog', { name: '功能设置' })).getByRole('button', { name: '关闭' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知页/))
     await userEvent.click(proceed())
 
     // Topics (D-64): the research types itself into the bar — the panel closed, a conversation of its own —
@@ -892,7 +893,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     expect(bar.querySelector('[data-chat-panel]')).toBeNull()
     // 返回: the new 通知 page again, the field empty; then on again.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
+    await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知页/))
     expect(field).toHaveValue('')
     await userEvent.click(proceed())
     await waitFor(() => expect(field).toHaveValue(research))
@@ -933,7 +934,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
     // The topic page: the tip on the sidebar's 话题, now current, with 返回 and 继续; nothing blurred.
     await waitFor(() => expect(router.state.location.pathname).toBe('/topics/shampoo-research'))
-    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/你现在在「话题」里/))
     expect(away()).toEqual([])
     const topicsEntry = document.querySelector('[data-guide="sidebar-base"] a[href="/topics"]')
     expect(document.querySelector('body:has([data-guide="topic-summary"]) [data-guide="sidebar-base"] a[href="/topics"]')).toBe(topicsEntry)
@@ -946,20 +947,20 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent(/调研完成了/))
     expect(researchConversation()[0].messages).toHaveLength(3)
     await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '话题：低敏香波调研' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/你现在在「话题」里/))
     await userEvent.click(proceed())
 
     // 预约 (D-65): from the topic page, 预约 in the sidebar; the rest locked — 继续对话 leads nowhere.
-    await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点侧边栏里的「预约」/))
     expect(away()).toEqual(['header', 'main', 'chat'])
     expect(blur()).toBe(false)
     await userEvent.click(screen.getByRole('link', { name: /继续对话/ }))
     expect(router.state.location.pathname).toBe('/topics/shampoo-research')
     // 返回: the topic page's summary again.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/你现在在「话题」里/))
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点侧边栏里的「预约」/))
     await userEvent.click(document.querySelector<HTMLElement>('[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]')!)
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
 
@@ -967,36 +968,36 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(live()).toHaveTextContent(/未来 7 天的预约按美容师排开/))
     expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
-    await waitFor(() => expect(live()).toHaveTextContent(/点击这条建议/))
+    await waitFor(() => expect(live()).toHaveTextContent(/让 AI 查明天的预约/))
     expect(away()).toEqual(['sidebar', 'header', 'main'])
     expect(blur()).toBe(false)
     const suggestion = () => within(bar).getByRole('button', { name: '明天有哪些预约？帮我给顾客发确认。' })
     const confirmations = () => runtime.getState().conversations.filter((conversation) => conversation.topicId === 'confirmations')
     await userEvent.click(suggestion())
     // Drafted, not sent: 接受 is what sends.
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「接受」，AI 才会发送/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「接受」才会发送/))
     expect(within(bar).getByRole('group', { name: '关于：预约' })).toHaveTextContent(/主题：明天 10:00 雪球的洗护预约确认/)
     expect(confirmations()[0].sent).toBeUndefined()
     // 返回: the suggestion again, and no conversation yet.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/点击这条建议/))
+    await waitFor(() => expect(live()).toHaveTextContent(/让 AI 查明天的预约/))
     expect(confirmations()).toEqual([])
     await userEvent.click(suggestion())
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「接受」，AI 才会发送/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「接受」才会发送/))
     await userEvent.click(within(bar).getByRole('button', { name: '接受' }))
 
     // Sent: the AI says so; then 设为长期.
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「设为长期」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「设为长期」/))
     expect(confirmations()[0].sent).toHaveLength(4)
     expect(within(bar).getByRole('group', { name: '关于：预约' })).toHaveTextContent(/已发送 4 封确认邮件/)
     await userEvent.click(within(bar).getByRole('switch', { name: '设为长期' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「创建」/))
     // 返回: the switch is shut again, and 设为长期 plays again.
     await userEvent.click(back())
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「设为长期」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「设为长期」/))
     expect(within(bar).queryByRole('button', { name: '创建' })).toBeNull()
     await userEvent.click(within(bar).getByRole('switch', { name: '设为长期' }))
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「创建」/))
     await userEvent.click(within(bar).getByRole('button', { name: '创建' }))
 
     // 预约确认's page, not its workflow: the emails just sent, each 待确认, and the tip on them.
@@ -1008,7 +1009,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // 返回: back on 预约 with the confirmation open, nothing created yet; 创建 again.
     await userEvent.click(back())
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
-    await waitFor(() => expect(live()).toHaveTextContent(/点击「创建」/))
+    await waitFor(() => expect(live()).toHaveTextContent(/点「创建」/))
     expect(runtime.getState().modules.some((module) => module.id === 'profession.appointments.sub.confirmations')).toBe(false)
     await userEvent.click(within(bar).getByRole('button', { name: '创建' }))
     await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
