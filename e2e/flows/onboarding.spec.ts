@@ -378,7 +378,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   expect(page.url()).toBe(thread)
   await topicLink.click()
 
-  // The topic page: the AI's summary, the way back into the conversation; the tip with 返回 and 继续.
+  // The topic page: the AI's summary, the way back into the conversation; the tip with 返回 and 继续 on
+  // the sidebar's 话题, now current — nothing blurred (D-64 as amended 2026-11-29).
   await expect(page).toHaveURL(/\/topics\/shampoo-research$/)
   const summary = tip('topics-summary')
   await expect(summary).toBeVisible()
@@ -393,7 +394,15 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
   }
   await expect(main).toContainText(words.research.summary)
   await expect(main.getByRole('link', { name: words.research.continue })).toBeVisible()
-  await expect.poll(() => blurred(page)).toEqual(['sidebar', 'header', 'chat'])
+  await expect.poll(() => blurred(page)).toEqual([])
+  const topicsEntry = page.locator('[data-guide="sidebar-base"] a[href="/topics"]')
+  await expect(topicsEntry).toHaveAttribute('aria-current', 'page')
+  // The tip stands to the right of the sidebar's 话题, level with it.
+  const entryBox = (await topicsEntry.boundingBox())!
+  const tipBox = (await summary.boundingBox())!
+  expect(tipBox.x).toBeGreaterThanOrEqual(entryBox.x + entryBox.width - 1)
+  expect(tipBox.y).toBeLessThan(entryBox.y + entryBox.height)
+  expect(tipBox.y + tipBox.height).toBeGreaterThan(entryBox.y)
   await settle(page)
   await shot(page, `${prefix}-topics-summary`)
   await back('topics-summary')
