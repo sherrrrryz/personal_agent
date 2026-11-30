@@ -48,7 +48,8 @@ export type GuideStep = {
    */
   blur?: boolean
   /**
-   * What stays usable under the step's lock (D-60 as amended 2026-11-29), as CSS selectors. `press`: a
+   * What stays usable under the step's lock (D-60 as amended 2026-11-29; on onboarding too — the brand step's
+   * colours on 下一步, D-66 as amended 2026-11-29), as CSS selectors. `press`: a
    * press and its release go through, so a drag works there, but a click and a key are still stopped —
    * the workflow canvas pans, and no node opens. `use`: everything goes through, as on 继续.
    */
@@ -157,7 +158,16 @@ export const guideSteps: GuideStep[] = [
   { id: 'welcome-work', path: onboardingPaths.welcome, target: '[data-guide="welcome-work"]', say: 'guide.welcome.work', side: 'bottom' },
   { id: 'brand-upload', path: onboardingPaths.brand, target: '[data-guide="brand-upload"]', say: 'guide.brand.upload', side: 'bottom' },
   { id: 'brand-colour', path: onboardingPaths.brand, target: '[data-guide="brand-colour"] [role="radiogroup"]', say: 'guide.brand.colour', side: 'bottom' },
-  { id: 'brand-next', path: onboardingPaths.brand, target: '[data-guide="brand-next"]', say: 'guide.brand.next', side: 'right' },
+  // Once she has a colour, every colour stays hers to try while the tip waits on 下一步 (D-66 as amended 2026-11-29; owner:
+  // "点击一个颜色之后，其他颜色不能点了……这里让颜色选项还是可以点"): a pick re-themes the app and the preview, and the tour stays.
+  {
+    id: 'brand-next',
+    path: onboardingPaths.brand,
+    target: '[data-guide="brand-next"]',
+    say: 'guide.brand.next',
+    side: 'right',
+    open: { use: '[data-guide="brand-colour"] [role="radiogroup"]' },
+  },
   { id: 'answer-1', path: onboardingPaths.profession, target: send, say: 'guide.answer.1', side: 'top' },
   { id: 'answer-2', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
   { id: 'answer-3', path: onboardingPaths.profession, target: send, say: 'guide.continue', side: 'top' },
