@@ -21,6 +21,7 @@ import {
   type GuideRewindTo,
   type GuideStep,
 } from './guide-steps'
+import { TourEndDialog } from './TourEndDialog'
 
 // Every way of using the page with the pointer or the keys. Tab and Shift+Tab still move focus.
 const lockedEvents = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'keydown'] as const
@@ -280,6 +281,13 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [step, navigate, runtime])
   useGuideBlur(step?.sharp, step?.blur === true)
   const proceed = useCallback(() => setIndex((at) => (at === null ? null : at + 1)), [])
+  // 完成 on the last step (D-69): the tour is over — no lock, nothing held away, no place kept — and the
+  // owner's words open over the page. Held in memory only, so a reload brings back neither.
+  const [ended, setEnded] = useState(false)
+  const finish = useCallback(() => {
+    setIndex(null)
+    setEnded(true)
+  }, [])
 
   // The lock. Listening on the window, in the capture phase, it sees every event before the page does.
   const current = useRef(step)
@@ -337,7 +345,8 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     <GuideContext value={guide}>
       <ShellTourContext value={shellTour}>
         {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-        <GuideTip step={step} onContinue={proceed} onReady={onReady} />
+        <GuideTip step={step} onContinue={proceed} onFinish={finish} onReady={onReady} />
+        <TourEndDialog open={ended} onClose={() => setEnded(false)} />
         {children}
       </ShellTourContext>
     </GuideContext>
@@ -413,18 +422,22 @@ export function PointingTip({
 /**
  * The guide's words at the step's target, once it is ready (`PointingTip`).
  * The words reach assistive technology once, through a polite live region.
- * On the shell (D-60) a `continue` step's tip holds 继续 under the words,
- * which takes focus when the tip appears and is described by the live region.
- * 返回 is no longer in the tip: 返回上一步 stands at the header's end on every
- * shell step, `hold` steps included (D-71). A `hold` step shows nothing.
+ * On the shell (D-60) a `continue` step's tip holds 继续 under the words —
+ * on the tour's last step 完成, which ends it (D-69) — which takes focus when
+ * the tip appears and is described by the live region. 返回 is no longer in
+ * the tip: 返回上一步 stands at the header's end on every shell step, `hold`
+ * steps included (D-71). A `hold` step shows nothing.
  */
 function GuideTip({
   step,
   onContinue,
+  onFinish,
   onReady,
 }: {
   step: GuideStep | null
   onContinue: () => void
+  /** 完成, in place of 继续 on the tour's last step (D-69). */
+  onFinish: () => void
   /** The step's target is ready and its tip is up. */
   onReady: () => void
 }) {
@@ -454,6 +467,7 @@ function GuideTip({
   }, [ready, onReady])
 
   const kind = step?.kind ?? 'click'
+  const last = step !== null && step === guideSteps.at(-1)
   const words = step && ready && kind !== 'hold' ? t(step.say) : ''
   return (
     <>
@@ -478,8 +492,8 @@ function GuideTip({
             */}
             {kind === 'continue' && (
               <div className="rounded-lg bg-background text-foreground">
-                <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={onContinue}>
-                  {t('guide.proceed')}
+                <Button size="sm" variant="secondary" aria-describedby={said} ref={focusOnShow} onClick={last ? onFinish : onContinue}>
+                  {t(last ? 'guide.done' : 'guide.proceed')}
                 </Button>
               </div>
             )}
@@ -491,17 +505,20 @@ function GuideTip({
 }
 
 /**
- * 返回上一步 (D-57): while the tour runs, at the bottom end corner beside the ⋯
- * button and frosted like it. It takes her back one step, which plays again;
- * from the first step, back to the welcome.
+ * 返回上一步 (D-57): at the bottom end corner beside the ⋯ button and frosted
+ * like it — onboarding's one way back (D-57 as amended 2026-11-29). While the
+ * tour runs it takes her back one step, which plays again; from the first
+ * step, back to the welcome. Otherwise it does `fallback` (the step before);
+ * with neither, there is no button.
  */
-export function GuideBack() {
+export function GuideBack({ fallback }: { fallback?: (() => void) | null }) {
   const t = useT('onboarding')
   const { step, back } = useGuide()
-  if (!step) return null
+  const onBack = step ? back : fallback
+  if (!onBack) return null
   return (
     <div {...guideFree} className="surface-frosted pointer-events-auto rounded-full bg-background p-1 ring-1 ring-foreground/10">
-      <Button variant="ghost" onClick={back}>
+      <Button variant="ghost" onClick={onBack}>
         <Undo2Icon aria-hidden="true" />
         {t('guide.back')}
       </Button>

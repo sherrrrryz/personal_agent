@@ -27,8 +27,12 @@ import { onboardingPaths } from './paths'
  * shows the logo and a few things drawn in the colour: a primary button,
  * the sidebar's highlight, a progress bar and the chart colours.
  *
- * The guided tour (D-66) points at 选择文件, then the colours (any one moves
- * it on), then 下一步. 返回上一步 puts the step back as that tip found it.
+ * The colours are cards, the chosen one tinted and ticked, with no radio
+ * circle (D-66 as amended 2026-11-29); still one radio group to the keys and
+ * to a reader. The guided tour (D-66) points at 选择文件, then the colours
+ * (any one moves it on), then 下一步. The way back is the corner's 返回上一步
+ * (D-57 as amended 2026-11-29); during the tour it puts the step back as that
+ * tip found it.
  */
 export function BrandStep() {
   const t = useT('onboarding')
@@ -88,6 +92,8 @@ export function BrandStep() {
               legend={t('brand.colour')}
               description={t('brand.colour.description')}
               columns={3}
+              // The chosen colour is its card, ticked — no radio circle (D-66 as amended 2026-11-29).
+              indicator="check"
               value={brand.palette}
               onValueChange={(palette) => actions.setBrand({ palette })}
               options={brandPalettes.map((palette) => ({
@@ -134,13 +140,10 @@ export function BrandStep() {
           </Card>
         </Section>
       </Grid>
+      {/* The tour's last tip on this step (D-66). Back is the corner's 返回上一步 (D-57 as amended 2026-11-29). */}
       <Inline gap="sm">
-        {/* The tour's last tip on this step (D-66). */}
         <Button onClick={() => navigate(onboardingPaths.profession)} data-guide="brand-next">
           {t('brand.next')}
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(onboardingPaths.welcome)}>
-          {t('action.back')}
         </Button>
       </Inline>
     </Page>

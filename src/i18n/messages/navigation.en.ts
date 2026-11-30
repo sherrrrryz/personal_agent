@@ -12,10 +12,6 @@ const messages = {
   'overlay.close': 'Close',
   'overlay.cancel': 'Cancel',
 
-  'theme.label': 'Appearance',
-  'theme.system': 'Follow the system',
-  'theme.light': 'Light',
-  'theme.dark': 'Dark',
   'locale.label': 'Language',
 
   // Demos.
@@ -68,7 +64,6 @@ const messages = {
   'demo.menu.chosen': 'Last chosen: {item}',
   'demo.menu.none': 'Nothing chosen yet.',
 
-  'demo.theme.current': 'On screen now: {mode}',
   'demo.locale.note': 'Each language is written in its own words.',
 
   'demo.dialog.open': 'Connect the calendar',

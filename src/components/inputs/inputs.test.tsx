@@ -284,6 +284,30 @@ describe('RadioGroup', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('indicator check (D-66 amended): no circle — the radio is out of sight, the chosen row ticked; still one radio group', async () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <RadioGroup legend="毛发长度" options={coats} defaultValue="short" indicator="check" onValueChange={onValueChange} />,
+    )
+    const group = screen.getByRole('radiogroup', { name: '毛发长度' })
+    const radios = within(group).getAllByRole('radio')
+    for (const radio of radios) expect(radio.parentElement).toHaveClass('sr-only')
+    const ticks = group.querySelectorAll('[data-radio-check]')
+    expect(ticks).toHaveLength(3)
+    for (const tick of ticks) expect(tick).toHaveAttribute('aria-hidden', 'true')
+    await userEvent.click(screen.getByText('长毛'))
+    expect(onValueChange).toHaveBeenLastCalledWith('long')
+    expect(within(group).getByRole('radio', { name: '长毛' })).toBeChecked()
+    await userEvent.keyboard('{ArrowUp}')
+    expect(within(group).getByRole('radio', { name: '短毛' })).toBeChecked()
+    expect(await axe(container)).toHaveNoViolations()
+    // The default keeps the kit's circle.
+    container.remove()
+    render(<RadioGroup legend="默认" options={coats} />)
+    expect(screen.getByRole('radio', { name: '短毛' }).parentElement).not.toHaveClass('sr-only')
+    expect(document.querySelector('[data-radio-check]')).toBeNull()
+  })
+
   it('is one tab stop; the arrows move and choose, skipping a disabled option', async () => {
     render(
       <>

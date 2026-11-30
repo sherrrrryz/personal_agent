@@ -133,7 +133,8 @@ for (const width of widths) {
       await page.getByRole('button', { name: /^工作/ }).click()
       await expect(page.getByRole('heading', { level: 1, name: '让它看起来像你的店' })).toBeVisible()
       await page.getByRole('button', { name: '选择文件' }).click()
-      await page.getByRole('radio', { name: '绿' }).click()
+      // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+      await page.locator('[data-guide="brand-colour"] label').filter({ hasText: '绿' }).click()
       await check(page, 'onboarding.brand', problems)
       await page.getByRole('button', { name: '下一步' }).click()
       await expect(page.getByRole('heading', { level: 1, name: '先聊聊你的工作' })).toBeVisible()

@@ -11,7 +11,7 @@ import { compactQuery } from '@/hooks/use-mobile'
 import { LocaleProvider, LOCALE_STORAGE_KEY } from '@/i18n'
 import { axe } from '@/test/axe'
 import { setMediaQuery } from '@/test/match-media'
-import { THEME_STORAGE_KEY, ThemeProvider } from '@/theme'
+import { ThemeProvider } from '@/theme'
 
 import {
   Breadcrumb,
@@ -32,12 +32,12 @@ import {
   SidebarSubItem,
   SidebarTrigger,
   Tabs,
-  ThemeToggle,
   type SidebarProviderProps,
 } from './index'
 
 // Component evidence for the navigation family (A-14): `Sidebar`,
-// `Breadcrumb`, `Tabs`, `DropdownMenu`, `ThemeToggle`, `LocaleSelect`.
+// `Breadcrumb`, `Tabs`, `DropdownMenu`, `LocaleSelect` (`ThemeToggle` was
+// removed by D-72: the interface is always light).
 
 const tokens = (element: Element) => element.className.split(' ')
 const icon = <svg />
@@ -354,6 +354,24 @@ describe('DropdownMenu', () => {
     )
   }
 
+  it('modal={false} (D-54 amended): a press outside closes it and still reaches what it landed on', async () => {
+    const onPress = vi.fn()
+    render(
+      <>
+        <DropdownMenu modal={false} trigger={<Button variant="secondary">语言和外观</Button>}>
+          <DropdownMenuItem>修改时间</DropdownMenuItem>
+        </DropdownMenu>
+        <Button onClick={onPress}>选择文件</Button>
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: '语言和外观' }))
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    // The page behind is not hidden from a reader while it is open.
+    await userEvent.click(screen.getByRole('button', { name: '选择文件' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  })
+
   it('opens from our button; items are at the target minimum and wrap; groups are named', async () => {
     render(<Example />)
     const trigger = screen.getByRole('button', { name: '预约操作' })
@@ -407,34 +425,6 @@ describe('DropdownMenu', () => {
   })
 })
 
-describe('ThemeToggle', () => {
-  it('a named group of three; the stored choice is pressed; choosing applies and stores it; one always stays pressed', async () => {
-    const { container } = render(
-      <App>
-        <ThemeToggle />
-      </App>,
-    )
-    const group = screen.getByRole('group', { name: '外观' })
-    const buttons = within(group).getAllByRole('button')
-    expect(buttons.map((button) => button.textContent)).toEqual(['跟随系统', '浅色', '深色'])
-    const pressed = () => buttons.map((button) => button.getAttribute('aria-pressed'))
-    expect(pressed()).toEqual(['true', 'false', 'false'])
-    await userEvent.click(buttons[2])
-    expect(pressed()).toEqual(['false', 'false', 'true'])
-    expect(document.documentElement).toHaveClass('dark')
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
-    await userEvent.click(buttons[2])
-    expect(pressed()).toEqual(['false', 'false', 'true'])
-    // One tab stop; the arrows move inside.
-    await userEvent.keyboard('{ArrowLeft}')
-    expect(buttons[1]).toHaveFocus()
-    await userEvent.keyboard('{Enter}')
-    expect(pressed()).toEqual(['false', 'true', 'false'])
-    expect(document.documentElement).not.toHaveClass('dark')
-    expect(await axe(container)).toHaveNoViolations()
-  })
-})
-
 describe('LocaleSelect', () => {
   it('a labelled select; each language in its own words with its own lang; choosing switches in place', async () => {
     const { container } = render(
@@ -476,7 +466,7 @@ describe('the navigation family as a whole', () => {
 
   it('every component of the family has a demo', () => {
     expect(demos.map(([path]) => path).sort()).toEqual(
-      ['Breadcrumb', 'DropdownMenu', 'LocaleSelect', 'Sidebar', 'Tabs', 'ThemeToggle'].map((name) => `./${name}.demo.tsx`),
+      ['Breadcrumb', 'DropdownMenu', 'LocaleSelect', 'Sidebar', 'Tabs'].map((name) => `./${name}.demo.tsx`),
     )
   })
 

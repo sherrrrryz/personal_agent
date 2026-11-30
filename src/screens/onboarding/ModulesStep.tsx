@@ -96,7 +96,7 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
         <ModuleSet modules={modules} rows="card" demo={!reentry} adding={adding} onAddingChange={setAdding} />
       </DataState>
       <Stack gap="sm">
-        {/* The primary action first in the page's order; 上一步 follows it. */}
+        {/* The way back is the corner's 返回上一步 (D-57 as amended 2026-11-29). */}
         <Inline gap="sm">
           <Button
             disabled={blocked}
@@ -107,9 +107,6 @@ function ModulesStepBody({ onRetry }: { onRetry: () => void }) {
             onClick={confirm}
           >
             {t('modules.confirm')}
-          </Button>
-          <Button variant="secondary" onClick={() => navigate(to(onboardingPaths.profession))}>
-            {t('action.back')}
           </Button>
         </Inline>
         {loaded && blocked && (

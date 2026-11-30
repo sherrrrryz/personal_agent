@@ -9,10 +9,6 @@ const messages: Translation<typeof en> = {
   'overlay.close': '关闭',
   'overlay.cancel': '取消',
 
-  'theme.label': '外观',
-  'theme.system': '跟随系统',
-  'theme.light': '浅色',
-  'theme.dark': '深色',
   'locale.label': '语言',
 
   'demo.sidebar.nameOpen': '主导航（展开）',
@@ -64,7 +60,6 @@ const messages: Translation<typeof en> = {
   'demo.menu.chosen': '刚才选择的是：{item}',
   'demo.menu.none': '还没有选择。',
 
-  'demo.theme.current': '当前显示的是：{mode}',
   'demo.locale.note': '每种语言都用它自己的文字书写。',
 
   'demo.dialog.open': '连接日历',

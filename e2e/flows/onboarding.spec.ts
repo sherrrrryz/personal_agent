@@ -10,7 +10,8 @@
 // in the chat bar that groups 通知 by feature, version 2 built on the canvas, 关闭
 // and the new 通知 page; then topics (D-64): the research typed into the bar and
 // sent, opened 全屏, played in the dedicated chat, 话题 and the topic page's
-// summary — 返回上一步 at every step — and the tour holds there with the lock on; after a reload `/` no longer shows onboarding and the tour is gone.
+// summary — 返回上一步 at the header's end at every step (D-71) — then 预约 and 预约确认 (D-65), whose 完成 ends the tour: the owner's words in a dialog, and once it
+// closes every button answers (D-69); after a reload `/` no longer shows onboarding, and neither the tour nor the dialog comes back.
 // The same walk in English and dark, with reduced motion. Step 3 on its own, outside
 // the tour: 更多（12）three a row and a simulated connection. Run by
 // `npm run matrix -- --flows onboarding`, at 1440.
@@ -235,6 +236,8 @@ async function shellTour(
 /** What the steps after 功能设置 say and show (D-63), in one language. */
 type ConversationWords = {
   proceed: string
+  /** The tour's end (D-69): 完成 on the last step, and the dialog it opens. */
+  end: { done: string; title: string; close: string }
   back: string
   settings: string
   chip: string
@@ -496,8 +499,8 @@ async function topicsResearch(page: Page, words: ConversationWords, prefix: stri
 
 /**
  * The 预约 block (D-65): 预约 in the sidebar, its page explained, the suggestion, 接受 on the drafted
- * emails, 设为长期 and 创建 once the AI has said what it sent, confetti and 预约确认's page; then the
- * hold. 返回 from the steps that change something plays the one before again.
+ * emails, 设为长期 and 创建 once the AI has said what it sent, confetti and 预约确认's page; then 完成,
+ * the tour's end (D-69). 返回 from the steps that change something plays the one before again.
  */
 async function appointmentsConfirmations(page: Page, words: ConversationWords, prefix: string): Promise<void> {
   const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
@@ -589,17 +592,31 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
   await expect(tip('appointments-create')).toBeVisible()
   await panel.getByRole('button', { name: words.appointments.create, exact: true }).click()
   await expect(landed).toBeVisible()
-  await landed.getByRole('button', { name: words.proceed }).click()
+  // The last step (D-69): 完成 in place of 继续.
+  await expect(landed.getByRole('button', { name: words.proceed, exact: true })).toHaveCount(0)
+  await landed.getByRole('button', { name: words.end.done, exact: true }).click()
 
-  // The tour holds (D-65): no tip, 预约确认 in view, the lock on — its link leads nowhere.
+  // The owner's words; under them the tour is over — no tip, nothing held away.
+  const end = page.getByRole('dialog', { name: words.end.title })
+  await expect(end).toBeVisible()
   await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
-  await expect.poll(() => away(page)).toEqual(['sidebar', 'header', 'chat'])
-  expect(await blurOn(page), 'no blur after the first steps').toBe(false)
+  await expect.poll(() => away(page)).toEqual([])
+  await settle(page)
+  await shot(page, `${prefix}-tour-end`)
+  await end.getByRole('button', { name: words.end.close, exact: true }).click()
+  await expect(end).toBeHidden()
+  // Focus on the page's heading: 完成, which opened it, is gone.
+  await expect(main.locator('h1')).toBeFocused()
+
+  // Free: the page's link leads where it says, and so does the sidebar.
   const url = page.url()
   await main.locator('[data-block-key="note"] a').first().click()
-  expect(page.url()).toBe(url)
+  await expect.poll(() => page.url()).not.toBe(url)
+  await page.locator(`[data-guide="sidebar-shop"] a[href="/m/profession.appointments"]`).click()
+  await expect(page).toHaveURL(/\/m\/profession\.appointments$/)
+  await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
   await settle(page)
-  await shot(page, `${prefix}-confirmations-hold`)
+  await shot(page, `${prefix}-free`)
 }
 
 test('onboarding — w1440-100: the first run, from / to 通知, shown once', async ({ browser }) => {
@@ -641,7 +658,8 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
     const primary = () => page.getByRole('button', { name: '下一步' }).evaluate((button) => getComputedStyle(button).backgroundColor)
     const stock = await primary()
-    await page.getByRole('radio', { name: '橙' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: '橙' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'orange')
     await expect.poll(primary).not.toBe(stock)
     await expect(page.locator('[data-guide-tip="brand-next"]')).toBeVisible()
@@ -656,12 +674,12 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await expect(page.getByText('第 3 步，共 5 步')).toBeVisible()
     await clean(page, 'step 1')
     // Each scripted answer types itself into the composer (D-48); she sends it.
-    // The tip explains the first 发送; on the three after it, it says only 点击继续.
+    // The tip explains the first 发送; on the three after it, it says only 点「发送」.
     for (const [index, answer] of answers.entries()) {
       await expect(page.getByRole('textbox', { name: '你的回答' })).toHaveValue(answer)
       const tip = page.locator(`[data-guide-tip="answer-${index + 1}"]`)
-      if (index > 0) await expect(tip).toHaveText('点击继续')
-      else await expect(tip).not.toHaveText('点击继续')
+      if (index > 0) await expect(tip).toHaveText('点「发送」')
+      else await expect(tip).not.toHaveText('点「发送」')
       await page.getByRole('button', { name: '发送', exact: true }).click()
     }
     await expect(page.getByText('我建议从四个功能开始：预约、顾客与宠物、商品与库存、排班。')).toBeVisible()
@@ -683,7 +701,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     // 添加功能: a demonstration — a bubble beside the dialog says so, and saving adds nothing.
     await page.getByRole('button', { name: '添加功能' }).click()
     const add = page.getByRole('dialog', { name: '添加功能' })
-    await expect(page.locator('[data-module-note]')).toHaveText('这里只是一个小展示：你填写的内容不会添加新的功能。')
+    await expect(page.locator('[data-module-note]')).toHaveText('这只是演示，填写的内容不会真的添加功能。')
     await add.getByRole('textbox', { name: '名称' }).fill('寄养')
     await add.getByRole('textbox', { name: '它要做什么' }).fill('记录寄养的狗和天数。')
     await shot(page, '2-modules-add')
@@ -727,6 +745,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       page,
       {
       proceed: '继续',
+      end: { done: '完成', title: '引导结束', close: '自由体验' },
       back: '返回上一步',
       settings: '功能设置',
       close: '关闭',
@@ -770,12 +789,16 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     await page.reload()
     await expect(page).toHaveURL(/\/m\/notifications$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // Nor the tour, nor its end (D-69).
+    await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   } finally {
     await context.close()
   }
 })
 
-// At 1440: at 1024 the English 返回上一步 (Back a step) covers 发送 on step 1 — a defect of D-57's corner, listed, not this flow's.
+// At 1440. (At 1024 the English 返回上一步, Back a step, used to cover 发送 on step 1; since D-57's amendment of
+// 2026-11-29 the bottom bar keeps the corner's width clear on both sides.)
 test('onboarding — w1440-100-dark-en: the tour over the shell in English and dark, with reduced motion (D-60)', async ({ browser }) => {
   test.setTimeout(300_000)
   const { context, page } = await openCell(browser, { width: 1440, theme: 'dark', locale: 'en' }, '/', { reducedMotion: true })
@@ -784,6 +807,8 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await page.locator(target).filter({ visible: true }).first().click()
   }
   try {
+    // The cell prefers dark (system and a stored `pa.theme`); the interface is held light all the same (D-72).
+    await expect(page.locator('html')).not.toHaveClass(/(^|\s)dark(\s|$)/)
     await recordTips(page)
     const welcome = page.getByRole('dialog', { name: 'Welcome to Personal Agent' })
     await welcome.getByRole('button', { name: 'Start' }).click()
@@ -792,7 +817,8 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await tipThen('welcome-work', '[data-guide="welcome-work"]')
     await tipThen('brand-upload', '[data-guide="brand-upload"]')
     await expect(page.locator('[data-guide-tip="brand-colour"]')).toBeVisible()
-    await page.getByRole('radio', { name: 'Blue' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: 'Blue' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'blue')
     await shot(page, '0-brand-step-dark-en')
     await tipThen('brand-next', '[data-guide="brand-next"]')
@@ -804,6 +830,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       page,
       {
       proceed: 'Continue',
+      end: { done: 'Done', title: 'Tour complete', close: 'Explore freely' },
       back: 'Back a step',
       settings: 'Feature settings',
       close: 'Close',
@@ -865,7 +892,8 @@ test('onboarding — w1440-100: a reload mid-tour picks the tour up on the page 
     await expect(page.locator('[data-brand-logo]')).toHaveCount(0)
     await tipThen('brand-upload', '[data-guide="brand-upload"]')
     await expect(tip('brand-colour')).toBeVisible()
-    await page.getByRole('radio', { name: '蓝' }).click()
+    // The colour's card: its radio is out of sight (D-66 as amended 2026-11-29).
+    await page.locator('[data-guide="brand-colour"] label').filter({ hasText: '蓝' }).click()
     await tipThen('brand-next', '[data-guide="brand-next"]')
     // The interview, two answers in: it starts over, and the tour at its first answer.
     await tipThen('answer-1', '[data-guide="send"] button[type="submit"]')

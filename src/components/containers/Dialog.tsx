@@ -39,6 +39,12 @@ export type DialogProps = OverlayControl & {
    */
   focus?: 'first' | 'dialog'
   /**
+   * Where focus goes on closing, when there is no trigger to return to — the
+   * control that opened it has left the page (the tour's 完成, D-69). Unset:
+   * the kit's default, back to the trigger.
+   */
+  returnFocus?: () => HTMLElement | null
+  /**
    * The shell's chat bar stays in view and in use while it is open (功能设置,
    * D-62; the shell's `useChatBarWindow` says whether there is a bar). The
    * dialog is then non-modal — the shell makes the rest of the page inert, so
@@ -88,6 +94,7 @@ export function Dialog({
   footer,
   size = 'default',
   focus = 'first',
+  returnFocus,
   besideChatBar = false,
   children,
   ...control
@@ -135,6 +142,7 @@ export function Dialog({
       <DialogContent
         ref={popup}
         initialFocus={focus === 'dialog' ? popup : true}
+        finalFocus={returnFocus ?? true}
         closeLabel={t('overlay.close')}
         className={cn(surfaceClass[size], sizeClass[size])}
         style={besideChatBar ? besideBar : undefined}

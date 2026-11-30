@@ -168,7 +168,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   in a floating panel as wide as `Page`'s `prose` measure, with slight padding
   of its own (`p-1`) — it is the composer's only frame. The row's room below
   (`pb-4`) matches the ⋯ button's, so the panel's bottom edge lines up with
-  the button's. There is no 继续
+  the button's. Its inline padding on both sides is the bottom end corner's
+  measured width (`--onboarding-fab-size`, `px-(--onboarding-fab-size)`;
+  D-57 as amended 2026-11-29): the centred panel narrows rather than run
+  under 返回上一步 and ⋯ — at 1024 px in English it is about 39rem, at 1440
+  px the full measure. There is no 继续
   under the conversation: the AI's closing summary carries 下一步 in its
   message (`renderAttachment`), once the summary is whole.
 - **The welcome step** (`WelcomeStep`, `/onboarding/welcome`, D-66): `Page`
@@ -188,18 +192,21 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   `border` (the kit's own drop-zone look) and 选择文件, which opens no file
   dialog and sets `brand.logo` (the prepared PAWS logo); then an `Item` with
   the logo, its file name and 已上传. 店铺颜色 — our `RadioGroup` with
-  `columns={3}`: `stock` and the eight palettes of
+  `columns={3}` and `indicator="check"` (D-66 as amended 2026-11-29, owner:
+  "选择颜色不需要显示单选按钮，只要显示选中态就好了"): no radio circle; the
+  chosen colour's card takes the kit's chosen look and a check mark at its
+  end. `stock` and the eight palettes of
   `src/tokens/generated/brands.ts`, each label a dot that carries its own
   palette (`data-brand={name}` on the dot, `bg-primary`). Picking one calls
   `setBrand`, which re-themes the whole app at once (`../TOKENS.md` § Brand
   palettes). The second: 预览, an `inert` `Card` — the logo (decorative
   there, `alt=""`), a row in `sidebar-accent`, a `Progress`, five bars in
-  `chart-1`…`chart-5`, a primary `Button`. Then 下一步 (to the interview)
-  and 上一步 (to the welcome step). The interview has 上一步 back here in a
-  first run; re-entry keeps 取消.
+  `chart-1`…`chart-5`, a primary `Button`. Then 下一步 (to the interview),
+  alone: no step draws a 上一步 of its own — the way back is the corner's
+  返回上一步 (D-57 as amended 2026-11-29). Re-entry's interview keeps 取消.
 - **The welcome** (`IntroDialog`, D-56; on the welcome step since D-66): a
   `Dialog` (`size: roomy`) over the welcome step at the start of a first run — not on re-entry from settings, not
-  under a forced state preview, and not again after she has closed it (上一步
+  under a forced state preview, and not again after she has closed it (返回上一步
   included; a reload shows it again). Four points as `Item`s with an icon:
   her role, the AI agent, the guided tour (only what it points to can be
   clicked; free to explore after), and that no AI is connected. It opens
@@ -221,9 +228,15 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   event and key on the page is stopped in the capture phase unless it falls
   on the step's target, on `[data-guide-free]` (返回上一步, the ⋯ button) or
   in an open menu (the ⋯ menu); Tab still moves focus and the page still
-  scrolls. A click on the target goes through and moves the tour on.
-  **返回上一步** (`GuideBack`): while the tour runs, frosted like the ⋯
-  button and beside it; one step back, which the screen plays again (it
+  scrolls. A press the lock stops still closes the open ⋯ menu (the menu
+  listens for it itself; see **The ⋯ button**). A click on the target goes through and moves the tour on.
+  **返回上一步** (`GuideBack`), frosted like the ⋯ button and beside it, is
+  onboarding's one way back on every step but the first (D-57 as amended
+  2026-11-29; owner: "这一步里有两个返回上一步，只保留右下角的返回上一步，其他onboarding流程也一样"):
+  the steps draw no 上一步 of their own. Outside the tour it goes to the
+  step before (`OnboardingLayout` hands it a `fallback`), keeping re-entry's
+  `?from=settings`; re-entry's interview, its first step, has none (取消
+  leads out). While the tour runs it goes one tour step back, which the screen plays again (it
   hands the guide how to put itself back: `onRewind`); from the first step,
   back to the welcome. A step back onto the other page waits until that
   page is on show (the provider's effect on the address delivers it, after
@@ -273,8 +286,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   described by the live region. **返回上一步** is not in the tip (D-71; it was
   返回 beside 继续, D-60): it stands at the end of the header's row, a ghost
   `Button` with `Undo2` in a frosted panel of its own beside the header's
-  (`src/shell/StepBack.tsx`, `ShellTour.back`), on every shell step, `hold`
-  included — outside every region a step holds away and what 功能设置's
+  (`src/shell/StepBack.tsx`, `ShellTour.back`), on every shell step to the
+  last (D-69) — outside every region a step holds away and what 功能设置's
   window makes inert, let through by the lock (`data-guide-free`), at `z-70`
   over the kit's overlays and the raised chat bar; a tip that holds no
   control lets the pointer through to it (`src/index.css`). One step back,
@@ -285,7 +298,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   (the live region says its words). 功能设置 is a `click` step: its tip holds
   words only, and a click on 功能设置 opens its window. In the window the tour goes
   on (D-63; **The tour in 功能设置** below); at its end a `hold` step: no tip,
-  the lock still on — since D-65 on 预约确认's page (`confirmations-hold`); the next part of the tour replaces that step. On the
+  the lock still on — on 预约确认's page since D-65, until D-69 ended the tour there instead (**The tour's end** below). On the
   steps whose tip is on the window's workflow canvas, the canvas still
   answers (D-60 as amended 2026-11-29, owner: "这个reactflow要支持点击拖动页面显示位置，
   下面的放大缩小适应画面也要都为真实功能"): the step's `open` names it — a
@@ -375,7 +388,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   part finishes while she is there). Words are drafts (`guide.topics.*`).
   Since D-65 the 预约 block replaces its hold.
 - **The 预约 block** (D-65; owner: "在话题引导完成后，要引导用户点击预约板块，点击后显示一个引导气泡解释预约板块的内容，点击完气泡上的继续后，引导用户点击明天有哪些预约？帮我给顾客发确认。…引导用户确认后，再引导用户点击设为长期，引导用户点击创建。然后此时自动跳到预约确认栏（不跳到工作流）。…这里也需要一个引导气泡来解释新增的模块。"):
-  after the topic page's summary, seven steps and a hold: **预约**
+  after the topic page's summary, seven steps (the hold that followed them is gone since D-69): **预约**
   (`appointments-nav`, the sidebar sharp; its link in 我的店); **the page**
   (`appointments-page`, `continue`, on 按美容师排的预约, `main` sharp): the
   week by groomer, the portraits, today tinted; **the suggestion**
@@ -391,9 +404,25 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   switch with it), so 返回 finds it shut or open as it was; 创建 lands on
   **预约确认's page** (`confirmations-page`, `continue`, `celebrate`:
   confetti, the block done; on 已发送的确认邮件, `main` sharp): the emails just
-  sent, each 待确认; then the hold (`confirmations-hold`). 返回 from the page
+  sent, each 待确认. 返回 from the page
   goes back to 预约 with the confirmation open and nothing created. Words
   are drafts (`guide.appointments.*`, `guide.confirmations.page`).
+- **The tour's end** (D-69; owner: "在引导的最后一步把继续按钮改成完成。点击完成后会跳出一个弹窗，放我对观看人的话……用户关掉弹窗后所有按钮都可以自由点击。"):
+  预约确认's page is the tour's last step (the hold after it is gone). Its
+  tip holds 返回 and, in place of 继续, **完成** (`guide.done`; whichever
+  step is last in `guideSteps` gets it — the same button, focused when the
+  tip appears, described by the live region). 完成 ends the tour at once —
+  no step, so no lock, nothing inert or blurred, no `ShellTour`, nothing
+  kept in `pa.tour` — and opens **`TourEndDialog`**: our `Dialog`, default
+  size, titled 引导结束 / Tour complete, its description the owner's words
+  to whoever is trying the prototype, word for word (`guide.end.body`;
+  English translated for meaning), one button **自由体验** / Explore freely (the title and the button confirmed by the owner, D-69).
+  Every way of closing it (the button, the kit's 关闭, Escape, a press on
+  the scrim) just closes it: she explores freely, focus on the page's
+  heading (`returnFocus`: 完成, which opened it, is gone). Whether it is open is
+  held in memory only, and a reload does not restart the shell's part of the
+  tour (D-66 (9)), so after a reload neither the tour nor the dialog comes
+  back. The `hold` kind stays in `GuideStep` for a later part; no step uses it.
 - **The first run's module set is fixed** (`ModuleSet` `demo`, D-58): on
   step 2 of a first run — not on re-entry, not in settings — 移除 is refused
   with a warning toast that says why (one at a time, `id`), and 添加功能
@@ -406,9 +435,15 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only when she tries them.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
-  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. At
-  1024 px it stays clear of the bottom panel (which is `prose` wide and
-  centred).
+  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 alone, the button
+  named 语言 (外观 left it by D-72: always light). The menu is
+  not modal (`modal={false}`; D-54 as amended 2026-11-29, owner:
+  "点击其他地方要能自动关掉fab弹窗，不要阻挡其他点击"): a press anywhere
+  outside closes it and still reaches what it landed on. The menu listens
+  for that press on the window in the capture phase itself, so it closes
+  during the tour too, where the lock stops the press before the kit's own
+  outside-press handling sees it (what the lock stops stays stopped). The
+  bottom bar keeps the corner's width clear (above).
 
 In the flow, under the top bar: **the AI's portrait slot**
 (`[data-agent-avatar-slot]`, `size-44`, centred, `aria-hidden`), then the
@@ -418,6 +453,7 @@ inside each `ItemGroup`), the five connected ones first, then 更多（12） —
 1024 px each card is about 19rem wide. The root keeps both bars' room as padding and as
 `scroll-padding` — measured, as `--onboarding-header-size` and
 `--onboarding-bar-size` on the root (`use-onboarding-bars.ts`, the shell's
-`use-bar-sizes.ts` again) — so the first and last content, a message brought
+`use-bar-sizes.ts` again; it also writes the bottom end corner's width as
+`--onboarding-fab-size`, the bottom bar's inline room) — so the first and last content, a message brought
 into view and a focused control are never under a bar. The layout scrolls the
 root to the top on a step change (`main` does not scroll here).

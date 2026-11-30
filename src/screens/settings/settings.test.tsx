@@ -55,7 +55,9 @@ describe('settings and settings.accounts (B-16)', () => {
     expect(main().getByRole('link', { name: /AI 行为模式/ })).toHaveTextContent('2 类任务已设置')
     expect(main().getByRole('link', { name: /职业功能/ })).toHaveTextContent('4 个功能')
     const display = within(screen.getByRole('region', { name: '显示' }))
-    expect(display.getByRole('group', { name: '外观' })).toBeInTheDocument()
+    // No theme choice (D-72): the interface is always light.
+    expect(display.queryByRole('group', { name: '外观' })).toBeNull()
+    expect(display.queryByRole('button', { name: /深色|跟随系统/ })).toBeNull()
     expect(display.getByRole('combobox', { name: '语言' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
 

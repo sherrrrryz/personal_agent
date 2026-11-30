@@ -63,6 +63,9 @@ platform/version it was observed.>
 | `axe` reports content outside landmarks while an icon button has the keyboard focus | [§5](#5-ui-kit) |
 | A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing | [§5](#5-ui-kit) |
 | During the guided tour a dialog cannot be closed by a press outside, and 返回上一步 behind it does nothing | [§5](#5-ui-kit) |
+| During the guided tour the ⋯ menu stays open after a press elsewhere on the page | [§5](#5-ui-kit) |
+| A visually hidden kit radio still leaves an empty 16 px room before its label | [§5](#5-ui-kit) |
+| A Playwright flow times out clicking a colour on the brand step: it waits for the radio to be visible | [§8](#8-tooling-and-the-shell) |
 | A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on | [§8](#8-tooling-and-the-shell) |
 | `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour | [§5](#5-ui-kit) |
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
@@ -280,6 +283,29 @@ handling sees it — so the dialog stays open and nothing at all happens. With
 the backdrop let through, a press outside closes the dialog as the kit
 intends, and the next press reaches 返回上一步. Seen with 添加功能's dialog
 during the tour (D-58), task 5.
+
+### During the guided tour the ⋯ menu stays open after a press elsewhere on the page
+
+**Rule:** a menu that must close on any press outside while the tour runs listens for `pointerdown` on the window in the capture phase itself (`AppearanceMenu`), and is not modal (`DropdownMenu` `modal={false}`).
+
+The tour's lock stops every press off its target in the capture phase on the
+window, with `stopPropagation` — so the kit menu's own outside-press
+handling, further down the event's path, never sees it, and the menu stays
+open (a modal menu's backdrop is stopped the same way). A second listener on
+the window itself still runs: `stopPropagation` does not stop listeners on
+the same target. The press stays stopped; only the menu closes. Seen with the
+⋯ menu on onboarding (D-54 as amended 2026-11-29), task 5.
+
+### A visually hidden kit radio still leaves an empty 16 px room before its label
+
+**Rule:** hide a kit control by wrapping it in a `sr-only` element of ours (`RadioGroup` `indicator: check`), not by passing `sr-only` to the kit part.
+
+`cn` does not treat `sr-only` as conflicting with the kit item's `relative`,
+`size-4` and `border`, and in the built CSS those come after it, so they win:
+the radio stays in the row's flex flow, 16 × 16, hidden only by its clip, and
+the row starts with a blank box and a gap. The unit tests see the class, not
+the layout. Seen on the brand step's colours (D-66 as amended 2026-11-29),
+caught by the independent review, task 5.
 
 ### A button inside a tooltip is a blank white box, its label gone
 
@@ -506,6 +532,18 @@ forwards to the label's control. Both fall inside the target (the colour
 group of the brand step, D-66), so the lock let both through, and each moved
 the tour on: the step after (下一步) was skipped, with its tip never drawn.
 Seen on the brand step, task 5 (D-66).
+
+### A Playwright flow times out clicking a colour on the brand step: it waits for the radio to be visible
+
+**Rule:** where a `RadioGroup` has `indicator: check`, a flow clicks the option's row (its `label`), as a person does, not `getByRole('radio')`.
+
+With `indicator: check` the kit's radio sits in an `sr-only` wrapper — a
+clipped 1 px box — so Playwright's actionability check never finds it visible and the click
+waits out its timeout. jsdom has no layout, so the unit tests click the radio
+without complaint and do not show it. The row's label forwards the click to
+its radio; the tour counts it once (§8, the tour skipping a step when she
+clicks an option's text). Seen in `e2e/flows/onboarding.spec.ts` and `ia-walk.spec.ts`
+(D-66 as amended 2026-11-29), task 5.
 
 ### 返回上一步 to a step on another page crashes the page being left, or the arriving page is not put back
 

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { Progress, ProgressLabel } from '@/components/feedback'
 import { useT } from '@/i18n'
@@ -7,7 +7,7 @@ import { shellPanelClass } from '@/shell/panel'
 
 import { AppearanceMenu } from './AppearanceMenu'
 import { GuideBack } from './Guide'
-import { OnboardingBarContext, OnboardingContext, onboardingSteps, type OnboardingProgress } from './paths'
+import { OnboardingBarContext, OnboardingContext, onboardingPaths, onboardingSteps, useReentry, type OnboardingProgress } from './paths'
 import { useOnboardingBars } from './use-onboarding-bars'
 
 /**
@@ -25,7 +25,11 @@ import { useOnboardingBars } from './use-onboarding-bars'
  * - a bottom bar floating over the page's end, which the interview fills with
  *   its composer (`useOnboardingBar`);
  * - language and appearance in a floating ⋯ button at the bottom end corner
- *   (`AppearanceMenu`), and beside it 返回上一步 while the guided tour runs;
+ *   (`AppearanceMenu`), and beside it 返回上一步 — the one way back on every
+ *   step but the first (D-57 as amended 2026-11-29; the steps draw no 上一步
+ *   of their own): one step of the tour while it runs, else the step before.
+ *   Re-entry from settings (D-36) starts at the interview, where 取消 is the
+ *   way out, so there it has none;
  * - the guided tour (D-57) is held above, in `RootLayout` (`GuideProvider`,
  *   D-60), so it goes on onto the shell after 完成; its tip, and the lock that
  *   leaves only what it points to clickable.
@@ -33,7 +37,7 @@ import { useOnboardingBars } from './use-onboarding-bars'
  * The page keeps the room of both bars as padding and as `scroll-padding`
  * (`useOnboardingBars` measures them), so its first and last content and a
  * focused control are never under a bar. The interview's progress is held
- * here, so 上一步 from step 2 finds the conversation as she left it.
+ * here, so going back from step 2 finds the conversation as she left it.
  */
 export function OnboardingLayout() {
   const t = useT('onboarding')
@@ -49,8 +53,16 @@ export function OnboardingLayout() {
   const [bar, setBar] = useState<HTMLElement | null>(null)
   const page = useOnboardingBars()
 
-  const step = Math.max(1, onboardingSteps.findIndex((path) => path === pathname) + 1)
+  const at = onboardingSteps.findIndex((path) => path === pathname)
+  const step = Math.max(1, at + 1)
   const total = onboardingSteps.length
+
+  // The step before, outside the tour (D-57 as amended 2026-11-29): none on the first step, nor on the
+  // interview opened from settings (its 取消 leads out).
+  const navigate = useNavigate()
+  const { reentry, to } = useReentry()
+  const before = at > 0 && !(reentry && pathname === onboardingPaths.profession) ? onboardingSteps[at - 1] : null
+  const previous = before ? () => navigate(to(before)) : null
 
   // A new step starts at its top: this page, not `main`, is what scrolls here (jsdom has no `scrollTo`).
   useLayoutEffect(() => {
@@ -87,15 +99,21 @@ export function OnboardingLayout() {
           {/*
             The bottom bar: a step's composer comes in through a portal; empty, it takes no room. Its
             room below matches the ⋯ button's (the corner's `p-4`), so the panel's bottom edge lines up
-            with the button's (D-54).
+            with the button's (D-54). On both sides it keeps the corner's measured width clear (always
+            more than the `px-2` it had, the ⋯ button being there), so the centred composer narrows instead of running under 返回上一步 and ⋯ (D-57
+            as amended 2026-11-29).
           */}
-          <div ref={setBar} className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-2 pt-2 pb-4 empty:hidden" data-onboarding-bar="" />
+          <div
+            ref={setBar}
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-(--onboarding-fab-size) pt-2 pb-4 empty:hidden"
+            data-onboarding-bar=""
+          />
           {/*
-            The bottom end corner: 返回上一步 while the tour runs (D-57), then the ⋯ button (D-54), their
+            The bottom end corner: 返回上一步 (D-57), then the ⋯ button (D-54), their
             bottom edges on the composer's. A transparent row with room around them; the room lets clicks through.
           */}
           <div className="pointer-events-none fixed end-0 bottom-0 z-20 flex items-end gap-2 p-4" data-onboarding-fab="">
-            <GuideBack />
+            <GuideBack fallback={previous} />
             <AppearanceMenu />
           </div>
         </div>

@@ -194,16 +194,13 @@ export function ProfessionStep() {
       description={t('profession.description')}
       width="prose"
       actions={
+        // Re-entry leads out by 取消; a first run goes back to the brand step by the corner's 返回上一步
+        // (D-57 as amended 2026-11-29), the step's one way back.
         reentry ? (
           <Button variant="secondary" onClick={() => navigate(settingsPaths.profession)}>
             {t('action.cancel')}
           </Button>
-        ) : (
-          // A first run came from the brand step (D-66): 上一步 goes back there.
-          <Button variant="secondary" onClick={() => navigate(onboardingPaths.brand)}>
-            {t('action.back')}
-          </Button>
-        )
+        ) : undefined
       }
     >
       {/* The page scrolls here, not the list: its own following is off, the step brings the end into view (above). */}

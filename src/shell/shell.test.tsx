@@ -390,7 +390,7 @@ describe('the sidebar (R-06)', () => {
     const parent = within(profession).getByRole('link', { name: '预约' }).closest('li') as HTMLElement
     expect(within(parent).getByRole('link', { name: '服务时长' })).toHaveAttribute('href', `/m/${duration}`)
     expect(within(nav()).getByRole('link', { name: '设置' })).toHaveAttribute('href', '/settings')
-    // No preferences menu (D-50): appearance and language live in 设置 alone.
+    // No preferences menu (D-50): the language lives in 设置 alone (no appearance choice at all, D-72).
     expect(within(nav()).queryByRole('button', { name: '偏好设置' })).toBeNull()
   })
 
