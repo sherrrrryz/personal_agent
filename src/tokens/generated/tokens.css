@@ -28,6 +28,20 @@
   --primitive-color-bright-red-700: oklch(0.59 0.17 22);
   --primitive-color-bright-red-800: oklch(0.46 0.13 22);
   --primitive-color-bright-red-900: oklch(0.32 0.1 22);
+  --primitive-color-bright-red-950: oklch(0.26 0.045 22);
+  --primitive-color-tint-red-0: oklch(0.995 0.002 22);
+  --primitive-color-tint-red-50: oklch(0.985 0.007 22);
+  --primitive-color-tint-red-100: oklch(0.968 0.014 22);
+  --primitive-color-tint-red-200: oklch(0.922 0.024 22);
+  --primitive-color-tint-red-400: oklch(0.708 0.03 22);
+  --primitive-color-tint-red-500: oklch(0.556 0.03 22);
+  --primitive-color-tint-red-800: oklch(0.269 0.02 22);
+  --primitive-color-tint-red-900: oklch(0.205 0.018 22);
+  --primitive-color-tint-red-950: oklch(0.145 0.014 22);
+  --primitive-color-tint-red-0-70: oklch(0.995 0.002 22 / 0.7);
+  --primitive-color-tint-red-900-70: oklch(0.205 0.018 22 / 0.7);
+  --primitive-color-tint-red-0-06: oklch(0.995 0.002 22 / 0.06);
+  --primitive-color-tint-red-900-05: oklch(0.205 0.018 22 / 0.05);
   --primitive-color-bright-orange-100: oklch(0.945 0.031 55);
   --primitive-color-bright-orange-300: oklch(0.885 0.068 55);
   --primitive-color-bright-orange-400: oklch(0.82 0.113 55);
@@ -36,6 +50,20 @@
   --primitive-color-bright-orange-700: oklch(0.59 0.14 55);
   --primitive-color-bright-orange-800: oklch(0.46 0.11 55);
   --primitive-color-bright-orange-900: oklch(0.32 0.076 55);
+  --primitive-color-bright-orange-950: oklch(0.26 0.045 55);
+  --primitive-color-tint-orange-0: oklch(0.995 0.003 55);
+  --primitive-color-tint-orange-50: oklch(0.985 0.008 55);
+  --primitive-color-tint-orange-100: oklch(0.968 0.017 55);
+  --primitive-color-tint-orange-200: oklch(0.922 0.024 55);
+  --primitive-color-tint-orange-400: oklch(0.708 0.03 55);
+  --primitive-color-tint-orange-500: oklch(0.556 0.03 55);
+  --primitive-color-tint-orange-800: oklch(0.269 0.02 55);
+  --primitive-color-tint-orange-900: oklch(0.205 0.018 55);
+  --primitive-color-tint-orange-950: oklch(0.145 0.014 55);
+  --primitive-color-tint-orange-0-70: oklch(0.995 0.003 55 / 0.7);
+  --primitive-color-tint-orange-900-70: oklch(0.205 0.018 55 / 0.7);
+  --primitive-color-tint-orange-0-06: oklch(0.995 0.003 55 / 0.06);
+  --primitive-color-tint-orange-900-05: oklch(0.205 0.018 55 / 0.05);
   --primitive-color-bright-yellow-100: oklch(0.965 0.043 92);
   --primitive-color-bright-yellow-300: oklch(0.925 0.09 92);
   --primitive-color-bright-yellow-400: oklch(0.86 0.16 92);
@@ -44,6 +72,20 @@
   --primitive-color-bright-yellow-700: oklch(0.67 0.139 70);
   --primitive-color-bright-yellow-800: oklch(0.5 0.105 65);
   --primitive-color-bright-yellow-900: oklch(0.34 0.074 65);
+  --primitive-color-bright-yellow-950: oklch(0.26 0.045 85);
+  --primitive-color-tint-yellow-0: oklch(0.995 0.006 92);
+  --primitive-color-tint-yellow-50: oklch(0.985 0.012 92);
+  --primitive-color-tint-yellow-100: oklch(0.968 0.02 92);
+  --primitive-color-tint-yellow-200: oklch(0.922 0.024 92);
+  --primitive-color-tint-yellow-400: oklch(0.708 0.03 92);
+  --primitive-color-tint-yellow-500: oklch(0.556 0.03 92);
+  --primitive-color-tint-yellow-800: oklch(0.269 0.02 92);
+  --primitive-color-tint-yellow-900: oklch(0.205 0.018 92);
+  --primitive-color-tint-yellow-950: oklch(0.145 0.014 92);
+  --primitive-color-tint-yellow-0-70: oklch(0.995 0.006 92 / 0.7);
+  --primitive-color-tint-yellow-900-70: oklch(0.205 0.018 92 / 0.7);
+  --primitive-color-tint-yellow-0-06: oklch(0.995 0.006 92 / 0.06);
+  --primitive-color-tint-yellow-900-05: oklch(0.205 0.018 92 / 0.05);
   --primitive-color-bright-green-100: oklch(0.945 0.05 150);
   --primitive-color-bright-green-300: oklch(0.885 0.1 150);
   --primitive-color-bright-green-400: oklch(0.82 0.15 150);
@@ -52,6 +94,20 @@
   --primitive-color-bright-green-700: oklch(0.59 0.156 150);
   --primitive-color-bright-green-800: oklch(0.46 0.122 150);
   --primitive-color-bright-green-900: oklch(0.32 0.085 150);
+  --primitive-color-bright-green-950: oklch(0.26 0.045 150);
+  --primitive-color-tint-green-0: oklch(0.995 0.006 150);
+  --primitive-color-tint-green-50: oklch(0.985 0.012 150);
+  --primitive-color-tint-green-100: oklch(0.968 0.02 150);
+  --primitive-color-tint-green-200: oklch(0.922 0.024 150);
+  --primitive-color-tint-green-400: oklch(0.708 0.03 150);
+  --primitive-color-tint-green-500: oklch(0.556 0.03 150);
+  --primitive-color-tint-green-800: oklch(0.269 0.02 150);
+  --primitive-color-tint-green-900: oklch(0.205 0.018 150);
+  --primitive-color-tint-green-950: oklch(0.145 0.014 150);
+  --primitive-color-tint-green-0-70: oklch(0.995 0.006 150 / 0.7);
+  --primitive-color-tint-green-900-70: oklch(0.205 0.018 150 / 0.7);
+  --primitive-color-tint-green-0-06: oklch(0.995 0.006 150 / 0.06);
+  --primitive-color-tint-green-900-05: oklch(0.205 0.018 150 / 0.05);
   --primitive-color-bright-cyan-100: oklch(0.945 0.05 205);
   --primitive-color-bright-cyan-300: oklch(0.885 0.1 205);
   --primitive-color-bright-cyan-400: oklch(0.82 0.134 205);
@@ -60,6 +116,20 @@
   --primitive-color-bright-cyan-700: oklch(0.59 0.097 205);
   --primitive-color-bright-cyan-800: oklch(0.46 0.075 205);
   --primitive-color-bright-cyan-900: oklch(0.32 0.053 205);
+  --primitive-color-bright-cyan-950: oklch(0.26 0.043 205);
+  --primitive-color-tint-cyan-0: oklch(0.995 0.005 205);
+  --primitive-color-tint-cyan-50: oklch(0.985 0.012 205);
+  --primitive-color-tint-cyan-100: oklch(0.968 0.02 205);
+  --primitive-color-tint-cyan-200: oklch(0.922 0.024 205);
+  --primitive-color-tint-cyan-400: oklch(0.708 0.03 205);
+  --primitive-color-tint-cyan-500: oklch(0.556 0.03 205);
+  --primitive-color-tint-cyan-800: oklch(0.269 0.02 205);
+  --primitive-color-tint-cyan-900: oklch(0.205 0.018 205);
+  --primitive-color-tint-cyan-950: oklch(0.145 0.014 205);
+  --primitive-color-tint-cyan-0-70: oklch(0.995 0.005 205 / 0.7);
+  --primitive-color-tint-cyan-900-70: oklch(0.205 0.018 205 / 0.7);
+  --primitive-color-tint-cyan-0-06: oklch(0.995 0.005 205 / 0.06);
+  --primitive-color-tint-cyan-900-05: oklch(0.205 0.018 205 / 0.05);
   --primitive-color-bright-blue-100: oklch(0.945 0.027 245);
   --primitive-color-bright-blue-300: oklch(0.885 0.058 245);
   --primitive-color-bright-blue-400: oklch(0.82 0.093 245);
@@ -68,6 +138,20 @@
   --primitive-color-bright-blue-700: oklch(0.59 0.143 245);
   --primitive-color-bright-blue-800: oklch(0.46 0.111 245);
   --primitive-color-bright-blue-900: oklch(0.32 0.078 245);
+  --primitive-color-bright-blue-950: oklch(0.26 0.045 245);
+  --primitive-color-tint-blue-0: oklch(0.995 0.002 245);
+  --primitive-color-tint-blue-50: oklch(0.985 0.007 245);
+  --primitive-color-tint-blue-100: oklch(0.968 0.015 245);
+  --primitive-color-tint-blue-200: oklch(0.922 0.024 245);
+  --primitive-color-tint-blue-400: oklch(0.708 0.03 245);
+  --primitive-color-tint-blue-500: oklch(0.556 0.03 245);
+  --primitive-color-tint-blue-800: oklch(0.269 0.02 245);
+  --primitive-color-tint-blue-900: oklch(0.205 0.018 245);
+  --primitive-color-tint-blue-950: oklch(0.145 0.014 245);
+  --primitive-color-tint-blue-0-70: oklch(0.995 0.002 245 / 0.7);
+  --primitive-color-tint-blue-900-70: oklch(0.205 0.018 245 / 0.7);
+  --primitive-color-tint-blue-0-06: oklch(0.995 0.002 245 / 0.06);
+  --primitive-color-tint-blue-900-05: oklch(0.205 0.018 245 / 0.05);
   --primitive-color-bright-purple-100: oklch(0.945 0.03 300);
   --primitive-color-bright-purple-300: oklch(0.885 0.063 300);
   --primitive-color-bright-purple-400: oklch(0.82 0.102 300);
@@ -76,6 +160,20 @@
   --primitive-color-bright-purple-700: oklch(0.59 0.17 300);
   --primitive-color-bright-purple-800: oklch(0.46 0.13 300);
   --primitive-color-bright-purple-900: oklch(0.32 0.1 300);
+  --primitive-color-bright-purple-950: oklch(0.26 0.045 300);
+  --primitive-color-tint-purple-0: oklch(0.995 0.002 300);
+  --primitive-color-tint-purple-50: oklch(0.985 0.007 300);
+  --primitive-color-tint-purple-100: oklch(0.968 0.016 300);
+  --primitive-color-tint-purple-200: oklch(0.922 0.024 300);
+  --primitive-color-tint-purple-400: oklch(0.708 0.03 300);
+  --primitive-color-tint-purple-500: oklch(0.556 0.03 300);
+  --primitive-color-tint-purple-800: oklch(0.269 0.02 300);
+  --primitive-color-tint-purple-900: oklch(0.205 0.018 300);
+  --primitive-color-tint-purple-950: oklch(0.145 0.014 300);
+  --primitive-color-tint-purple-0-70: oklch(0.995 0.002 300 / 0.7);
+  --primitive-color-tint-purple-900-70: oklch(0.205 0.018 300 / 0.7);
+  --primitive-color-tint-purple-0-06: oklch(0.995 0.002 300 / 0.06);
+  --primitive-color-tint-purple-900-05: oklch(0.205 0.018 300 / 0.05);
   --primitive-color-bright-pink-100: oklch(0.945 0.03 355);
   --primitive-color-bright-pink-300: oklch(0.885 0.066 355);
   --primitive-color-bright-pink-400: oklch(0.82 0.11 355);
@@ -84,6 +182,20 @@
   --primitive-color-bright-pink-700: oklch(0.59 0.17 355);
   --primitive-color-bright-pink-800: oklch(0.46 0.13 355);
   --primitive-color-bright-pink-900: oklch(0.32 0.1 355);
+  --primitive-color-bright-pink-950: oklch(0.26 0.045 355);
+  --primitive-color-tint-pink-0: oklch(0.995 0.002 355);
+  --primitive-color-tint-pink-50: oklch(0.985 0.007 355);
+  --primitive-color-tint-pink-100: oklch(0.968 0.016 355);
+  --primitive-color-tint-pink-200: oklch(0.922 0.024 355);
+  --primitive-color-tint-pink-400: oklch(0.708 0.03 355);
+  --primitive-color-tint-pink-500: oklch(0.556 0.03 355);
+  --primitive-color-tint-pink-800: oklch(0.269 0.02 355);
+  --primitive-color-tint-pink-900: oklch(0.205 0.018 355);
+  --primitive-color-tint-pink-950: oklch(0.145 0.014 355);
+  --primitive-color-tint-pink-0-70: oklch(0.995 0.002 355 / 0.7);
+  --primitive-color-tint-pink-900-70: oklch(0.205 0.018 355 / 0.7);
+  --primitive-color-tint-pink-0-06: oklch(0.995 0.002 355 / 0.06);
+  --primitive-color-tint-pink-900-05: oklch(0.205 0.018 355 / 0.05);
   --primitive-color-white-alpha-10: oklch(1 0 0 / 0.1);
   --primitive-color-white-alpha-15: oklch(1 0 0 / 0.15);
   --primitive-color-warm-alpha-0-70: oklch(0.995 0.004 85 / 0.7);
@@ -248,6 +360,30 @@
   --sidebar-accent: var(--primitive-color-warm-100);
   --sidebar-accent-foreground: var(--primitive-color-warm-900);
   --sidebar-ring: var(--primitive-color-warm-400);
+  --background: var(--primitive-color-warm-0);
+  --foreground: var(--primitive-color-warm-950);
+  --card: var(--primitive-color-warm-0);
+  --card-foreground: var(--primitive-color-warm-950);
+  --popover: var(--primitive-color-warm-0);
+  --popover-foreground: var(--primitive-color-warm-950);
+  --secondary: var(--primitive-color-warm-100);
+  --secondary-foreground: var(--primitive-color-warm-900);
+  --muted: var(--primitive-color-warm-100);
+  --muted-foreground: var(--primitive-color-warm-500);
+  --accent: var(--primitive-color-warm-100);
+  --accent-foreground: var(--primitive-color-warm-900);
+  --border: var(--primitive-color-warm-200);
+  --input: var(--primitive-color-warm-200);
+  --sidebar: var(--primitive-color-warm-50);
+  --sidebar-foreground: var(--primitive-color-warm-950);
+  --sidebar-border: var(--primitive-color-warm-200);
+  --canvas: var(--primitive-color-warm-100);
+  --backdrop-from: var(--primitive-color-peach-50);
+  --backdrop-via: var(--primitive-color-warm-50);
+  --backdrop-to: var(--primitive-color-lilac-50);
+  --texture-paws: var(--primitive-color-warm-alpha-900-05);
+  --surface-frosted: var(--primitive-color-warm-alpha-0-70);
+  --today: var(--primitive-color-yellow-50);
 }
 
 .dark[data-brand="stock"],
@@ -265,6 +401,30 @@
   --sidebar-accent: var(--primitive-color-warm-800);
   --sidebar-accent-foreground: var(--primitive-color-warm-50);
   --sidebar-ring: var(--primitive-color-warm-500);
+  --background: var(--primitive-color-warm-950);
+  --foreground: var(--primitive-color-warm-50);
+  --card: var(--primitive-color-warm-900);
+  --card-foreground: var(--primitive-color-warm-50);
+  --popover: var(--primitive-color-warm-900);
+  --popover-foreground: var(--primitive-color-warm-50);
+  --secondary: var(--primitive-color-warm-800);
+  --secondary-foreground: var(--primitive-color-warm-50);
+  --muted: var(--primitive-color-warm-800);
+  --muted-foreground: var(--primitive-color-warm-400);
+  --accent: var(--primitive-color-warm-800);
+  --accent-foreground: var(--primitive-color-warm-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-warm-900);
+  --sidebar-foreground: var(--primitive-color-warm-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-warm-950);
+  --backdrop-from: var(--primitive-color-peach-950);
+  --backdrop-via: var(--primitive-color-warm-950);
+  --backdrop-to: var(--primitive-color-lilac-950);
+  --texture-paws: var(--primitive-color-warm-alpha-0-06);
+  --surface-frosted: var(--primitive-color-warm-alpha-900-70);
+  --today: var(--primitive-color-yellow-950);
 }
 
 [data-brand="red"] {
@@ -281,6 +441,30 @@
   --sidebar-accent: var(--primitive-color-bright-red-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-red-800);
   --sidebar-ring: var(--primitive-color-bright-red-600);
+  --background: var(--primitive-color-tint-red-0);
+  --foreground: var(--primitive-color-tint-red-950);
+  --card: var(--primitive-color-tint-red-0);
+  --card-foreground: var(--primitive-color-tint-red-950);
+  --popover: var(--primitive-color-tint-red-0);
+  --popover-foreground: var(--primitive-color-tint-red-950);
+  --secondary: var(--primitive-color-tint-red-100);
+  --secondary-foreground: var(--primitive-color-tint-red-900);
+  --muted: var(--primitive-color-tint-red-100);
+  --muted-foreground: var(--primitive-color-tint-red-500);
+  --accent: var(--primitive-color-tint-red-100);
+  --accent-foreground: var(--primitive-color-tint-red-900);
+  --border: var(--primitive-color-tint-red-200);
+  --input: var(--primitive-color-tint-red-200);
+  --sidebar: var(--primitive-color-tint-red-50);
+  --sidebar-foreground: var(--primitive-color-tint-red-950);
+  --sidebar-border: var(--primitive-color-tint-red-200);
+  --canvas: var(--primitive-color-tint-red-100);
+  --backdrop-from: var(--primitive-color-tint-red-100);
+  --backdrop-via: var(--primitive-color-tint-red-50);
+  --backdrop-to: var(--primitive-color-bright-red-100);
+  --texture-paws: var(--primitive-color-tint-red-900-05);
+  --surface-frosted: var(--primitive-color-tint-red-0-70);
+  --today: var(--primitive-color-bright-red-100);
 }
 
 .dark[data-brand="red"],
@@ -298,6 +482,30 @@
   --sidebar-accent: var(--primitive-color-bright-red-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-red-100);
   --sidebar-ring: var(--primitive-color-bright-red-600);
+  --background: var(--primitive-color-tint-red-950);
+  --foreground: var(--primitive-color-tint-red-50);
+  --card: var(--primitive-color-tint-red-900);
+  --card-foreground: var(--primitive-color-tint-red-50);
+  --popover: var(--primitive-color-tint-red-900);
+  --popover-foreground: var(--primitive-color-tint-red-50);
+  --secondary: var(--primitive-color-tint-red-800);
+  --secondary-foreground: var(--primitive-color-tint-red-50);
+  --muted: var(--primitive-color-tint-red-800);
+  --muted-foreground: var(--primitive-color-tint-red-400);
+  --accent: var(--primitive-color-tint-red-800);
+  --accent-foreground: var(--primitive-color-tint-red-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-red-900);
+  --sidebar-foreground: var(--primitive-color-tint-red-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-red-950);
+  --backdrop-from: var(--primitive-color-tint-red-900);
+  --backdrop-via: var(--primitive-color-tint-red-950);
+  --backdrop-to: var(--primitive-color-tint-red-900);
+  --texture-paws: var(--primitive-color-tint-red-0-06);
+  --surface-frosted: var(--primitive-color-tint-red-900-70);
+  --today: var(--primitive-color-bright-red-950);
 }
 
 [data-brand="orange"] {
@@ -314,6 +522,30 @@
   --sidebar-accent: var(--primitive-color-bright-orange-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-orange-800);
   --sidebar-ring: var(--primitive-color-bright-orange-600);
+  --background: var(--primitive-color-tint-orange-0);
+  --foreground: var(--primitive-color-tint-orange-950);
+  --card: var(--primitive-color-tint-orange-0);
+  --card-foreground: var(--primitive-color-tint-orange-950);
+  --popover: var(--primitive-color-tint-orange-0);
+  --popover-foreground: var(--primitive-color-tint-orange-950);
+  --secondary: var(--primitive-color-tint-orange-100);
+  --secondary-foreground: var(--primitive-color-tint-orange-900);
+  --muted: var(--primitive-color-tint-orange-100);
+  --muted-foreground: var(--primitive-color-tint-orange-500);
+  --accent: var(--primitive-color-tint-orange-100);
+  --accent-foreground: var(--primitive-color-tint-orange-900);
+  --border: var(--primitive-color-tint-orange-200);
+  --input: var(--primitive-color-tint-orange-200);
+  --sidebar: var(--primitive-color-tint-orange-50);
+  --sidebar-foreground: var(--primitive-color-tint-orange-950);
+  --sidebar-border: var(--primitive-color-tint-orange-200);
+  --canvas: var(--primitive-color-tint-orange-100);
+  --backdrop-from: var(--primitive-color-tint-orange-100);
+  --backdrop-via: var(--primitive-color-tint-orange-50);
+  --backdrop-to: var(--primitive-color-bright-orange-100);
+  --texture-paws: var(--primitive-color-tint-orange-900-05);
+  --surface-frosted: var(--primitive-color-tint-orange-0-70);
+  --today: var(--primitive-color-bright-orange-100);
 }
 
 .dark[data-brand="orange"],
@@ -331,6 +563,30 @@
   --sidebar-accent: var(--primitive-color-bright-orange-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-orange-100);
   --sidebar-ring: var(--primitive-color-bright-orange-600);
+  --background: var(--primitive-color-tint-orange-950);
+  --foreground: var(--primitive-color-tint-orange-50);
+  --card: var(--primitive-color-tint-orange-900);
+  --card-foreground: var(--primitive-color-tint-orange-50);
+  --popover: var(--primitive-color-tint-orange-900);
+  --popover-foreground: var(--primitive-color-tint-orange-50);
+  --secondary: var(--primitive-color-tint-orange-800);
+  --secondary-foreground: var(--primitive-color-tint-orange-50);
+  --muted: var(--primitive-color-tint-orange-800);
+  --muted-foreground: var(--primitive-color-tint-orange-400);
+  --accent: var(--primitive-color-tint-orange-800);
+  --accent-foreground: var(--primitive-color-tint-orange-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-orange-900);
+  --sidebar-foreground: var(--primitive-color-tint-orange-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-orange-950);
+  --backdrop-from: var(--primitive-color-tint-orange-900);
+  --backdrop-via: var(--primitive-color-tint-orange-950);
+  --backdrop-to: var(--primitive-color-tint-orange-900);
+  --texture-paws: var(--primitive-color-tint-orange-0-06);
+  --surface-frosted: var(--primitive-color-tint-orange-900-70);
+  --today: var(--primitive-color-bright-orange-950);
 }
 
 [data-brand="yellow"] {
@@ -347,6 +603,30 @@
   --sidebar-accent: var(--primitive-color-bright-yellow-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-yellow-800);
   --sidebar-ring: var(--primitive-color-bright-yellow-700);
+  --background: var(--primitive-color-tint-yellow-0);
+  --foreground: var(--primitive-color-tint-yellow-950);
+  --card: var(--primitive-color-tint-yellow-0);
+  --card-foreground: var(--primitive-color-tint-yellow-950);
+  --popover: var(--primitive-color-tint-yellow-0);
+  --popover-foreground: var(--primitive-color-tint-yellow-950);
+  --secondary: var(--primitive-color-tint-yellow-100);
+  --secondary-foreground: var(--primitive-color-tint-yellow-900);
+  --muted: var(--primitive-color-tint-yellow-100);
+  --muted-foreground: var(--primitive-color-tint-yellow-500);
+  --accent: var(--primitive-color-tint-yellow-100);
+  --accent-foreground: var(--primitive-color-tint-yellow-900);
+  --border: var(--primitive-color-tint-yellow-200);
+  --input: var(--primitive-color-tint-yellow-200);
+  --sidebar: var(--primitive-color-tint-yellow-50);
+  --sidebar-foreground: var(--primitive-color-tint-yellow-950);
+  --sidebar-border: var(--primitive-color-tint-yellow-200);
+  --canvas: var(--primitive-color-tint-yellow-100);
+  --backdrop-from: var(--primitive-color-tint-yellow-100);
+  --backdrop-via: var(--primitive-color-tint-yellow-50);
+  --backdrop-to: var(--primitive-color-bright-yellow-100);
+  --texture-paws: var(--primitive-color-tint-yellow-900-05);
+  --surface-frosted: var(--primitive-color-tint-yellow-0-70);
+  --today: var(--primitive-color-bright-yellow-100);
 }
 
 .dark[data-brand="yellow"],
@@ -364,6 +644,30 @@
   --sidebar-accent: var(--primitive-color-bright-yellow-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-yellow-100);
   --sidebar-ring: var(--primitive-color-bright-yellow-700);
+  --background: var(--primitive-color-tint-yellow-950);
+  --foreground: var(--primitive-color-tint-yellow-50);
+  --card: var(--primitive-color-tint-yellow-900);
+  --card-foreground: var(--primitive-color-tint-yellow-50);
+  --popover: var(--primitive-color-tint-yellow-900);
+  --popover-foreground: var(--primitive-color-tint-yellow-50);
+  --secondary: var(--primitive-color-tint-yellow-800);
+  --secondary-foreground: var(--primitive-color-tint-yellow-50);
+  --muted: var(--primitive-color-tint-yellow-800);
+  --muted-foreground: var(--primitive-color-tint-yellow-400);
+  --accent: var(--primitive-color-tint-yellow-800);
+  --accent-foreground: var(--primitive-color-tint-yellow-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-yellow-900);
+  --sidebar-foreground: var(--primitive-color-tint-yellow-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-yellow-950);
+  --backdrop-from: var(--primitive-color-tint-yellow-900);
+  --backdrop-via: var(--primitive-color-tint-yellow-950);
+  --backdrop-to: var(--primitive-color-tint-yellow-900);
+  --texture-paws: var(--primitive-color-tint-yellow-0-06);
+  --surface-frosted: var(--primitive-color-tint-yellow-900-70);
+  --today: var(--primitive-color-bright-yellow-950);
 }
 
 [data-brand="green"] {
@@ -380,6 +684,30 @@
   --sidebar-accent: var(--primitive-color-bright-green-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-green-800);
   --sidebar-ring: var(--primitive-color-bright-green-600);
+  --background: var(--primitive-color-tint-green-0);
+  --foreground: var(--primitive-color-tint-green-950);
+  --card: var(--primitive-color-tint-green-0);
+  --card-foreground: var(--primitive-color-tint-green-950);
+  --popover: var(--primitive-color-tint-green-0);
+  --popover-foreground: var(--primitive-color-tint-green-950);
+  --secondary: var(--primitive-color-tint-green-100);
+  --secondary-foreground: var(--primitive-color-tint-green-900);
+  --muted: var(--primitive-color-tint-green-100);
+  --muted-foreground: var(--primitive-color-tint-green-500);
+  --accent: var(--primitive-color-tint-green-100);
+  --accent-foreground: var(--primitive-color-tint-green-900);
+  --border: var(--primitive-color-tint-green-200);
+  --input: var(--primitive-color-tint-green-200);
+  --sidebar: var(--primitive-color-tint-green-50);
+  --sidebar-foreground: var(--primitive-color-tint-green-950);
+  --sidebar-border: var(--primitive-color-tint-green-200);
+  --canvas: var(--primitive-color-tint-green-100);
+  --backdrop-from: var(--primitive-color-tint-green-100);
+  --backdrop-via: var(--primitive-color-tint-green-50);
+  --backdrop-to: var(--primitive-color-bright-green-100);
+  --texture-paws: var(--primitive-color-tint-green-900-05);
+  --surface-frosted: var(--primitive-color-tint-green-0-70);
+  --today: var(--primitive-color-bright-green-100);
 }
 
 .dark[data-brand="green"],
@@ -397,6 +725,30 @@
   --sidebar-accent: var(--primitive-color-bright-green-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-green-100);
   --sidebar-ring: var(--primitive-color-bright-green-600);
+  --background: var(--primitive-color-tint-green-950);
+  --foreground: var(--primitive-color-tint-green-50);
+  --card: var(--primitive-color-tint-green-900);
+  --card-foreground: var(--primitive-color-tint-green-50);
+  --popover: var(--primitive-color-tint-green-900);
+  --popover-foreground: var(--primitive-color-tint-green-50);
+  --secondary: var(--primitive-color-tint-green-800);
+  --secondary-foreground: var(--primitive-color-tint-green-50);
+  --muted: var(--primitive-color-tint-green-800);
+  --muted-foreground: var(--primitive-color-tint-green-400);
+  --accent: var(--primitive-color-tint-green-800);
+  --accent-foreground: var(--primitive-color-tint-green-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-green-900);
+  --sidebar-foreground: var(--primitive-color-tint-green-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-green-950);
+  --backdrop-from: var(--primitive-color-tint-green-900);
+  --backdrop-via: var(--primitive-color-tint-green-950);
+  --backdrop-to: var(--primitive-color-tint-green-900);
+  --texture-paws: var(--primitive-color-tint-green-0-06);
+  --surface-frosted: var(--primitive-color-tint-green-900-70);
+  --today: var(--primitive-color-bright-green-950);
 }
 
 [data-brand="cyan"] {
@@ -413,6 +765,30 @@
   --sidebar-accent: var(--primitive-color-bright-cyan-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-cyan-800);
   --sidebar-ring: var(--primitive-color-bright-cyan-600);
+  --background: var(--primitive-color-tint-cyan-0);
+  --foreground: var(--primitive-color-tint-cyan-950);
+  --card: var(--primitive-color-tint-cyan-0);
+  --card-foreground: var(--primitive-color-tint-cyan-950);
+  --popover: var(--primitive-color-tint-cyan-0);
+  --popover-foreground: var(--primitive-color-tint-cyan-950);
+  --secondary: var(--primitive-color-tint-cyan-100);
+  --secondary-foreground: var(--primitive-color-tint-cyan-900);
+  --muted: var(--primitive-color-tint-cyan-100);
+  --muted-foreground: var(--primitive-color-tint-cyan-500);
+  --accent: var(--primitive-color-tint-cyan-100);
+  --accent-foreground: var(--primitive-color-tint-cyan-900);
+  --border: var(--primitive-color-tint-cyan-200);
+  --input: var(--primitive-color-tint-cyan-200);
+  --sidebar: var(--primitive-color-tint-cyan-50);
+  --sidebar-foreground: var(--primitive-color-tint-cyan-950);
+  --sidebar-border: var(--primitive-color-tint-cyan-200);
+  --canvas: var(--primitive-color-tint-cyan-100);
+  --backdrop-from: var(--primitive-color-tint-cyan-100);
+  --backdrop-via: var(--primitive-color-tint-cyan-50);
+  --backdrop-to: var(--primitive-color-bright-cyan-100);
+  --texture-paws: var(--primitive-color-tint-cyan-900-05);
+  --surface-frosted: var(--primitive-color-tint-cyan-0-70);
+  --today: var(--primitive-color-bright-cyan-100);
 }
 
 .dark[data-brand="cyan"],
@@ -430,6 +806,30 @@
   --sidebar-accent: var(--primitive-color-bright-cyan-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-cyan-100);
   --sidebar-ring: var(--primitive-color-bright-cyan-600);
+  --background: var(--primitive-color-tint-cyan-950);
+  --foreground: var(--primitive-color-tint-cyan-50);
+  --card: var(--primitive-color-tint-cyan-900);
+  --card-foreground: var(--primitive-color-tint-cyan-50);
+  --popover: var(--primitive-color-tint-cyan-900);
+  --popover-foreground: var(--primitive-color-tint-cyan-50);
+  --secondary: var(--primitive-color-tint-cyan-800);
+  --secondary-foreground: var(--primitive-color-tint-cyan-50);
+  --muted: var(--primitive-color-tint-cyan-800);
+  --muted-foreground: var(--primitive-color-tint-cyan-400);
+  --accent: var(--primitive-color-tint-cyan-800);
+  --accent-foreground: var(--primitive-color-tint-cyan-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-cyan-900);
+  --sidebar-foreground: var(--primitive-color-tint-cyan-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-cyan-950);
+  --backdrop-from: var(--primitive-color-tint-cyan-900);
+  --backdrop-via: var(--primitive-color-tint-cyan-950);
+  --backdrop-to: var(--primitive-color-tint-cyan-900);
+  --texture-paws: var(--primitive-color-tint-cyan-0-06);
+  --surface-frosted: var(--primitive-color-tint-cyan-900-70);
+  --today: var(--primitive-color-bright-cyan-950);
 }
 
 [data-brand="blue"] {
@@ -446,6 +846,30 @@
   --sidebar-accent: var(--primitive-color-bright-blue-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-blue-800);
   --sidebar-ring: var(--primitive-color-bright-blue-600);
+  --background: var(--primitive-color-tint-blue-0);
+  --foreground: var(--primitive-color-tint-blue-950);
+  --card: var(--primitive-color-tint-blue-0);
+  --card-foreground: var(--primitive-color-tint-blue-950);
+  --popover: var(--primitive-color-tint-blue-0);
+  --popover-foreground: var(--primitive-color-tint-blue-950);
+  --secondary: var(--primitive-color-tint-blue-100);
+  --secondary-foreground: var(--primitive-color-tint-blue-900);
+  --muted: var(--primitive-color-tint-blue-100);
+  --muted-foreground: var(--primitive-color-tint-blue-500);
+  --accent: var(--primitive-color-tint-blue-100);
+  --accent-foreground: var(--primitive-color-tint-blue-900);
+  --border: var(--primitive-color-tint-blue-200);
+  --input: var(--primitive-color-tint-blue-200);
+  --sidebar: var(--primitive-color-tint-blue-50);
+  --sidebar-foreground: var(--primitive-color-tint-blue-950);
+  --sidebar-border: var(--primitive-color-tint-blue-200);
+  --canvas: var(--primitive-color-tint-blue-100);
+  --backdrop-from: var(--primitive-color-tint-blue-100);
+  --backdrop-via: var(--primitive-color-tint-blue-50);
+  --backdrop-to: var(--primitive-color-bright-blue-100);
+  --texture-paws: var(--primitive-color-tint-blue-900-05);
+  --surface-frosted: var(--primitive-color-tint-blue-0-70);
+  --today: var(--primitive-color-bright-blue-100);
 }
 
 .dark[data-brand="blue"],
@@ -463,6 +887,30 @@
   --sidebar-accent: var(--primitive-color-bright-blue-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-blue-100);
   --sidebar-ring: var(--primitive-color-bright-blue-600);
+  --background: var(--primitive-color-tint-blue-950);
+  --foreground: var(--primitive-color-tint-blue-50);
+  --card: var(--primitive-color-tint-blue-900);
+  --card-foreground: var(--primitive-color-tint-blue-50);
+  --popover: var(--primitive-color-tint-blue-900);
+  --popover-foreground: var(--primitive-color-tint-blue-50);
+  --secondary: var(--primitive-color-tint-blue-800);
+  --secondary-foreground: var(--primitive-color-tint-blue-50);
+  --muted: var(--primitive-color-tint-blue-800);
+  --muted-foreground: var(--primitive-color-tint-blue-400);
+  --accent: var(--primitive-color-tint-blue-800);
+  --accent-foreground: var(--primitive-color-tint-blue-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-blue-900);
+  --sidebar-foreground: var(--primitive-color-tint-blue-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-blue-950);
+  --backdrop-from: var(--primitive-color-tint-blue-900);
+  --backdrop-via: var(--primitive-color-tint-blue-950);
+  --backdrop-to: var(--primitive-color-tint-blue-900);
+  --texture-paws: var(--primitive-color-tint-blue-0-06);
+  --surface-frosted: var(--primitive-color-tint-blue-900-70);
+  --today: var(--primitive-color-bright-blue-950);
 }
 
 [data-brand="purple"] {
@@ -479,6 +927,30 @@
   --sidebar-accent: var(--primitive-color-bright-purple-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-purple-800);
   --sidebar-ring: var(--primitive-color-bright-purple-600);
+  --background: var(--primitive-color-tint-purple-0);
+  --foreground: var(--primitive-color-tint-purple-950);
+  --card: var(--primitive-color-tint-purple-0);
+  --card-foreground: var(--primitive-color-tint-purple-950);
+  --popover: var(--primitive-color-tint-purple-0);
+  --popover-foreground: var(--primitive-color-tint-purple-950);
+  --secondary: var(--primitive-color-tint-purple-100);
+  --secondary-foreground: var(--primitive-color-tint-purple-900);
+  --muted: var(--primitive-color-tint-purple-100);
+  --muted-foreground: var(--primitive-color-tint-purple-500);
+  --accent: var(--primitive-color-tint-purple-100);
+  --accent-foreground: var(--primitive-color-tint-purple-900);
+  --border: var(--primitive-color-tint-purple-200);
+  --input: var(--primitive-color-tint-purple-200);
+  --sidebar: var(--primitive-color-tint-purple-50);
+  --sidebar-foreground: var(--primitive-color-tint-purple-950);
+  --sidebar-border: var(--primitive-color-tint-purple-200);
+  --canvas: var(--primitive-color-tint-purple-100);
+  --backdrop-from: var(--primitive-color-tint-purple-100);
+  --backdrop-via: var(--primitive-color-tint-purple-50);
+  --backdrop-to: var(--primitive-color-bright-purple-100);
+  --texture-paws: var(--primitive-color-tint-purple-900-05);
+  --surface-frosted: var(--primitive-color-tint-purple-0-70);
+  --today: var(--primitive-color-bright-purple-100);
 }
 
 .dark[data-brand="purple"],
@@ -496,6 +968,30 @@
   --sidebar-accent: var(--primitive-color-bright-purple-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-purple-100);
   --sidebar-ring: var(--primitive-color-bright-purple-600);
+  --background: var(--primitive-color-tint-purple-950);
+  --foreground: var(--primitive-color-tint-purple-50);
+  --card: var(--primitive-color-tint-purple-900);
+  --card-foreground: var(--primitive-color-tint-purple-50);
+  --popover: var(--primitive-color-tint-purple-900);
+  --popover-foreground: var(--primitive-color-tint-purple-50);
+  --secondary: var(--primitive-color-tint-purple-800);
+  --secondary-foreground: var(--primitive-color-tint-purple-50);
+  --muted: var(--primitive-color-tint-purple-800);
+  --muted-foreground: var(--primitive-color-tint-purple-400);
+  --accent: var(--primitive-color-tint-purple-800);
+  --accent-foreground: var(--primitive-color-tint-purple-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-purple-900);
+  --sidebar-foreground: var(--primitive-color-tint-purple-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-purple-950);
+  --backdrop-from: var(--primitive-color-tint-purple-900);
+  --backdrop-via: var(--primitive-color-tint-purple-950);
+  --backdrop-to: var(--primitive-color-tint-purple-900);
+  --texture-paws: var(--primitive-color-tint-purple-0-06);
+  --surface-frosted: var(--primitive-color-tint-purple-900-70);
+  --today: var(--primitive-color-bright-purple-950);
 }
 
 [data-brand="pink"] {
@@ -512,6 +1008,30 @@
   --sidebar-accent: var(--primitive-color-bright-pink-100);
   --sidebar-accent-foreground: var(--primitive-color-bright-pink-800);
   --sidebar-ring: var(--primitive-color-bright-pink-600);
+  --background: var(--primitive-color-tint-pink-0);
+  --foreground: var(--primitive-color-tint-pink-950);
+  --card: var(--primitive-color-tint-pink-0);
+  --card-foreground: var(--primitive-color-tint-pink-950);
+  --popover: var(--primitive-color-tint-pink-0);
+  --popover-foreground: var(--primitive-color-tint-pink-950);
+  --secondary: var(--primitive-color-tint-pink-100);
+  --secondary-foreground: var(--primitive-color-tint-pink-900);
+  --muted: var(--primitive-color-tint-pink-100);
+  --muted-foreground: var(--primitive-color-tint-pink-500);
+  --accent: var(--primitive-color-tint-pink-100);
+  --accent-foreground: var(--primitive-color-tint-pink-900);
+  --border: var(--primitive-color-tint-pink-200);
+  --input: var(--primitive-color-tint-pink-200);
+  --sidebar: var(--primitive-color-tint-pink-50);
+  --sidebar-foreground: var(--primitive-color-tint-pink-950);
+  --sidebar-border: var(--primitive-color-tint-pink-200);
+  --canvas: var(--primitive-color-tint-pink-100);
+  --backdrop-from: var(--primitive-color-tint-pink-100);
+  --backdrop-via: var(--primitive-color-tint-pink-50);
+  --backdrop-to: var(--primitive-color-bright-pink-100);
+  --texture-paws: var(--primitive-color-tint-pink-900-05);
+  --surface-frosted: var(--primitive-color-tint-pink-0-70);
+  --today: var(--primitive-color-bright-pink-100);
 }
 
 .dark[data-brand="pink"],
@@ -529,6 +1049,30 @@
   --sidebar-accent: var(--primitive-color-bright-pink-900);
   --sidebar-accent-foreground: var(--primitive-color-bright-pink-100);
   --sidebar-ring: var(--primitive-color-bright-pink-600);
+  --background: var(--primitive-color-tint-pink-950);
+  --foreground: var(--primitive-color-tint-pink-50);
+  --card: var(--primitive-color-tint-pink-900);
+  --card-foreground: var(--primitive-color-tint-pink-50);
+  --popover: var(--primitive-color-tint-pink-900);
+  --popover-foreground: var(--primitive-color-tint-pink-50);
+  --secondary: var(--primitive-color-tint-pink-800);
+  --secondary-foreground: var(--primitive-color-tint-pink-50);
+  --muted: var(--primitive-color-tint-pink-800);
+  --muted-foreground: var(--primitive-color-tint-pink-400);
+  --accent: var(--primitive-color-tint-pink-800);
+  --accent-foreground: var(--primitive-color-tint-pink-50);
+  --border: var(--primitive-color-white-alpha-10);
+  --input: var(--primitive-color-white-alpha-15);
+  --sidebar: var(--primitive-color-tint-pink-900);
+  --sidebar-foreground: var(--primitive-color-tint-pink-50);
+  --sidebar-border: var(--primitive-color-white-alpha-10);
+  --canvas: var(--primitive-color-tint-pink-950);
+  --backdrop-from: var(--primitive-color-tint-pink-900);
+  --backdrop-via: var(--primitive-color-tint-pink-950);
+  --backdrop-to: var(--primitive-color-tint-pink-900);
+  --texture-paws: var(--primitive-color-tint-pink-0-06);
+  --surface-frosted: var(--primitive-color-tint-pink-900-70);
+  --today: var(--primitive-color-bright-pink-950);
 }
 
 /* Breakpoints are literals: a media or container query cannot read a custom property. */
