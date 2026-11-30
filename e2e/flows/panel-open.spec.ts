@@ -202,7 +202,10 @@ for (const cell of cells) {
       expect(stops.filter((stop) => !stop.onTop).map((stop) => stop.name), 'focus stops covered by something').toEqual([])
       expect(stops.filter((stop) => stop.where === 'bar').length, 'the open panel adds stops to the bar').toBeGreaterThan(2)
 
-      // The harness's own checks, with the panel open.
+      // The harness's own checks, with the panel open — focus back where a send leaves it, the composer:
+      // a tooltip the walk left open on an icon button is portalled outside every landmark (UI-PITFALLS § 5).
+      await composer.focus()
+      await expect(page.locator('[data-slot="tooltip-content"]')).toHaveCount(0)
       expect((await checkCell(page, { axe: true })).failures.map((failure) => failure.message), `${route} — open panel`).toEqual([])
       expect((await keyboardPass(page)).failures.map((failure) => failure.message), `${route} — keyboard`).toEqual([])
     } finally {

@@ -21,6 +21,11 @@ async function boxes(page: Page) {
 }
 
 async function expectApart(page: Page, step: string) {
+  // The kit's window moves with a short transition when the chat docks or folds (D-68): measure once it has settled.
+  await expect(async () => apart(page, step)).toPass({ timeout: 2_000 })
+}
+
+async function apart(page: Page, step: string) {
   const { window, panel } = await boxes(page)
   const viewport = page.viewportSize()!
   if (await bar(page).getAttribute('data-docked') !== null) {

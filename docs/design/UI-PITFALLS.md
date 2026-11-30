@@ -60,6 +60,7 @@ platform/version it was observed.>
 | A line of a kit part ends in an ellipsis although our class says it may wrap | [§5](#5-ui-kit) |
 | A test of the built CSS says a utility has no rule, and the rule is there | [§6](#6-token-pipeline) |
 | A page title has a grey box round it after a dialog closes or the screen changes | [§5](#5-ui-kit) |
+| `axe` reports content outside landmarks while an icon button has the keyboard focus | [§5](#5-ui-kit) |
 | A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing | [§5](#5-ui-kit) |
 | During the guided tour a dialog cannot be closed by a press outside, and 返回上一步 behind it does nothing | [§5](#5-ui-kit) |
 | A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on | [§8](#8-tooling-and-the-shell) |
@@ -249,6 +250,12 @@ auto` (in the kit's `outline-ring/50` colour) round the heading: a grey box
 that looks like a field. A ring there means nothing — the heading is not in the
 tab order and takes no key. Seen on the onboarding interview after the welcome
 (D-56) closed, Chrome, task 5.
+
+### `axe` reports content outside landmarks while an icon button has the keyboard focus
+
+**Rule:** run a flow's `axe` check with focus where the flow's own step leaves it, not on a control a Tab walk happened to stop at; a tooltip is not moved into a landmark by hand (`TooltipContent` is kit code, its portal goes to `body`).
+
+The docked chat's 全屏 · 收起 · 关闭 are icon buttons with the kit's tooltip (D-68). Focused from the keyboard, the tooltip opens in a portal at the end of `body`, outside every landmark, and `axe`'s `region` rule (moderate) counts its three elements for as long as it shows. `panel-open` walked Tab through the page, stopped on 全屏 and ran `checkCell` there. The popup is transient and named by its trigger; the flow now gives focus back to the composer — where a send leaves it — before the check. Found while building D-68.
 
 ### A tooltip held open on something inside a dialog stands far from it, its arrow pointing at nothing
 
