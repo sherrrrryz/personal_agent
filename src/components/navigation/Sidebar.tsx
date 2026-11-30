@@ -1,5 +1,5 @@
 import { ChevronDownIcon, PanelLeftIcon, XIcon } from 'lucide-react'
-import { useId, useState, type ReactElement, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactElement, type ReactNode } from 'react'
 
 import { Button } from '@/components/actions'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -20,9 +20,10 @@ import {
   SidebarMenuSubItem,
   SidebarProvider as KitSidebarProvider,
 } from '@/components/ui/sidebar'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useT } from '@/i18n'
 
-import { SidebarPlacementContext, useSidebar, type SidebarPlacement } from './sidebar-context'
+import { SidebarPlacementContext, useSidebar, type SidebarMode, type SidebarPlacement } from './sidebar-context'
 
 export type SidebarProviderProps = {
   /** Open with labels, or folded into the icon rail. The shell decides it from the size class. */
@@ -226,15 +227,40 @@ export function SidebarGroup(props: SidebarGroupProps) {
   )
 }
 
-// The one deviation from stock for an item (navigation.md § Deviations from
-// stock): the kit cuts a label to one line at a fixed height, with nowhere to
-// read the rest. Ours keeps the kit's height as a minimum and lets a label
-// that does not fit wrap; one that fits is drawn exactly as stock. The kit
-// truncates the last `span` with a selector of its own — only `!important`
-// reaches it. The rail is untouched: the kit's rail size is `!important`.
+// Deviations from stock for an item (navigation.md § Deviations from stock):
+// - One line, cut short with an ellipsis, as the kit draws it (D-76; D-43's
+//   wrapping label is withdrawn). The label is the cut element and says so
+//   (`data-matrix-allow="clip"`); the whole of it is the item's accessible
+//   name and, when it is cut, the kit's tooltip on hover and focus.
+// - The kit's height as a minimum, not a fixed height (rule 10): one line of
+//   the default size is exactly the kit's height.
+// - The badge stands inside the button, after the label, so the label is cut
+//   before it — the kit lays it over the end of the row, where a label longer
+//   than the row ran under it (D-76).
 const itemClass = 'h-auto min-h-8 py-1.5'
 const subItemClass = 'h-auto min-h-7 py-1'
-const labelClass = 'whitespace-normal! overflow-visible! wrap-anywhere'
+// The kit's own cut, which it gives the last `span` of a button; with the badge after it the label is no longer
+// the last span, so the cut is named here.
+const labelClass = 'min-w-0 flex-1 truncate'
+// The kit's badge, in the row's flow instead of over its end; it takes the row's colour in every state
+// (stock reaches the same colours from beside the button, by `peer-*` rules that cannot match inside it).
+const badgeClass = 'static shrink-0 text-inherit'
+
+/**
+ * Whether a label is cut short, read when the pointer enters its item or the item takes focus — the moments
+ * its tooltip can show. Only the open sidebar is measured: in the rail the label is visually hidden (a 1 px
+ * box, always "cut") and in the sheet there is no tooltip; a reading left from another mode never counts.
+ * jsdom lays nothing out: there both widths are 0 and nothing is cut.
+ */
+function useCut<T extends HTMLElement>(mode: SidebarMode) {
+  const ref = useRef<T>(null)
+  const [reading, setReading] = useState<{ mode: SidebarMode; cut: boolean }>({ mode, cut: false })
+  const measure = () => {
+    const label = ref.current
+    setReading({ mode, cut: mode === 'open' && label != null && label.scrollWidth > label.clientWidth })
+  }
+  return { ref, cut: reading.mode === mode && reading.cut, measure }
+}
 
 export type SidebarItemProps = {
   /** Decorative: the label names the item. */
@@ -252,10 +278,14 @@ export type SidebarItemProps = {
   children?: ReactNode
 }
 
-/** One destination. Open: icon, label, badge. Rail: the icon, with the label as its name and tooltip. */
+/**
+ * One destination. Open: icon, label on one line, badge. A label cut short shows whole in a tooltip. Rail: the
+ * icon, with the label as its name and tooltip.
+ */
 export function SidebarItem({ icon, label, badge, current = false, disabled, render, onClick, children }: SidebarItemProps) {
   const { mode } = useSidebar()
   const rail = mode === 'rail'
+  const { ref, cut, measure } = useCut<HTMLSpanElement>(mode)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -263,22 +293,29 @@ export function SidebarItem({ icon, label, badge, current = false, disabled, ren
         isActive={current}
         aria-current={current ? 'page' : undefined}
         aria-disabled={disabled || undefined}
-        // Only in the rail: an open tooltip, even a hidden one, takes the first Escape — in the sheet that
-        // press must close the sheet.
-        tooltip={rail ? label : undefined}
+        // In the rail, the kit's tooltip with the name. Open, the same tooltip, shown only while the label is cut.
+        // Never in the sheet: an open tooltip, even a hidden one, takes the first Escape — there that press must
+        // close the sheet.
+        tooltip={rail ? label : mode === 'open' ? { children: label, hidden: !cut } : undefined}
+        onPointerEnter={measure}
+        onFocus={measure}
         onClick={disabled ? (event) => event.preventDefault() : onClick}
         className={itemClass}
       >
         <span aria-hidden="true" className="flex shrink-0">
           {icon}
         </span>
-        {/* The kit truncates the last `span` of a button; the count stays in the item's name. */}
-        <span className={rail ? 'sr-only' : labelClass}>
+        {/* The count stays in the item's name; the badge drawn after the label is hidden from assistive technology. */}
+        <span ref={ref} className={rail ? 'sr-only' : labelClass} data-matrix-allow={rail ? undefined : 'clip'}>
           {label}
           {badge != null && <span className="sr-only"> {badge}</span>}
         </span>
+        {badge != null && !rail && (
+          <SidebarMenuBadge aria-hidden="true" className={badgeClass}>
+            {badge}
+          </SidebarMenuBadge>
+        )}
       </SidebarMenuButton>
-      {badge != null && !rail && <SidebarMenuBadge aria-hidden="true">{badge}</SidebarMenuBadge>}
       {children != null && !rail && <SidebarMenuSub>{children}</SidebarMenuSub>}
     </SidebarMenuItem>
   )
@@ -291,18 +328,41 @@ export type SidebarSubItemProps = {
   render: ReactElement
 }
 
-/** A destination one level under a `SidebarItem`. */
+/**
+ * A destination one level under a `SidebarItem`: its label on one line, cut short as the kit cuts it, and whole
+ * in a tooltip while it is cut — the kit's sub-item has no tooltip of its own, so it gets one the way the kit's
+ * `SidebarMenuButton` makes its own (`TooltipTrigger` as the rendered element).
+ */
 export function SidebarSubItem({ label, current = false, render }: SidebarSubItemProps) {
+  const { mode } = useSidebar()
+  const { ref, cut, measure } = useCut<HTMLSpanElement>(mode)
+  const button = (
+    <SidebarMenuSubButton
+      // Never in the sheet, for the reason `SidebarItem` gives.
+      render={mode === 'sheet' ? render : <TooltipTrigger render={render} />}
+      isActive={current}
+      aria-current={current ? 'page' : undefined}
+      onPointerEnter={measure}
+      onFocus={measure}
+      className={subItemClass}
+    >
+      <span ref={ref} data-matrix-allow="clip">
+        {label}
+      </span>
+    </SidebarMenuSubButton>
+  )
   return (
     <SidebarMenuSubItem>
-      <SidebarMenuSubButton
-        render={render}
-        isActive={current}
-        aria-current={current ? 'page' : undefined}
-        className={subItemClass}
-      >
-        <span className={labelClass}>{label}</span>
-      </SidebarMenuSubButton>
+      {mode === 'sheet' ? (
+        button
+      ) : (
+        <Tooltip>
+          {button}
+          <TooltipContent side="right" align="center" hidden={!cut}>
+            {label}
+          </TooltipContent>
+        </Tooltip>
+      )}
     </SidebarMenuSubItem>
   )
 }

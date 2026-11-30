@@ -441,14 +441,14 @@ describe('the sidebar (R-06)', () => {
     expect(within(nav()).getAllByRole('link').filter((link) => link.hasAttribute('aria-current'))).toHaveLength(1)
   })
 
-  it('en: labels are in English and wrap instead of being cut', async () => {
+  it('en: labels are in English, on one line, cut short rather than wrapped (D-76)', async () => {
     open('/m/notifications', { locale: 'en' })
     await screen.findByRole('heading', { level: 1 })
     const english = screen.getByRole('navigation', { name: 'Feature navigation' })
     const label = within(english).getByText('Clients and pets')
-    expect(label.className).toContain('whitespace-normal!')
-    expect(label.className).toContain('wrap-anywhere')
-    expect(label.className).not.toContain('truncate')
+    expect(label).toHaveClass('truncate')
+    expect(label).toHaveAttribute('data-matrix-allow', 'clip')
+    expect(label.className).not.toMatch(/whitespace-normal|wrap-anywhere/)
     expect(within(english).getByText('My shop · Pet grooming')).toBeInTheDocument()
   })
 })

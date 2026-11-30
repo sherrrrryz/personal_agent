@@ -514,16 +514,25 @@ describe('chat.recent (R-19)', () => {
     open('/m/notifications', { scene: 's2' })
     await within(rows()).findByRole('link', { name: /^明天的预约确认/ })
     const links = within(rows()).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual([
+    // What is read: the badge drawn at the end of a row is hidden, and 长期 is read once, after the row.
+    const names = [
       '圣诞节前的造型预约 · 圣诞造型活动 · 2天前',
-      '按品种和毛长估时间 · 服务时长规则 · 16天前 长期',
+      /^按品种和毛长估时间 · 服务时长规则 · 16天前\s*长期$/,
       '比较两家香波供应商 · 低敏香波换供应商 · 16天前',
       '小陈和阿杰的提成怎么算 · 美容师提成 · 16天前',
       '写一条冬季护毛提醒 · 冬季护毛提醒 · 17天前',
-      '明天的预约确认 · 预约确认 · 18天前 长期',
+      /^明天的预约确认 · 预约确认 · 18天前\s*长期$/,
       '全部话题',
-    ])
+    ]
+    expect(links).toHaveLength(names.length)
+    links.forEach((link, index) => expect(link).toHaveAccessibleName(names[index]))
     expect(links.at(-1)).toHaveAttribute('href', '/topics')
+    // What is seen: one line, the label cut before the badge (D-76).
+    const persistent = links[1]
+    const label = within(persistent).getByText(/^按品种和毛长估时间/)
+    expect(label).toHaveClass('truncate')
+    expect(persistent.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^长期$/)
+    expect(label.nextElementSibling).toBe(persistent.querySelector('[data-slot="sidebar-menu-badge"]'))
   })
 
   it('an in-place conversation opens its record in the topic; a dedicated chat opens the thread and is marked current', async () => {
@@ -570,15 +579,19 @@ describe('chat.recent (R-19)', () => {
     expect(await within(rows()).findByText('无法载入')).toBeInTheDocument()
   })
 
-  it('状态预览 long: ten rows with long titles that wrap, then 全部话题', async () => {
+  it('状态预览 long: ten rows with long titles, each one line cut short and whole in its name, then 全部话题', async () => {
     window.localStorage.setItem(RECENT_STORAGE_KEY, 'open')
     open('/m/notifications', { scene: 's2', preview: 'long' })
     await waitFor(() => expect(within(rows()).getAllByRole('link')).toHaveLength(11))
     const links = within(rows()).getAllByRole('link')
     expect(links.at(-1)).toHaveTextContent('全部话题')
     for (const link of links) {
-      const classes = [...link.querySelectorAll('*')].flatMap((element) => [...element.classList])
-      expect(classes.filter((name) => /^(?:truncate|line-clamp-\d)/.test(name) && !name.includes(':'))).toEqual([])
+      // D-76: one line, never a clamp of several; the cut element carries the matrix's waiver.
+      const cut = link.querySelectorAll('.truncate')
+      expect(cut).toHaveLength(1)
+      expect(cut[0]).toHaveAttribute('data-matrix-allow', 'clip')
+      expect(link.querySelector('[class*="line-clamp-"]')).toBeNull()
+      expect(link).toHaveAccessibleName(expect.stringContaining(cut[0].firstChild!.textContent!))
     }
   })
 
