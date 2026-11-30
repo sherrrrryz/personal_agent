@@ -9,11 +9,13 @@ const messages = {
   'bar.placeholder': 'Ask about this screen, or say what you need',
   'bar.suggestions': 'Suggested questions',
 
+  'bar.resume': 'Continue: {screen}',
   'panel.heading': 'About: {screen}',
   'panel.screen.view': '{module} · {view}',
   'panel.screen.unnamed': 'this screen',
   'panel.log': 'This conversation',
   'panel.fullScreen': 'Full screen',
+  'panel.collapse': 'Collapse',
   'panel.close': 'Close',
   'panel.archived': 'Filed under the topic “{topic}”',
   'panel.archived.open': 'Open the topic',

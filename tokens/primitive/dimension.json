@@ -21,8 +21,9 @@
   },
   "breakpoint": {
     "$type": "dimension",
-    "$description": "Tailwind's shipped md and lg breakpoints. Emitted as literals in a generated @theme block and in breakpoints.ts, because a media query cannot read a custom property.",
+    "$description": "Tailwind's shipped md, lg and xl breakpoints (xl: D-68, where the shell folds its sidebar beside the docked chat). Emitted as literals in a generated @theme block and in breakpoints.ts, because a media query cannot read a custom property.",
     "md": { "$value": { "value": 48, "unit": "rem" } },
-    "lg": { "$value": { "value": 64, "unit": "rem" } }
+    "lg": { "$value": { "value": 64, "unit": "rem" } },
+    "xl": { "$value": { "value": 80, "unit": "rem" } }
   }
 }

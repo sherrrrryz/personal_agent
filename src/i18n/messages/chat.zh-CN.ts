@@ -6,11 +6,13 @@ const messages: Translation<typeof en> = {
   'bar.placeholder': '问问这个页面，或说说你要做什么',
   'bar.suggestions': '可以这样问',
 
+  'bar.resume': '继续对话：{screen}',
   'panel.heading': '关于：{screen}',
   'panel.screen.view': '{module} · {view}',
   'panel.screen.unnamed': '当前页面',
   'panel.log': '这段对话',
   'panel.fullScreen': '全屏',
+  'panel.collapse': '收起',
   'panel.close': '关闭',
   'panel.archived': '已归档到话题「{topic}」',
   'panel.archived.open': '查看话题',

@@ -12,6 +12,7 @@ import { LOCALE_STORAGE_KEY } from '@/i18n'
 import { createRuntime, findModule, resolveModule, tableOf, RuntimeContext, useRuntimeState, workflowOf, type Runtime, type RuntimeOptions } from '@/runtime'
 import { ThreadPage } from '@/screens/chat/ThreadPage'
 import { Shell } from '@/shell'
+import { roomyQuery } from '@/shell/dock'
 import { expandedQuery } from '@/shell/use-media'
 import { axe } from '@/test/axe'
 import { setMediaQuery } from '@/test/match-media'
@@ -74,6 +75,8 @@ function open(
   act(() => {
     setMediaQuery(compactQuery, size === 'compact')
     setMediaQuery(expandedQuery, size === 'expanded')
+    // Expanded here is a wide window: docked, the chat leaves the sidebar open (D-68).
+    setMediaQuery(roomyQuery, size === 'expanded')
   })
   const search = `?scene=${scene}${preview ? `&preview=${preview}` : ''}`
   const runtime: Runtime = createRuntime({ delay: 0, storage: null, search, ...options.runtime })
@@ -148,31 +151,65 @@ describe('the chat bar and its in-place panel (R-17)', () => {
     expect(within(bar()).queryByRole('button', { name: confirmPrompt })).not.toBeInTheDocument()
   })
 
-  it('Escape collapses the panel, returns focus to the composer and a toast names the topic and leads to it', async () => {
-    const { router } = open(`/m/${appointments}`)
+  it('Escape and 收起 fold the docked chat back to the bottom, the conversation kept: 继续对话 or a message docks it again (D-68)', async () => {
+    const { container, runtime } = open(`/m/${appointments}`)
     await screen.findByRole('heading', { level: 1, name: '预约' })
+    const row = container.querySelector('[data-shell-bar]') as HTMLElement
     await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
     await waitFor(() => expect(composer()).toHaveValue(''))
-    await userEvent.click(within(panel()).getByRole('button', { name: '全屏' }).parentElement as HTMLElement)
+    expect(row).toHaveAttribute('data-docked')
 
     within(panel()).getByRole('switch', { name: '设为长期' }).focus()
     await userEvent.keyboard('{Escape}')
     expect(queryPanel()).not.toBeInTheDocument()
+    expect(row).not.toHaveAttribute('data-docked')
     expect(composer()).toHaveFocus()
-    expect(await screen.findByText('已归档到话题「预约确认」')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '查看话题' }))
-    expect(pathOf(router)).toBe('/topics/confirmations')
+    // Nothing is filed: folding is not closing.
+    expect(screen.queryByText(/^已归档到话题/)).not.toBeInTheDocument()
+    const resume = within(bar()).getByRole('button', { name: '继续对话：预约' })
+    expect(within(bar()).getByRole('list', { name: '可以这样问' })).toContainElement(resume)
+
+    await userEvent.click(resume)
+    expect(panel('关于：预约')).toBeInTheDocument()
+    expect(row).toHaveAttribute('data-docked')
+    expect(composer()).toHaveFocus()
+
+    await userEvent.click(within(panel()).getByRole('button', { name: '收起' }))
+    expect(queryPanel()).not.toBeInTheDocument()
+    expect(composer()).toHaveFocus()
+    // A message sent from the bottom continues the kept conversation, docked again.
+    await ask('还有一句')
+    expect(panel('关于：预约')).toBeInTheDocument()
+    await waitFor(() => expect(runtime.getState().conversations[0]?.messages).toHaveLength(4))
+    expect(runtime.getState().conversations).toHaveLength(1)
   })
 
-  it('关闭 does the same as Escape; a later message starts a new conversation', async () => {
-    const { runtime } = open(`/m/${appointments}`)
+  it('the docked chat stays open on the next screen, named after the screen it began on (D-68)', async () => {
+    const { container, router } = open(`/m/${appointments}`)
+    await screen.findByRole('heading', { level: 1, name: '预约' })
+    await ask('今天忙吗')
+    await within(panel()).findByText(canned)
+    await act(() => router.navigate('/m/notifications'))
+    await screen.findByRole('heading', { level: 1, name: '通知' })
+    expect(panel('关于：预约')).toBeInTheDocument()
+    expect(within(panel()).getByText(canned)).toBeInTheDocument()
+    expect(container.querySelector('[data-shell-bar]')).toHaveAttribute('data-docked')
+  })
+
+  it('关闭 files the conversation: a toast names the topic and leads to it; a later message starts a new conversation', async () => {
+    const { router, runtime } = open(`/m/${appointments}`)
     await screen.findByRole('heading', { level: 1, name: '预约' })
     await ask('今天忙吗')
     expect(await within(panel()).findByText(canned)).toBeInTheDocument()
     await userEvent.click(within(panel()).getByRole('button', { name: '关闭' }))
     expect(queryPanel()).not.toBeInTheDocument()
+    expect(within(bar()).queryByRole('button', { name: /^继续对话/ })).not.toBeInTheDocument()
     expect(composer()).toHaveFocus()
     expect(await screen.findByText('已归档到话题「其他对话」')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '查看话题' }))
+    expect(pathOf(router)).toBe('/topics/misc')
+    await act(() => router.navigate(`/m/${appointments}`))
+    await screen.findByRole('heading', { level: 1, name: '预约' })
 
     await ask('再问一句')
     await within(panel()).findByText(canned)
@@ -275,9 +312,8 @@ describe('the chat bar and its in-place panel (R-17)', () => {
       await waitFor(() => expect(composer()).toHaveValue(''))
     }
     const opened = panel()
-    // The panel keeps its own fallback scroll for a window too short for its heading and last row.
-    expect(opened).toHaveAttribute('tabindex', '0')
-    expect(opened).toHaveClass('overflow-y-auto')
+    // Docked (D-68), the conversation takes the column's room between the heading and the switch.
+    expect(opened).toHaveClass('min-h-0', 'flex-1')
     const viewport = within(opened).getByRole('region', { name: '这段对话' })
     expect(viewport).toHaveAttribute('tabindex', '0')
     expect(within(viewport).getAllByText(canned)).toHaveLength(3)
@@ -567,23 +603,24 @@ describe('chat.recent (R-19)', () => {
 })
 
 describe('the bar in the shell (R-20)', () => {
-  it.each(['compact', 'medium', 'expanded'] as const)('%s: the bar is the row after main, with the open panel inside it', async (size) => {
+  it.each(['compact', 'medium', 'expanded'] as const)('%s: the bar is the row after main, docked beside the page with the open panel inside it (D-68)', async (size) => {
     const { container } = open(`/m/${appointments}`, { size })
     await screen.findByRole('heading', { level: 1, name: '预约' })
     await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
     const row = container.querySelector('[data-shell-bar]') as HTMLElement
     const main = screen.getByRole('main')
-    expect(main.nextElementSibling).toBe(row)
+    expect(main.parentElement?.nextElementSibling).toBe(row)
     expect(row).toContainElement(panel())
     expect(main).not.toContainElement(panel())
-    // Nothing of the bar is taken out of the flow: it cannot lie over the page.
+    // Docked, nothing of the bar is taken out of the flow: it cannot lie over the page.
     // (The kit's jump-to-latest button is placed inside the conversation's own scroller, not over the page.)
+    expect(row).toHaveAttribute('data-docked')
     for (const element of [row, ...row.querySelectorAll('*:not([data-slot="message-scroller-button"])')]) {
       expect([...element.classList].filter((name) => /^(?:fixed|absolute|sticky)$/.test(name))).toEqual([])
     }
   })
 
-  it('Tab reaches the bar after main: the page, then the panel, its controls, the composer', async () => {
+  it('Tab reaches the bar after main: the page, then the panel’s controls, the switch, the composer', async () => {
     open(`/m/${appointments}`, { size: 'compact' })
     await screen.findByRole('heading', { level: 1, name: '预约' })
     await userEvent.click(within(bar()).getByRole('button', { name: confirmPrompt }))
@@ -595,14 +632,13 @@ describe('the bar in the shell (R-20)', () => {
       await userEvent.tab()
       stops.push(document.activeElement as Element)
     }
-    expect(stops[0]).toBe(panel())
     expect(stops.at(-1)).toBe(composer())
     const at = (element: Element) => stops.indexOf(element)
     const order = [
-      panel(),
-      within(panel()).getByRole('switch', { name: '设为长期' }),
       within(panel()).getByRole('button', { name: '全屏' }),
+      within(panel()).getByRole('button', { name: '收起' }),
       within(panel()).getByRole('button', { name: '关闭' }),
+      within(panel()).getByRole('switch', { name: '设为长期' }),
       composer(),
     ].map(at)
     expect(order).not.toContain(-1)

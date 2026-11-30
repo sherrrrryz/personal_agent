@@ -4,6 +4,7 @@
 export const breakpoints = {
   md: '48rem',
   lg: '64rem',
+  xl: '80rem',
 } as const
 
 export type Breakpoint = keyof typeof breakpoints

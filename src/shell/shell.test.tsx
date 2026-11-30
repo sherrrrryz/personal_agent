@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Link, RouterProvider, useParams } from 'react-router'
@@ -28,6 +29,7 @@ import { setMediaQuery } from '@/test/match-media'
 import { ancestorsOf, routeAfterJump } from './crumbs'
 import { step } from './in-app-history'
 import { chromeOf, type ShellHandle } from './route'
+import { roomyQuery, useShellDock } from './dock'
 import { Shell } from './Shell'
 import type { ShellSlots } from './slots'
 import { expandedQuery } from './use-media'
@@ -57,6 +59,19 @@ function TestBar() {
   return (
     <section aria-label="测试栏">
       <button type="button">栏内按钮</button>
+    </section>
+  )
+}
+
+// A stand-in bar that docks at the inline end on demand (D-68), as the chat bar does once something is sent.
+function DockingBar() {
+  const [docked, setDocked] = useState(false)
+  useShellDock(docked)
+  return (
+    <section aria-label="测试栏">
+      <button type="button" onClick={() => setDocked((value) => !value)}>
+        停靠
+      </button>
     </section>
   )
 }
@@ -91,10 +106,11 @@ function routesWith(slots?: ShellSlots): RouteObject[] {
 
 type Size = 'compact' | 'medium' | 'expanded'
 
-function setSize(size: Size) {
+function setSize(size: Size, roomy = false) {
   act(() => {
     setMediaQuery(compactQuery, size === 'compact')
     setMediaQuery(expandedQuery, size === 'expanded')
+    setMediaQuery(roomyQuery, size === 'expanded' && roomy)
   })
 }
 
@@ -184,7 +200,8 @@ describe('the shell in each size class (R-05)', () => {
     const row = container.querySelector('[data-shell-bar]')
     const main = screen.getByRole('main')
     expect(row).toContainElement(screen.getByRole('region', { name: '测试栏' }))
-    expect(main.nextElementSibling).toBe(row)
+    // The row is the column's sibling (D-68): over its end now, beside it once the chat docks.
+    expect(main.parentElement?.nextElementSibling).toBe(row)
     expect(main).not.toContainElement(row as HTMLElement)
     expect(main.previousElementSibling).toBe(shellHeader())
     // The column is one grid cell as tall as the window and `main` is the part that scrolls.
@@ -197,9 +214,11 @@ describe('the shell in each size class (R-05)', () => {
     await screen.findByRole('heading', { level: 1 })
     const row = container.querySelector('[data-shell-bar]') as HTMLElement
     const main = screen.getByRole('main')
-    // The same cell as `main`: the header at its start, the row at its end, both above what a screen stacks.
+    // The header in the same cell as `main`, at its start; the row over the column's end (D-68); both above what a screen stacks.
     expect(shellHeader()).toHaveClass('row-start-1', 'self-start', 'z-10')
-    expect(row).toHaveClass('row-start-1', 'self-end', 'z-10')
+    expect(row).toHaveClass('absolute', 'inset-x-0', 'bottom-0', 'z-10')
+    expect(row.parentElement).toBe(main.parentElement?.parentElement)
+    expect(row.parentElement).toHaveClass('relative')
     // Each is a transparent row with room around a floating panel (D-50): frosted, rounded on every corner, ringed.
     for (const bar of [shellHeader()!, row]) {
       expect(bar).toHaveClass('pointer-events-none', 'p-2')
@@ -215,6 +234,38 @@ describe('the shell in each size class (R-05)', () => {
     // The room of each bar, and the same again as scroll padding: a focused control is not left under one.
     expect(main).toHaveClass('pt-(--shell-header-size)', 'pb-(--shell-bar-size)')
     expect(main).toHaveClass('scroll-pt-(--shell-header-size)', 'scroll-pb-(--shell-bar-size)')
+  })
+
+  it('docked, the row is a column of its own at the inline end; under xl the sidebar folds to the rail until the dock goes (D-68)', async () => {
+    const { container } = open('/m/notifications', { slots: { chatBar: DockingBar } })
+    await screen.findByRole('heading', { level: 1 })
+    const row = container.querySelector('[data-shell-bar]') as HTMLElement
+    const sidebar = () => container.querySelector('[data-slot="sidebar"]')
+    expect(sidebar()).toHaveAttribute('data-state', 'expanded')
+    await userEvent.click(screen.getByRole('button', { name: '停靠' }))
+    // The same element, now beside the page's column: as tall as the window, `w-sm` wide, not over the page.
+    expect(container.querySelector('[data-shell-bar]')).toBe(row)
+    expect(row).toHaveAttribute('data-docked')
+    expect(row).toHaveClass('h-svh', 'w-sm', 'shrink-0')
+    expect(row).not.toHaveClass('absolute', 'pointer-events-none')
+    expect(row.querySelector(':scope > [data-shell-panel]')).toHaveClass('surface-frosted', 'flex-1', 'flex-col')
+    expect(sidebar()).toHaveAttribute('data-state', 'collapsed')
+    // Her own choice holds while the chat stays docked.
+    await userEvent.click(within(nav()).getByRole('button', { name: '展开或收起侧边栏' }))
+    expect(sidebar()).toHaveAttribute('data-state', 'expanded')
+    await userEvent.click(screen.getByRole('button', { name: '停靠' }))
+    expect(row).not.toHaveAttribute('data-docked')
+    expect(row).toHaveClass('absolute', 'bottom-0')
+    expect(sidebar()).toHaveAttribute('data-state', 'expanded')
+  })
+
+  it('docked in a window at least xl wide, the sidebar stays open (D-68)', async () => {
+    const { container } = open('/m/notifications', { slots: { chatBar: DockingBar } })
+    setSize('expanded', true)
+    await screen.findByRole('heading', { level: 1 })
+    await userEvent.click(screen.getByRole('button', { name: '停靠' }))
+    expect(container.querySelector('[data-shell-bar]')).toHaveAttribute('data-docked')
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-state', 'expanded')
   })
 
   it('writes the size of each bar onto the shell and follows it as it changes (D-47)', async () => {

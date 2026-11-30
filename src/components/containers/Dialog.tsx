@@ -44,7 +44,8 @@ export type DialogProps = OverlayControl & {
    * dialog is then non-modal — the shell makes the rest of the page inert, so
    * focus moves between the dialog and the bar alone — and stands centred in
    * what the bar leaves above it, never under it (the bar's measured size,
-   * `--shell-bar-size`). Escape, the close button and a press on the scrim
+   * `--shell-bar-size`) — and, with the chat docked at the inline end
+   * (D-68), in what the dock leaves beside it (`--shell-dock-size`). Escape, the close button and a press on the scrim
    * still close it; focus moving into the bar, or Escape pressed there, does not.
    */
   besideChatBar?: boolean
@@ -62,9 +63,18 @@ const sizeClass = { default: '', wide: 'max-h-11/12 sm:max-w-4xl xl:max-w-6xl', 
 const surfaceClass = { default: overlaySurface, wide: overlayScroll, roomy: overlaySurface } as const
 
 // Beside the chat bar (D-62) the dialog takes the kit's centring and its eleven twelfths of the
-// window's height from what the bar leaves above it. The bar's size is measured, not a design value.
+// window's height from what the bar leaves above it. Beside the docked chat (D-68) it is centred in
+// what the dock leaves at the inline start, and keeps the kit's inset (`max-w-[calc(100%-2rem)]`,
+// eight spacing steps) from both edges of that room; the kit's size caps still hold. The bar's and
+// the dock's sizes are measured, not design values. (The shell is left to right in both locales.)
 const room = 'calc(100% - var(--shell-bar-size, 0%))'
-const besideBar: CSSProperties = { top: `calc(${room} / 2)`, maxBlockSize: `calc(${room} * 11 / 12)` }
+const across = 'calc(100% - var(--shell-dock-size, 0%))'
+const besideBar: CSSProperties = {
+  top: `calc(${room} / 2)`,
+  maxBlockSize: `calc(${room} * 11 / 12)`,
+  left: `calc(${across} / 2)`,
+  width: `calc(${across} - var(--spacing) * 8)`,
+}
 
 /**
  * A task that interrupts the page: focus moves in, stays in, and returns to

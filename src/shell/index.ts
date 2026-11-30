@@ -2,6 +2,7 @@
 // components. `Shell` is the layout line of `src/app/RootLayout.tsx`.
 export { useBesideWindow, useChatBarWindow } from './chat-bar-window'
 export { modulePath } from './crumbs'
+export { useShellDock } from './dock'
 export { useShellHeaderSlot } from './header-slot'
 export { useCameFrom } from './in-app-history'
 export { moduleIconComponents } from './module-icons'
