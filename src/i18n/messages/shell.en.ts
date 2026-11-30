@@ -18,6 +18,9 @@ const messages = {
   // 返回上一步 of the guided tour at the header's end (D-71).
   'tour.back': 'Back a step',
 
+  // 重新体验 at the header's end while no tour runs (D-74): the prototype from first use again.
+  startOver: 'Start over',
+
   'device.previewing': 'Prototype state preview: previewing the “{state}” state',
   'device.restore': 'Back to normal',
   'device.jumped': 'Now in the scene “{scene}”',
@@ -34,7 +37,7 @@ const messages = {
   'demo.description': 'The app shell on its own: sidebar, header, and the chat bar in the bottom row.',
   'demo.parts.title': 'What to look at',
   'demo.parts.sidebar': 'The sidebar is open when the window is wide, an icon rail at medium widths, and a sheet off the canvas when it is narrow. The button at the start of the header switches it.',
-  'demo.parts.device': 'While the guided tour runs, the end of the header holds Back a step: it takes the tour one step back to play it again. A state forced on every screen (?preview= in the address) shows a line under the header until you go back to normal.',
+  'demo.parts.device': 'While the guided tour runs, the end of the header holds Back a step: it takes the tour one step back to play it again. When no tour runs, the same place holds Start over: back to first use, from the welcome. A state forced on every screen (?preview= in the address) shows a line under the header until you go back to normal.',
   'demo.parts.bar': 'The row under this area is where the chat bar goes. It is a row of the layout, so it never covers the page: this area scrolls on its own.',
   'demo.modules.title': 'Change the features',
   'demo.modules.note': 'Each button calls a runtime action. The sidebar shows the change at once.',

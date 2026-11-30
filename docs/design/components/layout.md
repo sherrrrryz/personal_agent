@@ -130,7 +130,11 @@ trigger is at the top of the sidebar — `navigation.md`); **返回**, a ghost
 icon `Button` with `ArrowLeft` named by `common` `action.back`; the
 breadcrumb; then the open screen's slot (the prototype controls are gone, D-71;
 while the guided tour runs on the shell, its 返回上一步 stands beside the
-header, at the end of the header's row — `StepBack`). 返回 goes
+header, at the end of the header's row — `StepBack`; whenever no tour runs,
+重新体验 stands there instead — `StartOver`, D-74: a ghost `Button` with
+`RotateCcw` in the same frosted panel, which starts the prototype over from
+first use and opens onboarding's welcome; the two are never drawn together,
+and unlike 返回上一步 it is inert with the header beside 功能设置's window). 返回 goes
 back to where she came from: one step back along the history when the entry
 before is a screen inside the shell, else up to the breadcrumb's level above,
 replacing the open entry; on a top-level screen with neither it is not drawn.

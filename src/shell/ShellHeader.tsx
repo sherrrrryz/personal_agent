@@ -10,6 +10,7 @@ import { useRuntimeState } from '@/runtime'
 import { ancestorsOf } from './crumbs'
 import { previewKey, useDevice } from './device'
 import { shellPanelClass } from './panel'
+import { StartOver } from './StartOver'
 import { StepBack } from './StepBack'
 
 const panelClass = `${shellPanelClass} flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1`
@@ -30,6 +31,8 @@ const panelClass = `${shellPanelClass} flex flex-wrap items-center gap-x-2 gap-y
  * shell, the tour's 返回上一步 stands at the end of the row, a panel of its own
  * beside the header (`StepBack`): the header itself may be inert — held away by
  * the tour (D-60) or beside 功能设置's window (D-62) — and 返回上一步 never is.
+ * While no tour runs, 重新体验 stands there instead (`StartOver`, D-74): the
+ * prototype from first use again, onboarding's welcome first.
  *
  * 返回 (D-53, 从哪来回哪去): when the entry before this one is a screen of
  * the app she came from (`cameFromApp`, from the shell's copy of the history), one step back
@@ -78,7 +81,7 @@ export function ShellHeader({
   const back = cameFromApp ? () => void navigate(-1) : parent ? () => void navigate(parent.to, { replace: true }) : undefined
 
   return (
-    // The row in the shell's grid cell: the header and, beside it, 返回上一步. The row stacks nothing itself, so
+    // The row in the shell's grid cell: the header and, beside it, 返回上一步 — or, while no tour runs, 重新体验. The row stacks nothing itself, so
     // each keeps its own level against the page and the kit's overlays.
     <div className="pointer-events-none col-start-1 row-start-1 flex items-start gap-2 self-start p-2" data-shell-top="">
       <header className="pointer-events-none relative z-10 min-w-0 flex-1" data-shell-header="" inert={inert}>
@@ -118,6 +121,7 @@ export function ShellHeader({
         </p>
       </header>
       <StepBack />
+      <StartOver onStartOver={device.restart} inert={inert} />
     </div>
   )
 }

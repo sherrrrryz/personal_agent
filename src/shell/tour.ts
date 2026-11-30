@@ -40,3 +40,16 @@ export const ShellTourContext = createContext<ShellTour | null>(null)
 export function useShellTour(): ShellTour | null {
   return use(ShellTourContext)
 }
+
+/**
+ * Whether the guided tour is under way anywhere — on onboarding or on the shell (D-74). The tour
+ * (`GuideProvider`) provides it. The shell's 重新体验 stands where 返回上一步 does and only while no tour
+ * runs: between onboarding's 完成 and the first step on the shell `useShellTour` is briefly `null`, and
+ * 重新体验 must not show in that moment.
+ */
+export const TourRunningContext = createContext(false)
+
+/** Whether the guided tour is under way, on onboarding or on the shell. */
+export function useTourRunning(): boolean {
+  return use(TourRunningContext)
+}

@@ -741,6 +741,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const back = () => screen.getByRole('button', { name: '返回上一步' })
     expect(back().closest('[data-shell-back]')).not.toBeNull()
     expect(back().closest('[inert]')).toBeNull()
+    // Never with 重新体验, which stands there only once the tour is over (D-74).
+    expect(screen.queryByRole('button', { name: '重新体验' })).toBeNull()
     expect(within(document.querySelector<HTMLElement>('[data-guide-tip]')!).getAllByRole('button').map((button) => button.textContent)).toEqual(['继续'])
     await userEvent.click(back())
     await heading('连接账号')
@@ -1056,6 +1058,27 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/profession.appointments'))
     expect(document.querySelector('[data-guide-tip]')).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
+
+    // 重新体验 at the header's end, where 返回上一步 stood (D-74): the prototype from first use again — the
+    // welcome over the welcome step, the shop's colour gone, the conversations and the confirmations she built
+    // gone, onboarding not done; closing the welcome starts the tour again at its first step.
+    const startOver = screen.getByRole('button', { name: '重新体验' })
+    expect(startOver.closest('[data-shell-start-over]')).not.toBeNull()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'orange')
+    expect(runtime.getState().conversations.length).toBeGreaterThan(0)
+    await userEvent.click(startOver)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding/welcome'))
+    expect(runtime.getState().onboarded).toBe(false)
+    expect(runtime.getState().conversations).toEqual([])
+    // The whole story as a first visit finds it.
+    const { epoch: _restarted, ...restarted } = runtime.getState()
+    const { epoch: _fresh, ...fresh } = createRuntime({ delay: 0, storage: null, search: '' }).getState()
+    expect(restarted).toEqual(fresh)
+    expect(document.documentElement).not.toHaveAttribute('data-brand')
+    expect(touring()).toBeNull()
+    await closeWelcome()
+    await heading('你好，我是你的 AI 助手')
+    await waitFor(() => expect(touring()).toBe('welcome-work'))
     // The whole walk, with version 2 built twice on the canvas's own pace.
   }, 90_000)
 

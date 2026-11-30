@@ -160,6 +160,8 @@ async function shellTour(
       // 继续 in the tip and 返回上一步 at the header's end (D-71) are the only buttons that respond.
       await expect(page.locator('[data-guide-free] button')).toHaveCount(2)
       await expect(tip.getByRole('button')).toHaveCount(1)
+      // 重新体验 waits until the tour is over (D-74).
+      await expect(page.locator('[data-shell-start-over]')).toHaveCount(0)
       // 返回上一步 crosses back to 完成 on step 3, whose click leads on again.
       await page.locator('[data-shell-back]').getByRole('button', { name: words.back, exact: true }).click()
       await expect(page).toHaveURL(/\/onboarding\/accounts$/)
@@ -239,6 +241,8 @@ type ConversationWords = {
   /** The tour's end (D-69): 完成 on the last step, and the dialog it opens. */
   end: { done: string; title: string; close: string }
   back: string
+  /** 重新体验 at the header's end once the tour is over (D-74). */
+  startOver: string
   settings: string
   chip: string
   answers: [string, string]
@@ -607,6 +611,9 @@ async function appointmentsConfirmations(page: Page, words: ConversationWords, p
   await expect(end).toBeHidden()
   // Focus on the page's heading: 完成, which opened it, is gone.
   await expect(main.locator('h1')).toBeFocused()
+  // Where 返回上一步 stood, 重新体验 (D-74); never the two together.
+  await expect(page.locator('[data-shell-back]')).toHaveCount(0)
+  await expect(page.locator('[data-shell-start-over]').getByRole('button', { name: words.startOver, exact: true })).toBeVisible()
 
   // Free: the page's link leads where it says, and so does the sidebar.
   const url = page.url()
@@ -747,6 +754,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       proceed: '继续',
       end: { done: '完成', title: '引导结束', close: '自由体验' },
       back: '返回上一步',
+      startOver: '重新体验',
       settings: '功能设置',
       close: '关闭',
       zoomIn: '放大',
@@ -792,6 +800,23 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
     // Nor the tour, nor its end (D-69).
     await expect(page.locator('[data-guide-tip]')).toHaveCount(0)
     await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // 重新体验 (D-74), there after a reload too: the prototype from first use — the welcome and its dialog, the
+    // shop's colour and logo gone, onboarding not done, and kept so across a reload; the tour starts again.
+    await page.locator('[data-shell-start-over]').getByRole('button', { name: '重新体验', exact: true }).click()
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    const again = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
+    await expect(again).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('data-brand', /.+/)
+    await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((key) => /^pa\.(scene|onboarded|pins|brand|logo)$/.test(key)))).toEqual([])
+    await shot(page, '6-start-over')
+    await page.reload()
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    await again.getByRole('button', { name: '开始体验' }).click()
+    await expect(again).toBeHidden()
+    await expect(page.locator('[data-guide-tip="welcome-work"]')).toBeVisible()
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
   } finally {
     await context.close()
   }
@@ -832,6 +857,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       proceed: 'Continue',
       end: { done: 'Done', title: 'Tour complete', close: 'Explore freely' },
       back: 'Back a step',
+      startOver: 'Start over',
       settings: 'Feature settings',
       close: 'Close',
       zoomIn: 'Zoom in',
@@ -866,6 +892,11 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
       'en-dark',
     )
     await everyTip(page)
+    // Start over (D-74): in English still, from the welcome, the colour gone.
+    await page.locator('[data-shell-start-over]').getByRole('button', { name: 'Start over', exact: true }).click()
+    await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    await expect(page.getByRole('dialog', { name: 'Welcome to Personal Agent' })).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('data-brand', /.+/)
   } finally {
     await context.close()
   }

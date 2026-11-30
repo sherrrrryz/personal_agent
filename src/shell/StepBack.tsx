@@ -22,7 +22,8 @@ import { useShellTour } from './tour'
  * with no control in it lets the pointer through, `src/index.css`). Never
  * disabled. Not drawn while no tour runs on the shell: there is no step of
  * the tour to go back to, and the header's 返回 (D-53) is the way back along
- * the screens — a control that does nothing is not offered (D-53 (4)).
+ * the screens — a control that does nothing is not offered (D-53 (4)). Once
+ * the tour is over, 重新体验 stands in its place (`StartOver`, D-74).
  */
 export function StepBack() {
   const t = useT('shell')

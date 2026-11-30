@@ -145,17 +145,21 @@ story's scenes, prepared with faked data (§ Prototype devices).
 screen is rewritten and two no-replies sit in `notifications`. It shows the
 same mechanics in one evening and is the warm-up for the hero flow.
 
-**Prototype devices (not product features).** Since D-71 the interface
-offers none: the menu 原型控制 at the end of the shell's header (时间推进,
-状态预览, 重新开始) is gone, and in its place, while the guided tour runs on
-the shell, stands the tour's 返回上一步. What the devices ran on stays:
+**Prototype devices (not product features).** Since D-71 the menu
+原型控制 at the end of the shell's header (时间推进, 状态预览, 重新开始) is
+gone. In its place, while the guided tour runs on the shell, stands the
+tour's 返回上一步; whenever no tour runs, **重新体验** (D-74): the prototype
+from first use again — the first scene, onboarding not done, the shop's
+colour and logo, conversations and what she built gone, nothing of the
+runtime left in storage, the language kept — and on to onboarding's welcome,
+whose dialog starts the tour again. What the devices ran on stays:
 
 - *The scenes* of the story — the warm-up (第一晚, 第二晚) and the hero
   flow's stages (今天 … 回看) — with their faked data. The app runs on the
   scene it holds: the one stored for the session, else the first; an address
   with `?scene=<id>` opens another (the matrix and the flows use it; it counts
-  onboarding as done). There is no control to choose a scene, step to the
-  next or go back to first use; clearing the site's data starts over. The
+  onboarding as done). There is no control to choose a scene or step to the
+  next; 重新体验 (D-74), or clearing the site's data, goes back to first use. The
   module frame's run history and the canvas version history are real product
   features that the scenes merely fill.
 - *状态预览* forces every screen into one state — 正常 · 空 · 加载中 · 出错 ·

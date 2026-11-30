@@ -32,7 +32,7 @@ import { chromeOf, type ShellHandle } from './route'
 import { roomyQuery, useShellDock } from './dock'
 import { Shell } from './Shell'
 import type { ShellSlots } from './slots'
-import { ShellTourContext, type ShellTour } from './tour'
+import { ShellTourContext, TourRunningContext, type ShellTour } from './tour'
 import { expandedQuery } from './use-media'
 
 // The chat registers its real slots for every screen (`src/chat/shell-slots.tsx`); this file
@@ -126,9 +126,11 @@ function open(
     runtime?: RuntimeOptions
     /** A step of the guided tour on the shell, as the tour would provide it (D-63). */
     tour?: ShellTour
+    /** The tour under way elsewhere — on onboarding, before its first step on the shell (D-74). */
+    running?: boolean
   } = {},
 ) {
-  const { size = 'expanded', scene = 's2', locale = 'zh-CN', slots, tour = null } = options
+  const { size = 'expanded', scene = 's2', locale = 'zh-CN', slots, tour = null, running = false } = options
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   setSize(size)
   const runtime: Runtime = createRuntime({ delay: 0, storage: null, search: `?scene=${scene}`, ...options.runtime })
@@ -137,7 +139,9 @@ function open(
     <Providers>
       <RuntimeContext value={runtime}>
         <ShellTourContext value={tour}>
-          <RouterProvider router={router} />
+          <TourRunningContext value={tour !== null || running}>
+            <RouterProvider router={router} />
+          </TourRunningContext>
         </ShellTourContext>
       </RuntimeContext>
     </Providers>,
@@ -465,6 +469,8 @@ describe('keyboard and focus (R-07)', () => {
       within(nav()).getByRole('button', { name: '展开或收起侧边栏' }),
       within(nav()).getByRole('link', { name: '通知' }),
       within(nav()).getByRole('link', { name: '设置' }),
+      // The header's row ends with 重新体验 while no tour runs (D-74).
+      screen.getByRole('button', { name: '重新体验' }),
       screen.getByRole('button', { name: '页面按钮' }),
       last,
     ].map(at)
@@ -475,15 +481,15 @@ describe('keyboard and focus (R-07)', () => {
     expect(new Set(stops).size).toBe(stops.length)
   })
 
-  it('compact: Tab goes skip link, header button, main, bottom row', async () => {
+  it('compact: Tab goes skip link, header button, 重新体验, main, bottom row', async () => {
     open('/m/notifications', { size: 'compact', slots: { chatBar: TestBar } })
     await screen.findByRole('heading', { level: 1 })
     const names: string[] = []
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       await userEvent.tab()
       names.push(document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '')
     }
-    expect(names).toEqual(['跳到主要内容', '展开或收起侧边栏', '页面按钮', '流程', '栏内按钮'])
+    expect(names).toEqual(['跳到主要内容', '展开或收起侧边栏', '重新体验', '页面按钮', '流程', '栏内按钮'])
   })
 
   it('the skip link moves focus to main', async () => {
@@ -712,5 +718,83 @@ describe('返回上一步 of the guided tour at the header’s end (D-71)', () =
     open('/m/notifications', { locale: 'en', tour: tourStep() })
     await screen.findByRole('heading', { level: 1 })
     expect(screen.getByRole('button', { name: 'Back a step' })).toBeInTheDocument()
+  })
+})
+
+describe('重新体验 at the header’s end while no tour runs (D-74)', () => {
+  const startOver = () => screen.getByRole('button', { name: '重新体验' })
+
+  it('stands where 返回上一步 does, a frosted panel of its own outside the header, when no tour runs', async () => {
+    open('/m/notifications', { slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    const panel = startOver().closest('[data-shell-start-over]') as HTMLElement
+    expect(shellTop()?.lastElementChild).toBe(panel)
+    expect(shellHeader()).not.toContainElement(startOver())
+    expect(panel).toHaveClass('surface-frosted', 'rounded-xl', 'ring-1', 'pointer-events-auto')
+    expect(startOver()).toBeEnabled()
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+  })
+
+  it('is never drawn with 返回上一步: not while the tour runs on the shell, nor while it runs on onboarding on its way here', async () => {
+    const { unmount } = open('/m/notifications', { tour: { back: vi.fn() } })
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '重新体验' })).toBeNull()
+    unmount()
+    // Between onboarding's 完成 and the first step on the shell the tour has no shell step yet: neither is drawn.
+    open('/m/notifications', { running: true })
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: '重新体验' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+  })
+
+  it('starts over from first use: the first scene, not onboarded, the shop’s look, pins and preview gone, nothing kept, at the start page in place of this entry', async () => {
+    const storage = memoryStorage({ [storageKeys.onboarded]: '1', [storageKeys.brand]: 'red', [storageKeys.logo]: '1', [storageKeys.scene]: 's4' })
+    const { runtime, router } = open('/m/notifications', { runtime: { storage, search: '' }, slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1, name: '通知' })
+    expect(runtime.getState().onboarded).toBe(true)
+    expect(runtime.getState().brand).toEqual({ palette: 'red', logo: true })
+    act(() => {
+      runtime.actions.togglePin({ moduleId: 'notifications', blockKey: 'any' })
+      runtime.actions.addModule({ name: '新功能' })
+      runtime.actions.setPreview('long')
+    })
+    await userEvent.click(startOver())
+    const state = runtime.getState()
+    expect(state.scene).toBe(sceneIds[0])
+    expect(state.onboarded).toBe(false)
+    expect(state.brand).toEqual({ palette: 'stock', logo: false })
+    expect(state.pins).toEqual({})
+    expect(state.preview).toBe('normal')
+    // The whole story as a first visit finds it: conversations, modules and what she built included.
+    const { epoch: _restarted, ...rest } = state
+    const { epoch: _fresh, ...first } = createRuntime({ delay: 0, storage: memoryStorage(), search: '' }).getState()
+    expect(rest).toEqual(first)
+    for (const key of Object.values(storageKeys)) expect(storage.items.has(key), key).toBe(false)
+    await screen.findByRole('heading', { level: 1, name: '起始页' })
+    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.historyAction).toBe('REPLACE')
+  })
+
+  it('works from the keyboard: Tab reaches it after the header, Enter starts over', async () => {
+    const { runtime } = open('/m/notifications', { slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    for (let i = 0; i < 40 && document.activeElement !== startOver(); i += 1) await userEvent.tab()
+    expect(startOver()).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await screen.findByRole('heading', { level: 1, name: '起始页' })
+    expect(runtime.getState().scene).toBe(sceneIds[0])
+  })
+
+  it('has no axe violations', async () => {
+    const { container } = open('/m/notifications', { slots: { chatBar: TestBar } })
+    await screen.findByRole('heading', { level: 1 })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('en: is named Start over', async () => {
+    open('/m/notifications', { locale: 'en' })
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument()
   })
 })

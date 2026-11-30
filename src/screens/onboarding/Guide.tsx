@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/containers
 import { celebrate } from '@/components/feedback'
 import { useT } from '@/i18n'
 import { useRuntime, type RuntimeState } from '@/runtime'
-import { ShellTourContext, type ShellTour } from '@/shell'
+import { ShellTourContext, TourRunningContext, type ShellTour } from '@/shell'
 
 import {
   GuideContext,
@@ -344,10 +344,13 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   return (
     <GuideContext value={guide}>
       <ShellTourContext value={shellTour}>
-        {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
-        <GuideTip step={step} onContinue={proceed} onFinish={finish} onReady={onReady} />
-        <TourEndDialog open={ended} onClose={() => setEnded(false)} />
-        {children}
+        {/* Whether the tour is under way at all: the shell's 重新体验 waits until it is over (D-74). */}
+        <TourRunningContext value={running}>
+          {/* Before the screens: the toaster stays the root's last element (`RootLayout`); the tip portals to the body. */}
+          <GuideTip step={step} onContinue={proceed} onFinish={finish} onReady={onReady} />
+          <TourEndDialog open={ended} onClose={() => setEnded(false)} />
+          {children}
+        </TourRunningContext>
       </ShellTourContext>
     </GuideContext>
   )

@@ -16,6 +16,9 @@ const messages: Translation<typeof en> = {
   // 返回上一步 of the guided tour at the header's end (D-71).
   'tour.back': '返回上一步',
 
+  // 重新体验 at the header's end while no tour runs (D-74): the prototype from first use again.
+  startOver: '重新体验',
+
   'device.previewing': '原型状态预览：正在预览「{state}」状态',
   'device.restore': '恢复正常',
   'device.jumped': '已跳到「{scene}」',
@@ -32,7 +35,7 @@ const messages: Translation<typeof en> = {
   'demo.description': '单独展示应用外壳：侧边栏、页头，以及最下面一行的对话栏。',
   'demo.parts.title': '可以看什么',
   'demo.parts.sidebar': '窗口宽时侧边栏完整展开，中等宽度时收成图标栏，窗口窄时收到画面之外、需要时再滑出。页头最前面的按钮用来切换。',
-  'demo.parts.device': '引导进行时，页头末尾是「返回上一步」：退回引导的上一步并重新体验。页面强制显示某种状态（地址里的 ?preview=）时，页头下方会有一行提示，直到恢复正常。',
+  'demo.parts.device': '引导进行时，页头末尾是「返回上一步」：退回引导的上一步并重新体验。引导不在进行时，同一位置是「重新体验」：回到首次使用，从欢迎页重新走一遍。页面强制显示某种状态（地址里的 ?preview=）时，页头下方会有一行提示，直到恢复正常。',
   'demo.parts.bar': '这块区域下方的一行是对话栏的位置。它是布局中的一行，不会盖住页面：这块区域自己滚动。',
   'demo.modules.title': '改动功能',
   'demo.modules.note': '每个按钮调用一个更新时操作，侧边栏会立刻显示变化。',
