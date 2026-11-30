@@ -277,6 +277,10 @@ enabled later, a new decision supersedes D-04 and this section is filled from
 
 - `npm run dev` → <http://localhost:5173> (also startable from the Claude
   desktop app's browser pane via `.claude/launch.json`, configuration `dev`)
+- Hosted on Vercel (D-73): the project is imported from the GitHub repository
+  and every push to `main` deploys. `vercel.json` builds with `npm run build`
+  into `dist/` and sends every path that is not a file to `index.html`, so the
+  browser router's addresses open directly.
 
 ## Base values
 
