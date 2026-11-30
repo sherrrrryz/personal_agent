@@ -310,10 +310,14 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   with no tip — its second part starts as the page opens (`chat.md` § The
   replay of a reply) — and **话题** (`topics-topic`) is the conversation's
   topic link, marked `data-guide="thread-topic"` only once nothing is being
-  answered; **the summary** (`topics-summary`, `continue`, on the topic
-  page's AI 摘要, `data-guide="topic-summary"` once shown, `celebrate`:
-  confetti as the page comes in, the block done): the AI sums up
-  what she has talked about here, and 继续对话 takes her back; then the hold
+  answered; **the summary** (`topics-summary`, `continue`, `celebrate`:
+  confetti as the page comes in, the block done; as amended 2026-11-29
+  nothing is blurred — every region sharp — and the tip points at the
+  sidebar's 话题, current now, once the page's AI 摘要 is shown, marked
+  `data-guide="topic-summary"`; the target is
+  `body:has([data-guide="topic-summary"]) [data-guide="sidebar-base"] a[href="/topics"]`):
+  clicking 话题 moved the sidebar to 话题, the AI sums up what she has
+  talked about here, and 继续对话 takes her back; then the hold
   (`topics-hold`, the topic page, `main` sharp). **Which conversation the
   panel holds follows the step** (`ShellTour.chat`, a script id: the newest
   conversation it answered — set on D-63's steps too — or `null`, closed;

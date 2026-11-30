@@ -1,19 +1,19 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Brand palette “purple” (D-66, 紫), dark: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. Applied by `data-brand=\"purple\"` on <html> (or on any element, to preview it).",
-    "primary": { "$value": "{color.soft-purple.400}" },
+    "$description": "Brand palette “purple” (D-66, 紫; brightened 2026-11-29), dark: the roles a brand palette re-points — primary, ring, the charts and the sidebar's primary, accent and ring. A light, lively fill, so the text on it is dark. Applied by `data-brand=\"purple\"` on <html> (or on any element, to preview it).",
+    "primary": { "$value": "{color.bright-purple.500}" },
     "primary-foreground": { "$value": "{color.warm.950}" },
-    "ring": { "$value": "{color.soft-purple.600}" },
-    "chart-1": { "$value": "{color.soft-purple.300}" },
-    "chart-2": { "$value": "{color.soft-purple.400}" },
-    "chart-3": { "$value": "{color.soft-purple.500}" },
-    "chart-4": { "$value": "{color.soft-purple.600}" },
-    "chart-5": { "$value": "{color.soft-purple.700}" },
-    "sidebar-primary": { "$value": "{color.soft-purple.400}" },
+    "ring": { "$value": "{color.bright-purple.600}" },
+    "chart-1": { "$value": "{color.bright-purple.300}" },
+    "chart-2": { "$value": "{color.bright-purple.400}" },
+    "chart-3": { "$value": "{color.bright-purple.500}" },
+    "chart-4": { "$value": "{color.bright-purple.600}" },
+    "chart-5": { "$value": "{color.bright-purple.700}" },
+    "sidebar-primary": { "$value": "{color.bright-purple.500}" },
     "sidebar-primary-foreground": { "$value": "{color.warm.950}" },
-    "sidebar-accent": { "$value": "{color.soft-purple.900}" },
-    "sidebar-accent-foreground": { "$value": "{color.soft-purple.100}" },
-    "sidebar-ring": { "$value": "{color.soft-purple.600}" }
+    "sidebar-accent": { "$value": "{color.bright-purple.900}" },
+    "sidebar-accent-foreground": { "$value": "{color.bright-purple.100}" },
+    "sidebar-ring": { "$value": "{color.bright-purple.600}" }
   }
 }

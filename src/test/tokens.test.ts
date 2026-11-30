@@ -235,7 +235,7 @@ describe('brand palettes (D-66)', () => {
     'color.sidebar-ring',
   ]
 
-  it('stock, then eight muted palettes — red, orange, yellow, green, cyan, blue, purple, pink (owner: “红橙黄绿青蓝紫粉”)', () => {
+  it('stock, then eight palettes — red, orange, yellow, green, cyan, blue, purple, pink (owner: “红橙黄绿青蓝紫粉”)', () => {
     expect(brandPalettes).toEqual(['stock', ...BRANDS])
     expect(BRANDS).toEqual(['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'])
   })
@@ -245,11 +245,14 @@ describe('brand palettes (D-66)', () => {
       for (const mode of ['light', 'dark'] as const) expect(brandRoles(brand, mode), `${brand} (${mode})`).toEqual(expected)
   })
 
-  it('is muted: no step of a palette has a chroma above 0.1 (owner: “饱和度不要太高”)', () => {
-    for (const token of semantic.filter((each) => each.brand !== undefined)) {
-      const value = primitiveByPath.get(aliasTarget(token.value)!)?.value as { components: number[] }
-      expect(value.components[1], `${token.brand} ${token.path} (${token.mode})`).toBeLessThanOrEqual(0.1)
+  it('is light and lively, with dark text on it (owner: “做更浅饱和度更高的颜色”, which replaced “饱和度不要太高”)', () => {
+    for (const token of semantic.filter((each) => each.brand !== undefined && each.path === 'color.primary')) {
+      const [lightness, chroma] = (primitiveByPath.get(aliasTarget(token.value)!)?.value as { components: number[] }).components
+      expect(lightness, `${token.brand} primary (${token.mode})`).toBeGreaterThanOrEqual(0.7)
+      expect(chroma, `${token.brand} primary (${token.mode})`).toBeGreaterThanOrEqual(0.12)
     }
+    for (const token of semantic.filter((each) => each.brand !== undefined && each.path.endsWith('primary-foreground')))
+      expect(aliasTarget(token.value), `${token.brand} ${token.path} (${token.mode})`).toBe('color.warm.950')
   })
 })
 

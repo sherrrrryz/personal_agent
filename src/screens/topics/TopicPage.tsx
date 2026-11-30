@@ -78,7 +78,7 @@ function TopicBody({ topic, onReload }: { topic: Topic; onReload: () => void }) 
 
   return (
     <>
-      {/* The guided tour's last tip points here once the summary is shown (D-64). */}
+      {/* Marked once the summary is shown: the guided tour's tip on this page waits for it (D-64). */}
       <Section title={t('topic.summary')} data-guide={!loading && !failed && summary ? 'topic-summary' : undefined}>
         <DataState
           state={loading ? 'loading' : failed ? 'error' : summary ? 'ready' : 'empty'}

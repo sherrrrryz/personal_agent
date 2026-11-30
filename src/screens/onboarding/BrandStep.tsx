@@ -21,7 +21,7 @@ import { onboardingPaths } from './paths'
  * `onboarding.brand` — the brand step (D-66), a demo: her shop's logo and its
  * colour. 选择文件 opens no file dialog: it "uploads" the prepared PAWS logo
  * (the owner's). The colour is one of the token source's brand palettes
- * (`stock` and eight muted ones, `tokens/semantic/brand/`); picking one
+ * (`stock` and eight light, lively ones, `tokens/semantic/brand/`); picking one
  * re-themes the whole app at once (`data-brand` on `<html>`, set by
  * `useBrandPalette`) and is kept for the session. The preview beside them
  * shows the logo and a few things drawn in the colour: a primary button,

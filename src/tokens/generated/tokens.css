@@ -20,70 +20,70 @@
   --primitive-color-lilac-950: oklch(0.2 0.028 295);
   --primitive-color-yellow-50: oklch(0.976 0.04 95);
   --primitive-color-yellow-950: oklch(0.255 0.04 90);
-  --primitive-color-soft-red-100: oklch(0.955 0.022 25);
-  --primitive-color-soft-red-300: oklch(0.865 0.05 25);
-  --primitive-color-soft-red-400: oklch(0.77 0.08 25);
-  --primitive-color-soft-red-500: oklch(0.67 0.095 25);
-  --primitive-color-soft-red-600: oklch(0.57 0.095 25);
-  --primitive-color-soft-red-700: oklch(0.48 0.085 25);
-  --primitive-color-soft-red-800: oklch(0.37 0.05 25);
-  --primitive-color-soft-red-900: oklch(0.28 0.035 25);
-  --primitive-color-soft-orange-100: oklch(0.955 0.022 55);
-  --primitive-color-soft-orange-300: oklch(0.865 0.05 55);
-  --primitive-color-soft-orange-400: oklch(0.77 0.08 55);
-  --primitive-color-soft-orange-500: oklch(0.67 0.095 55);
-  --primitive-color-soft-orange-600: oklch(0.57 0.095 55);
-  --primitive-color-soft-orange-700: oklch(0.48 0.085 55);
-  --primitive-color-soft-orange-800: oklch(0.37 0.05 55);
-  --primitive-color-soft-orange-900: oklch(0.28 0.035 55);
-  --primitive-color-soft-yellow-100: oklch(0.955 0.022 88);
-  --primitive-color-soft-yellow-300: oklch(0.865 0.05 88);
-  --primitive-color-soft-yellow-400: oklch(0.77 0.08 88);
-  --primitive-color-soft-yellow-500: oklch(0.67 0.095 88);
-  --primitive-color-soft-yellow-600: oklch(0.57 0.095 88);
-  --primitive-color-soft-yellow-700: oklch(0.48 0.085 88);
-  --primitive-color-soft-yellow-800: oklch(0.37 0.05 88);
-  --primitive-color-soft-yellow-900: oklch(0.28 0.035 88);
-  --primitive-color-soft-green-100: oklch(0.955 0.022 150);
-  --primitive-color-soft-green-300: oklch(0.865 0.05 150);
-  --primitive-color-soft-green-400: oklch(0.77 0.08 150);
-  --primitive-color-soft-green-500: oklch(0.67 0.095 150);
-  --primitive-color-soft-green-600: oklch(0.57 0.095 150);
-  --primitive-color-soft-green-700: oklch(0.48 0.085 150);
-  --primitive-color-soft-green-800: oklch(0.37 0.05 150);
-  --primitive-color-soft-green-900: oklch(0.28 0.035 150);
-  --primitive-color-soft-cyan-100: oklch(0.955 0.022 200);
-  --primitive-color-soft-cyan-300: oklch(0.865 0.05 200);
-  --primitive-color-soft-cyan-400: oklch(0.77 0.08 200);
-  --primitive-color-soft-cyan-500: oklch(0.67 0.095 200);
-  --primitive-color-soft-cyan-600: oklch(0.57 0.095 200);
-  --primitive-color-soft-cyan-700: oklch(0.48 0.085 200);
-  --primitive-color-soft-cyan-800: oklch(0.37 0.05 200);
-  --primitive-color-soft-cyan-900: oklch(0.28 0.035 200);
-  --primitive-color-soft-blue-100: oklch(0.955 0.022 250);
-  --primitive-color-soft-blue-300: oklch(0.865 0.05 250);
-  --primitive-color-soft-blue-400: oklch(0.77 0.08 250);
-  --primitive-color-soft-blue-500: oklch(0.67 0.095 250);
-  --primitive-color-soft-blue-600: oklch(0.57 0.095 250);
-  --primitive-color-soft-blue-700: oklch(0.48 0.085 250);
-  --primitive-color-soft-blue-800: oklch(0.37 0.05 250);
-  --primitive-color-soft-blue-900: oklch(0.28 0.035 250);
-  --primitive-color-soft-purple-100: oklch(0.955 0.022 300);
-  --primitive-color-soft-purple-300: oklch(0.865 0.05 300);
-  --primitive-color-soft-purple-400: oklch(0.77 0.08 300);
-  --primitive-color-soft-purple-500: oklch(0.67 0.095 300);
-  --primitive-color-soft-purple-600: oklch(0.57 0.095 300);
-  --primitive-color-soft-purple-700: oklch(0.48 0.085 300);
-  --primitive-color-soft-purple-800: oklch(0.37 0.05 300);
-  --primitive-color-soft-purple-900: oklch(0.28 0.035 300);
-  --primitive-color-soft-pink-100: oklch(0.955 0.022 355);
-  --primitive-color-soft-pink-300: oklch(0.865 0.05 355);
-  --primitive-color-soft-pink-400: oklch(0.77 0.08 355);
-  --primitive-color-soft-pink-500: oklch(0.67 0.095 355);
-  --primitive-color-soft-pink-600: oklch(0.57 0.095 355);
-  --primitive-color-soft-pink-700: oklch(0.48 0.085 355);
-  --primitive-color-soft-pink-800: oklch(0.37 0.05 355);
-  --primitive-color-soft-pink-900: oklch(0.28 0.035 355);
+  --primitive-color-bright-red-100: oklch(0.945 0.026 22);
+  --primitive-color-bright-red-300: oklch(0.885 0.058 22);
+  --primitive-color-bright-red-400: oklch(0.82 0.097 22);
+  --primitive-color-bright-red-500: oklch(0.75 0.145 22);
+  --primitive-color-bright-red-600: oklch(0.68 0.18 22);
+  --primitive-color-bright-red-700: oklch(0.59 0.17 22);
+  --primitive-color-bright-red-800: oklch(0.46 0.13 22);
+  --primitive-color-bright-red-900: oklch(0.32 0.1 22);
+  --primitive-color-bright-orange-100: oklch(0.945 0.031 55);
+  --primitive-color-bright-orange-300: oklch(0.885 0.068 55);
+  --primitive-color-bright-orange-400: oklch(0.82 0.113 55);
+  --primitive-color-bright-orange-500: oklch(0.75 0.167 55);
+  --primitive-color-bright-orange-600: oklch(0.68 0.162 55);
+  --primitive-color-bright-orange-700: oklch(0.59 0.14 55);
+  --primitive-color-bright-orange-800: oklch(0.46 0.11 55);
+  --primitive-color-bright-orange-900: oklch(0.32 0.076 55);
+  --primitive-color-bright-yellow-100: oklch(0.965 0.043 92);
+  --primitive-color-bright-yellow-300: oklch(0.925 0.09 92);
+  --primitive-color-bright-yellow-400: oklch(0.86 0.16 92);
+  --primitive-color-bright-yellow-500: oklch(0.8 0.155 85);
+  --primitive-color-bright-yellow-600: oklch(0.75 0.15 78);
+  --primitive-color-bright-yellow-700: oklch(0.67 0.139 70);
+  --primitive-color-bright-yellow-800: oklch(0.5 0.105 65);
+  --primitive-color-bright-yellow-900: oklch(0.34 0.074 65);
+  --primitive-color-bright-green-100: oklch(0.945 0.05 150);
+  --primitive-color-bright-green-300: oklch(0.885 0.1 150);
+  --primitive-color-bright-green-400: oklch(0.82 0.15 150);
+  --primitive-color-bright-green-500: oklch(0.75 0.17 150);
+  --primitive-color-bright-green-600: oklch(0.68 0.18 150);
+  --primitive-color-bright-green-700: oklch(0.59 0.156 150);
+  --primitive-color-bright-green-800: oklch(0.46 0.122 150);
+  --primitive-color-bright-green-900: oklch(0.32 0.085 150);
+  --primitive-color-bright-cyan-100: oklch(0.945 0.05 205);
+  --primitive-color-bright-cyan-300: oklch(0.885 0.1 205);
+  --primitive-color-bright-cyan-400: oklch(0.82 0.134 205);
+  --primitive-color-bright-cyan-500: oklch(0.75 0.123 205);
+  --primitive-color-bright-cyan-600: oklch(0.68 0.112 205);
+  --primitive-color-bright-cyan-700: oklch(0.59 0.097 205);
+  --primitive-color-bright-cyan-800: oklch(0.46 0.075 205);
+  --primitive-color-bright-cyan-900: oklch(0.32 0.053 205);
+  --primitive-color-bright-blue-100: oklch(0.945 0.027 245);
+  --primitive-color-bright-blue-300: oklch(0.885 0.058 245);
+  --primitive-color-bright-blue-400: oklch(0.82 0.093 245);
+  --primitive-color-bright-blue-500: oklch(0.75 0.132 245);
+  --primitive-color-bright-blue-600: oklch(0.68 0.164 245);
+  --primitive-color-bright-blue-700: oklch(0.59 0.143 245);
+  --primitive-color-bright-blue-800: oklch(0.46 0.111 245);
+  --primitive-color-bright-blue-900: oklch(0.32 0.078 245);
+  --primitive-color-bright-purple-100: oklch(0.945 0.03 300);
+  --primitive-color-bright-purple-300: oklch(0.885 0.063 300);
+  --primitive-color-bright-purple-400: oklch(0.82 0.102 300);
+  --primitive-color-bright-purple-500: oklch(0.75 0.146 300);
+  --primitive-color-bright-purple-600: oklch(0.68 0.18 300);
+  --primitive-color-bright-purple-700: oklch(0.59 0.17 300);
+  --primitive-color-bright-purple-800: oklch(0.46 0.13 300);
+  --primitive-color-bright-purple-900: oklch(0.32 0.1 300);
+  --primitive-color-bright-pink-100: oklch(0.945 0.03 355);
+  --primitive-color-bright-pink-300: oklch(0.885 0.066 355);
+  --primitive-color-bright-pink-400: oklch(0.82 0.11 355);
+  --primitive-color-bright-pink-500: oklch(0.75 0.165 355);
+  --primitive-color-bright-pink-600: oklch(0.68 0.18 355);
+  --primitive-color-bright-pink-700: oklch(0.59 0.17 355);
+  --primitive-color-bright-pink-800: oklch(0.46 0.13 355);
+  --primitive-color-bright-pink-900: oklch(0.32 0.1 355);
   --primitive-color-white-alpha-10: oklch(1 0 0 / 0.1);
   --primitive-color-white-alpha-15: oklch(1 0 0 / 0.15);
   --primitive-color-warm-alpha-0-70: oklch(0.995 0.004 85 / 0.7);
@@ -268,267 +268,267 @@
 }
 
 [data-brand="red"] {
-  --primary: var(--primitive-color-soft-red-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-red-400);
-  --chart-1: var(--primitive-color-soft-red-300);
-  --chart-2: var(--primitive-color-soft-red-400);
-  --chart-3: var(--primitive-color-soft-red-500);
-  --chart-4: var(--primitive-color-soft-red-600);
-  --chart-5: var(--primitive-color-soft-red-700);
-  --sidebar-primary: var(--primitive-color-soft-red-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-red-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-red-800);
-  --sidebar-ring: var(--primitive-color-soft-red-400);
+  --primary: var(--primitive-color-bright-red-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-red-600);
+  --chart-1: var(--primitive-color-bright-red-300);
+  --chart-2: var(--primitive-color-bright-red-400);
+  --chart-3: var(--primitive-color-bright-red-500);
+  --chart-4: var(--primitive-color-bright-red-600);
+  --chart-5: var(--primitive-color-bright-red-700);
+  --sidebar-primary: var(--primitive-color-bright-red-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-red-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-red-800);
+  --sidebar-ring: var(--primitive-color-bright-red-600);
 }
 
 .dark[data-brand="red"],
 .dark [data-brand="red"] {
-  --primary: var(--primitive-color-soft-red-400);
+  --primary: var(--primitive-color-bright-red-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-red-600);
-  --chart-1: var(--primitive-color-soft-red-300);
-  --chart-2: var(--primitive-color-soft-red-400);
-  --chart-3: var(--primitive-color-soft-red-500);
-  --chart-4: var(--primitive-color-soft-red-600);
-  --chart-5: var(--primitive-color-soft-red-700);
-  --sidebar-primary: var(--primitive-color-soft-red-400);
+  --ring: var(--primitive-color-bright-red-600);
+  --chart-1: var(--primitive-color-bright-red-300);
+  --chart-2: var(--primitive-color-bright-red-400);
+  --chart-3: var(--primitive-color-bright-red-500);
+  --chart-4: var(--primitive-color-bright-red-600);
+  --chart-5: var(--primitive-color-bright-red-700);
+  --sidebar-primary: var(--primitive-color-bright-red-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-red-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-red-100);
-  --sidebar-ring: var(--primitive-color-soft-red-600);
+  --sidebar-accent: var(--primitive-color-bright-red-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-red-100);
+  --sidebar-ring: var(--primitive-color-bright-red-600);
 }
 
 [data-brand="orange"] {
-  --primary: var(--primitive-color-soft-orange-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-orange-400);
-  --chart-1: var(--primitive-color-soft-orange-300);
-  --chart-2: var(--primitive-color-soft-orange-400);
-  --chart-3: var(--primitive-color-soft-orange-500);
-  --chart-4: var(--primitive-color-soft-orange-600);
-  --chart-5: var(--primitive-color-soft-orange-700);
-  --sidebar-primary: var(--primitive-color-soft-orange-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-orange-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-orange-800);
-  --sidebar-ring: var(--primitive-color-soft-orange-400);
+  --primary: var(--primitive-color-bright-orange-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-orange-600);
+  --chart-1: var(--primitive-color-bright-orange-300);
+  --chart-2: var(--primitive-color-bright-orange-400);
+  --chart-3: var(--primitive-color-bright-orange-500);
+  --chart-4: var(--primitive-color-bright-orange-600);
+  --chart-5: var(--primitive-color-bright-orange-700);
+  --sidebar-primary: var(--primitive-color-bright-orange-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-orange-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-orange-800);
+  --sidebar-ring: var(--primitive-color-bright-orange-600);
 }
 
 .dark[data-brand="orange"],
 .dark [data-brand="orange"] {
-  --primary: var(--primitive-color-soft-orange-400);
+  --primary: var(--primitive-color-bright-orange-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-orange-600);
-  --chart-1: var(--primitive-color-soft-orange-300);
-  --chart-2: var(--primitive-color-soft-orange-400);
-  --chart-3: var(--primitive-color-soft-orange-500);
-  --chart-4: var(--primitive-color-soft-orange-600);
-  --chart-5: var(--primitive-color-soft-orange-700);
-  --sidebar-primary: var(--primitive-color-soft-orange-400);
+  --ring: var(--primitive-color-bright-orange-600);
+  --chart-1: var(--primitive-color-bright-orange-300);
+  --chart-2: var(--primitive-color-bright-orange-400);
+  --chart-3: var(--primitive-color-bright-orange-500);
+  --chart-4: var(--primitive-color-bright-orange-600);
+  --chart-5: var(--primitive-color-bright-orange-700);
+  --sidebar-primary: var(--primitive-color-bright-orange-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-orange-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-orange-100);
-  --sidebar-ring: var(--primitive-color-soft-orange-600);
+  --sidebar-accent: var(--primitive-color-bright-orange-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-orange-100);
+  --sidebar-ring: var(--primitive-color-bright-orange-600);
 }
 
 [data-brand="yellow"] {
-  --primary: var(--primitive-color-soft-yellow-500);
+  --primary: var(--primitive-color-bright-yellow-400);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-yellow-400);
-  --chart-1: var(--primitive-color-soft-yellow-300);
-  --chart-2: var(--primitive-color-soft-yellow-400);
-  --chart-3: var(--primitive-color-soft-yellow-500);
-  --chart-4: var(--primitive-color-soft-yellow-600);
-  --chart-5: var(--primitive-color-soft-yellow-700);
-  --sidebar-primary: var(--primitive-color-soft-yellow-500);
+  --ring: var(--primitive-color-bright-yellow-700);
+  --chart-1: var(--primitive-color-bright-yellow-300);
+  --chart-2: var(--primitive-color-bright-yellow-400);
+  --chart-3: var(--primitive-color-bright-yellow-500);
+  --chart-4: var(--primitive-color-bright-yellow-600);
+  --chart-5: var(--primitive-color-bright-yellow-700);
+  --sidebar-primary: var(--primitive-color-bright-yellow-400);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-yellow-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-yellow-800);
-  --sidebar-ring: var(--primitive-color-soft-yellow-400);
+  --sidebar-accent: var(--primitive-color-bright-yellow-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-yellow-800);
+  --sidebar-ring: var(--primitive-color-bright-yellow-700);
 }
 
 .dark[data-brand="yellow"],
 .dark [data-brand="yellow"] {
-  --primary: var(--primitive-color-soft-yellow-400);
+  --primary: var(--primitive-color-bright-yellow-400);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-yellow-600);
-  --chart-1: var(--primitive-color-soft-yellow-300);
-  --chart-2: var(--primitive-color-soft-yellow-400);
-  --chart-3: var(--primitive-color-soft-yellow-500);
-  --chart-4: var(--primitive-color-soft-yellow-600);
-  --chart-5: var(--primitive-color-soft-yellow-700);
-  --sidebar-primary: var(--primitive-color-soft-yellow-400);
+  --ring: var(--primitive-color-bright-yellow-700);
+  --chart-1: var(--primitive-color-bright-yellow-300);
+  --chart-2: var(--primitive-color-bright-yellow-400);
+  --chart-3: var(--primitive-color-bright-yellow-500);
+  --chart-4: var(--primitive-color-bright-yellow-600);
+  --chart-5: var(--primitive-color-bright-yellow-700);
+  --sidebar-primary: var(--primitive-color-bright-yellow-400);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-yellow-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-yellow-100);
-  --sidebar-ring: var(--primitive-color-soft-yellow-600);
+  --sidebar-accent: var(--primitive-color-bright-yellow-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-yellow-100);
+  --sidebar-ring: var(--primitive-color-bright-yellow-700);
 }
 
 [data-brand="green"] {
-  --primary: var(--primitive-color-soft-green-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-green-400);
-  --chart-1: var(--primitive-color-soft-green-300);
-  --chart-2: var(--primitive-color-soft-green-400);
-  --chart-3: var(--primitive-color-soft-green-500);
-  --chart-4: var(--primitive-color-soft-green-600);
-  --chart-5: var(--primitive-color-soft-green-700);
-  --sidebar-primary: var(--primitive-color-soft-green-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-green-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-green-800);
-  --sidebar-ring: var(--primitive-color-soft-green-400);
+  --primary: var(--primitive-color-bright-green-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-green-600);
+  --chart-1: var(--primitive-color-bright-green-300);
+  --chart-2: var(--primitive-color-bright-green-400);
+  --chart-3: var(--primitive-color-bright-green-500);
+  --chart-4: var(--primitive-color-bright-green-600);
+  --chart-5: var(--primitive-color-bright-green-700);
+  --sidebar-primary: var(--primitive-color-bright-green-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-green-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-green-800);
+  --sidebar-ring: var(--primitive-color-bright-green-600);
 }
 
 .dark[data-brand="green"],
 .dark [data-brand="green"] {
-  --primary: var(--primitive-color-soft-green-400);
+  --primary: var(--primitive-color-bright-green-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-green-600);
-  --chart-1: var(--primitive-color-soft-green-300);
-  --chart-2: var(--primitive-color-soft-green-400);
-  --chart-3: var(--primitive-color-soft-green-500);
-  --chart-4: var(--primitive-color-soft-green-600);
-  --chart-5: var(--primitive-color-soft-green-700);
-  --sidebar-primary: var(--primitive-color-soft-green-400);
+  --ring: var(--primitive-color-bright-green-600);
+  --chart-1: var(--primitive-color-bright-green-300);
+  --chart-2: var(--primitive-color-bright-green-400);
+  --chart-3: var(--primitive-color-bright-green-500);
+  --chart-4: var(--primitive-color-bright-green-600);
+  --chart-5: var(--primitive-color-bright-green-700);
+  --sidebar-primary: var(--primitive-color-bright-green-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-green-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-green-100);
-  --sidebar-ring: var(--primitive-color-soft-green-600);
+  --sidebar-accent: var(--primitive-color-bright-green-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-green-100);
+  --sidebar-ring: var(--primitive-color-bright-green-600);
 }
 
 [data-brand="cyan"] {
-  --primary: var(--primitive-color-soft-cyan-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-cyan-400);
-  --chart-1: var(--primitive-color-soft-cyan-300);
-  --chart-2: var(--primitive-color-soft-cyan-400);
-  --chart-3: var(--primitive-color-soft-cyan-500);
-  --chart-4: var(--primitive-color-soft-cyan-600);
-  --chart-5: var(--primitive-color-soft-cyan-700);
-  --sidebar-primary: var(--primitive-color-soft-cyan-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-cyan-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-cyan-800);
-  --sidebar-ring: var(--primitive-color-soft-cyan-400);
+  --primary: var(--primitive-color-bright-cyan-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-cyan-600);
+  --chart-1: var(--primitive-color-bright-cyan-300);
+  --chart-2: var(--primitive-color-bright-cyan-400);
+  --chart-3: var(--primitive-color-bright-cyan-500);
+  --chart-4: var(--primitive-color-bright-cyan-600);
+  --chart-5: var(--primitive-color-bright-cyan-700);
+  --sidebar-primary: var(--primitive-color-bright-cyan-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-cyan-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-cyan-800);
+  --sidebar-ring: var(--primitive-color-bright-cyan-600);
 }
 
 .dark[data-brand="cyan"],
 .dark [data-brand="cyan"] {
-  --primary: var(--primitive-color-soft-cyan-400);
+  --primary: var(--primitive-color-bright-cyan-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-cyan-600);
-  --chart-1: var(--primitive-color-soft-cyan-300);
-  --chart-2: var(--primitive-color-soft-cyan-400);
-  --chart-3: var(--primitive-color-soft-cyan-500);
-  --chart-4: var(--primitive-color-soft-cyan-600);
-  --chart-5: var(--primitive-color-soft-cyan-700);
-  --sidebar-primary: var(--primitive-color-soft-cyan-400);
+  --ring: var(--primitive-color-bright-cyan-600);
+  --chart-1: var(--primitive-color-bright-cyan-300);
+  --chart-2: var(--primitive-color-bright-cyan-400);
+  --chart-3: var(--primitive-color-bright-cyan-500);
+  --chart-4: var(--primitive-color-bright-cyan-600);
+  --chart-5: var(--primitive-color-bright-cyan-700);
+  --sidebar-primary: var(--primitive-color-bright-cyan-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-cyan-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-cyan-100);
-  --sidebar-ring: var(--primitive-color-soft-cyan-600);
+  --sidebar-accent: var(--primitive-color-bright-cyan-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-cyan-100);
+  --sidebar-ring: var(--primitive-color-bright-cyan-600);
 }
 
 [data-brand="blue"] {
-  --primary: var(--primitive-color-soft-blue-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-blue-400);
-  --chart-1: var(--primitive-color-soft-blue-300);
-  --chart-2: var(--primitive-color-soft-blue-400);
-  --chart-3: var(--primitive-color-soft-blue-500);
-  --chart-4: var(--primitive-color-soft-blue-600);
-  --chart-5: var(--primitive-color-soft-blue-700);
-  --sidebar-primary: var(--primitive-color-soft-blue-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-blue-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-blue-800);
-  --sidebar-ring: var(--primitive-color-soft-blue-400);
+  --primary: var(--primitive-color-bright-blue-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-blue-600);
+  --chart-1: var(--primitive-color-bright-blue-300);
+  --chart-2: var(--primitive-color-bright-blue-400);
+  --chart-3: var(--primitive-color-bright-blue-500);
+  --chart-4: var(--primitive-color-bright-blue-600);
+  --chart-5: var(--primitive-color-bright-blue-700);
+  --sidebar-primary: var(--primitive-color-bright-blue-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-blue-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-blue-800);
+  --sidebar-ring: var(--primitive-color-bright-blue-600);
 }
 
 .dark[data-brand="blue"],
 .dark [data-brand="blue"] {
-  --primary: var(--primitive-color-soft-blue-400);
+  --primary: var(--primitive-color-bright-blue-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-blue-600);
-  --chart-1: var(--primitive-color-soft-blue-300);
-  --chart-2: var(--primitive-color-soft-blue-400);
-  --chart-3: var(--primitive-color-soft-blue-500);
-  --chart-4: var(--primitive-color-soft-blue-600);
-  --chart-5: var(--primitive-color-soft-blue-700);
-  --sidebar-primary: var(--primitive-color-soft-blue-400);
+  --ring: var(--primitive-color-bright-blue-600);
+  --chart-1: var(--primitive-color-bright-blue-300);
+  --chart-2: var(--primitive-color-bright-blue-400);
+  --chart-3: var(--primitive-color-bright-blue-500);
+  --chart-4: var(--primitive-color-bright-blue-600);
+  --chart-5: var(--primitive-color-bright-blue-700);
+  --sidebar-primary: var(--primitive-color-bright-blue-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-blue-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-blue-100);
-  --sidebar-ring: var(--primitive-color-soft-blue-600);
+  --sidebar-accent: var(--primitive-color-bright-blue-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-blue-100);
+  --sidebar-ring: var(--primitive-color-bright-blue-600);
 }
 
 [data-brand="purple"] {
-  --primary: var(--primitive-color-soft-purple-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-purple-400);
-  --chart-1: var(--primitive-color-soft-purple-300);
-  --chart-2: var(--primitive-color-soft-purple-400);
-  --chart-3: var(--primitive-color-soft-purple-500);
-  --chart-4: var(--primitive-color-soft-purple-600);
-  --chart-5: var(--primitive-color-soft-purple-700);
-  --sidebar-primary: var(--primitive-color-soft-purple-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-purple-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-purple-800);
-  --sidebar-ring: var(--primitive-color-soft-purple-400);
+  --primary: var(--primitive-color-bright-purple-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-purple-600);
+  --chart-1: var(--primitive-color-bright-purple-300);
+  --chart-2: var(--primitive-color-bright-purple-400);
+  --chart-3: var(--primitive-color-bright-purple-500);
+  --chart-4: var(--primitive-color-bright-purple-600);
+  --chart-5: var(--primitive-color-bright-purple-700);
+  --sidebar-primary: var(--primitive-color-bright-purple-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-purple-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-purple-800);
+  --sidebar-ring: var(--primitive-color-bright-purple-600);
 }
 
 .dark[data-brand="purple"],
 .dark [data-brand="purple"] {
-  --primary: var(--primitive-color-soft-purple-400);
+  --primary: var(--primitive-color-bright-purple-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-purple-600);
-  --chart-1: var(--primitive-color-soft-purple-300);
-  --chart-2: var(--primitive-color-soft-purple-400);
-  --chart-3: var(--primitive-color-soft-purple-500);
-  --chart-4: var(--primitive-color-soft-purple-600);
-  --chart-5: var(--primitive-color-soft-purple-700);
-  --sidebar-primary: var(--primitive-color-soft-purple-400);
+  --ring: var(--primitive-color-bright-purple-600);
+  --chart-1: var(--primitive-color-bright-purple-300);
+  --chart-2: var(--primitive-color-bright-purple-400);
+  --chart-3: var(--primitive-color-bright-purple-500);
+  --chart-4: var(--primitive-color-bright-purple-600);
+  --chart-5: var(--primitive-color-bright-purple-700);
+  --sidebar-primary: var(--primitive-color-bright-purple-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-purple-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-purple-100);
-  --sidebar-ring: var(--primitive-color-soft-purple-600);
+  --sidebar-accent: var(--primitive-color-bright-purple-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-purple-100);
+  --sidebar-ring: var(--primitive-color-bright-purple-600);
 }
 
 [data-brand="pink"] {
-  --primary: var(--primitive-color-soft-pink-600);
-  --primary-foreground: var(--primitive-color-warm-50);
-  --ring: var(--primitive-color-soft-pink-400);
-  --chart-1: var(--primitive-color-soft-pink-300);
-  --chart-2: var(--primitive-color-soft-pink-400);
-  --chart-3: var(--primitive-color-soft-pink-500);
-  --chart-4: var(--primitive-color-soft-pink-600);
-  --chart-5: var(--primitive-color-soft-pink-700);
-  --sidebar-primary: var(--primitive-color-soft-pink-600);
-  --sidebar-primary-foreground: var(--primitive-color-warm-50);
-  --sidebar-accent: var(--primitive-color-soft-pink-100);
-  --sidebar-accent-foreground: var(--primitive-color-soft-pink-800);
-  --sidebar-ring: var(--primitive-color-soft-pink-400);
+  --primary: var(--primitive-color-bright-pink-500);
+  --primary-foreground: var(--primitive-color-warm-950);
+  --ring: var(--primitive-color-bright-pink-600);
+  --chart-1: var(--primitive-color-bright-pink-300);
+  --chart-2: var(--primitive-color-bright-pink-400);
+  --chart-3: var(--primitive-color-bright-pink-500);
+  --chart-4: var(--primitive-color-bright-pink-600);
+  --chart-5: var(--primitive-color-bright-pink-700);
+  --sidebar-primary: var(--primitive-color-bright-pink-500);
+  --sidebar-primary-foreground: var(--primitive-color-warm-950);
+  --sidebar-accent: var(--primitive-color-bright-pink-100);
+  --sidebar-accent-foreground: var(--primitive-color-bright-pink-800);
+  --sidebar-ring: var(--primitive-color-bright-pink-600);
 }
 
 .dark[data-brand="pink"],
 .dark [data-brand="pink"] {
-  --primary: var(--primitive-color-soft-pink-400);
+  --primary: var(--primitive-color-bright-pink-500);
   --primary-foreground: var(--primitive-color-warm-950);
-  --ring: var(--primitive-color-soft-pink-600);
-  --chart-1: var(--primitive-color-soft-pink-300);
-  --chart-2: var(--primitive-color-soft-pink-400);
-  --chart-3: var(--primitive-color-soft-pink-500);
-  --chart-4: var(--primitive-color-soft-pink-600);
-  --chart-5: var(--primitive-color-soft-pink-700);
-  --sidebar-primary: var(--primitive-color-soft-pink-400);
+  --ring: var(--primitive-color-bright-pink-600);
+  --chart-1: var(--primitive-color-bright-pink-300);
+  --chart-2: var(--primitive-color-bright-pink-400);
+  --chart-3: var(--primitive-color-bright-pink-500);
+  --chart-4: var(--primitive-color-bright-pink-600);
+  --chart-5: var(--primitive-color-bright-pink-700);
+  --sidebar-primary: var(--primitive-color-bright-pink-500);
   --sidebar-primary-foreground: var(--primitive-color-warm-950);
-  --sidebar-accent: var(--primitive-color-soft-pink-900);
-  --sidebar-accent-foreground: var(--primitive-color-soft-pink-100);
-  --sidebar-ring: var(--primitive-color-soft-pink-600);
+  --sidebar-accent: var(--primitive-color-bright-pink-900);
+  --sidebar-accent-foreground: var(--primitive-color-bright-pink-100);
+  --sidebar-ring: var(--primitive-color-bright-pink-600);
 }
 
 /* Breakpoints are literals: a media or container query cannot read a custom property. */

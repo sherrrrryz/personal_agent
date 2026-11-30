@@ -228,26 +228,38 @@ change the look, change a value here and run `npm run tokens:build`.
 
 ## Brand palettes
 
-Her shop's colour (D-66, owner: "店铺颜色可以红橙黄绿青蓝紫粉都支持，让用户选一种，提供的颜色饱和度不要太高"):
+Her shop's colour (D-66, owner: "店铺颜色可以红橙黄绿青蓝紫粉都支持，让用户选一种，提供的颜色饱和度不要太高";
+brightened 2026-11-29, owner: "现在我觉得自定义颜色都太深太暗淡了，做更浅饱和度更高的颜色"):
 picked on the onboarding brand step, it re-themes the whole app. **Amends D-43**
 for this one thing: the components stay stock, and only the values behind a
 few roles change.
 
-- **Primitives:** eight muted ramps, `color.soft-red`, `-orange`, `-yellow`,
-  `-green`, `-cyan`, `-blue`, `-purple` and `-pink` (hues 25 · 55 · 88 · 150 ·
-  200 · 250 · 300 · 355), steps 100 · 300 · 400 · 500 · 600 · 700 · 800 · 900.
-  Lightness follows the warm ramp; the chroma is low (at most 0.095;
-  `src/test/tokens.test.ts` fails above 0.1).
+- **Primitives:** eight light, lively ramps, `color.bright-red`, `-orange`,
+  `-yellow`, `-green`, `-cyan`, `-blue`, `-purple` and `-pink` (hues 22 · 55 ·
+  92→65 · 150 · 205 · 245 · 300 · 355), steps 100 · 300 · 400 · 500 · 600 ·
+  700 · 800 · 900 at lightness 0.945 · 0.885 · 0.82 · 0.75 · 0.68 · 0.59 ·
+  0.46 · 0.32. Chroma aims at 0.05 · 0.10 · 0.15 · 0.17 · 0.18 · 0.17 · 0.13 ·
+  0.10 and is capped at 96 % of the sRGB edge for the hue, so red, blue and
+  cyan run a little softer at the light end than green and pink. **Yellow** is
+  its own ramp: lighter (its 400 is 0.86) and turning to amber as it darkens
+  (hue 92 at the top, 65 at the bottom), because a yellow at 0.75 reads as
+  mustard and a dark yellow as olive.
+  `src/test/tokens.test.ts` keeps every palette's primary light (lightness at
+  least 0.7) and lively (chroma at least 0.12), with dark text on it.
 - **A palette** is a pair of files on the semantic tier,
   `tokens/semantic/brand/<name>.json` (light) and `<name>.dark.json`. Every
   palette re-points the same 13 roles, in this order, and nothing else (the
   build fails otherwise): `primary`, `primary-foreground`, `ring`,
   `chart-1`…`chart-5`, `sidebar-primary`, `sidebar-primary-foreground`,
   `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-ring`.
-  - **Light:** primary 600 (yellow 500, with dark text), ring 400, charts 300 to 700,
-    sidebar accent 100 with text 800.
-  - **Dark:** primary 400 with dark text, ring 600, charts 300 to 700, sidebar
-    accent 900 with text 100.
+  - **Both modes:** primary and sidebar primary 500 (yellow 400), with dark
+    text (`color.warm.950`) — the fills are light, so white text would fade;
+    ring and sidebar ring 600 (yellow 700), so the focus ring shows on the
+    page, on white cards and on the dark surfaces; charts 300 to 700. The
+    primary is the same colour in light and dark, so the swatch she picked is
+    the colour she gets in either mode.
+  - **Light:** sidebar accent 100 with text 800.
+  - **Dark:** sidebar accent 900 with text 100.
 - **CSS:** the build emits, after `.dark`, `[data-brand="<name>"] { … }` and
   `.dark[data-brand="<name>"], .dark [data-brand="<name>"] { … }` for each
   palette, plus `stock`, which puts back the base values of the 13 roles.
