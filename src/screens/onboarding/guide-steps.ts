@@ -16,7 +16,8 @@ import { afterOnboarding, onboardingPaths } from './paths'
  * be clicked but 返回上一步 and the ⋯ button. When it ends she explores freely.
  *
  * On the shell (D-60) a step also names the regions that stay sharp; the rest
- * of the shell is blurred and inert. There only 继续 — or the step's target —
+ * of the shell is inert, and on the first five steps blurred (D-60 as amended
+ * 2026-11-30). There only 继续 — or the step's target —
  * responds: no 返回上一步, no ⋯ button, no dialog.
  */
 export type GuideStep = {
@@ -38,8 +39,14 @@ export type GuideStep = {
    * `hold` (D-60): no tip, and the lock stays on — the tour pauses here until a later part goes on from it.
    */
   kind?: 'click' | 'continue' | 'hold'
-  /** On the shell (D-60): the regions that stay sharp. Every other region of the shell is blurred and inert. */
+  /** On the shell (D-60): the regions that stay sharp. Every other region of the shell is inert — and blurred, where the step says `blur`. */
   sharp?: GuideRegion[]
+  /**
+   * On the shell (D-60 as amended 2026-11-30; owner: "只有头几步引导有模糊，后面用户理解了界面的各个内容后就不需要模糊非引导内容了"):
+   * the regions the step does not keep sharp are blurred as well as locked. Only the first steps, which
+   * show her the parts of the interface, blur; after them she knows the parts, and only the lock holds them.
+   */
+  blur?: boolean
   /**
    * What stays usable under the step's lock (D-60 as amended 2026-11-29), as CSS selectors. `press`: a
    * press and its release go through, so a drag works there, but a click and a key are still stopped —
@@ -159,10 +166,11 @@ export const guideSteps: GuideStep[] = [
   { id: 'confirm', path: onboardingPaths.modules, target: '[data-guide="modules-confirm"]', say: 'guide.confirm', side: 'right' },
   // Step 3 (D-59): 完成, which leaves onboarding for 通知. The tip stands below, where it covers nothing.
   { id: 'finish', path: onboardingPaths.accounts, target: '[data-guide="accounts-finish"]', say: 'guide.finish', side: 'bottom' },
-  // The main page (D-60), on 通知: four tips with 继续, then 功能设置.
-  { id: 'shell-base', path: afterOnboarding, kind: 'continue', target: '[data-guide="sidebar-base"]', say: 'guide.shell.base', side: 'right', sharp: ['sidebar'] },
-  { id: 'shell-shop', path: afterOnboarding, kind: 'continue', target: '[data-guide="sidebar-shop"]', say: 'guide.shell.shop', side: 'right', sharp: ['sidebar'] },
-  { id: 'shell-chat', path: afterOnboarding, kind: 'continue', target: '[data-guide="chat"]', say: 'guide.shell.chat', side: 'top', sharp: ['sidebar', 'chat'] },
+  // The main page (D-60), on 通知: four tips with 继续, then 功能设置. These five show her the parts of the
+  // interface, so what they are not about is blurred; no step after them blurs (D-60 as amended 2026-11-30).
+  { id: 'shell-base', path: afterOnboarding, kind: 'continue', blur: true, target: '[data-guide="sidebar-base"]', say: 'guide.shell.base', side: 'right', sharp: ['sidebar'] },
+  { id: 'shell-shop', path: afterOnboarding, kind: 'continue', blur: true, target: '[data-guide="sidebar-shop"]', say: 'guide.shell.shop', side: 'right', sharp: ['sidebar'] },
+  { id: 'shell-chat', path: afterOnboarding, kind: 'continue', blur: true, target: '[data-guide="chat"]', say: 'guide.shell.chat', side: 'top', sharp: ['sidebar', 'chat'] },
   {
     id: 'shell-notifications',
     path: afterOnboarding,
@@ -172,10 +180,11 @@ export const guideSteps: GuideStep[] = [
     say: 'guide.shell.notifications',
     side: 'bottom',
     sharp: ['main'],
+    blur: true,
   },
-  { id: 'shell-settings', path: afterOnboarding, target: '[data-guide="module-settings"]', say: 'guide.shell.settings', side: 'bottom', sharp: ['header'], settings: false },
+  { id: 'shell-settings', path: afterOnboarding, target: '[data-guide="module-settings"]', say: 'guide.shell.settings', side: 'bottom', sharp: ['header'], settings: false, blur: true },
   // 功能设置's window is open (D-63): what its workflow is, and that she changes it by talking to the AI.
-  // The whole shell is blurred behind the window; its canvas pans by drag and zooms (D-60 as amended).
+  // The whole shell is locked behind the window, not blurred; its canvas pans by drag and zooms (D-60 as amended).
   { id: 'settings-workflow', path: afterOnboarding, kind: 'continue', target: settingsCanvas, say: 'guide.settings.workflow', side: 'top', sharp: [], open: canvasOpen, settings: true },
   // The chat bar is sharp from here to 接受: the suggestion, then her two answers, typed in for her, each with 发送.
   // The suggestion is in the bar at the bottom; what it sends docks the chat at the inline end (D-68), so the

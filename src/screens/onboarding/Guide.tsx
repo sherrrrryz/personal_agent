@@ -70,12 +70,14 @@ function eachRegion(visit: (element: HTMLElement, region: GuideRegion) => void) 
 }
 
 /**
- * The blur of a step on the shell (D-60): every region the step does not keep
- * sharp is marked `data-guide-blurred` (src/index.css blurs it) and made
- * inert, so it is out of the Tab order and hidden from assistive technology
- * too. Checked every frame: the shell's parts mount after the route changes.
+ * What a step on the shell holds away (D-60): every region the step does not
+ * keep sharp is made inert — out of the Tab order and hidden from assistive
+ * technology, on top of the lock — and marked `data-guide-away`. Where the
+ * step says `blur` (its first five steps; D-60 as amended 2026-11-30) it is
+ * also marked `data-guide-blurred`, which src/index.css blurs. Checked every
+ * frame: the shell's parts mount after the route changes.
  */
-function useGuideBlur(sharp: GuideRegion[] | undefined) {
+function useGuideBlur(sharp: GuideRegion[] | undefined, blur: boolean) {
   const key = sharp?.join(' ')
   useEffect(() => {
     if (key === undefined) return
@@ -83,9 +85,10 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
     let frame = 0
     const mark = () => {
       eachRegion((element, region) => {
-        const blurred = !keep.includes(region)
-        if (element.hasAttribute('data-guide-blurred') !== blurred) element.toggleAttribute('data-guide-blurred', blurred)
-        if (element.inert !== blurred) element.inert = blurred
+        const away = !keep.includes(region)
+        if (element.hasAttribute('data-guide-away') !== away) element.toggleAttribute('data-guide-away', away)
+        if (element.hasAttribute('data-guide-blurred') !== (away && blur)) element.toggleAttribute('data-guide-blurred', away && blur)
+        if (element.inert !== away) element.inert = away
       })
       frame = requestAnimationFrame(mark)
     }
@@ -93,11 +96,12 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
     return () => {
       cancelAnimationFrame(frame)
       eachRegion((element) => {
+        element.removeAttribute('data-guide-away')
         element.removeAttribute('data-guide-blurred')
         element.inert = false
       })
     }
-  }, [key])
+  }, [key, blur])
 }
 
 /**
@@ -150,8 +154,8 @@ function resumeAt(state: RuntimeState, pathname: string, search: string): number
  * click on the target goes through and moves the tour on.
  *
  * Mounted above the router's screens (`RootLayout`), so the tour goes on
- * from onboarding's 完成 onto the shell (D-60). There a step blurs what it is
- * not about (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
+ * from onboarding's 完成 onto the shell (D-60). There a step holds away what it is
+ * not about — inert, and blurred on the first five steps (`useGuideBlur`); only 继续 in the tip (a `continue` step) or the
  * target (a `click` step), and 返回 in the tip, respond — no dialog, no menu; and a `hold` step
  * keeps the lock on with nothing to click but what the step leaves `open`: on 功能设置's window, its
  * workflow canvas pans by drag and zooms by its three buttons (D-60 as amended 2026-11-29).
@@ -268,7 +272,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     const path = stepPath(step, runtime.getState())
     if (path !== here.current) navigate(path)
   }, [step, navigate, runtime])
-  useGuideBlur(step?.sharp)
+  useGuideBlur(step?.sharp, step?.blur === true)
   const proceed = useCallback(() => setIndex((at) => (at === null ? null : at + 1)), [])
 
   // The lock. Listening on the window, in the capture phase, it sees every event before the page does.

@@ -247,10 +247,13 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   chat bar's panel), the page's content (the tip at its first block, 概况, below it —
   above there is no room under the header), then 功能设置 in the header (`[data-guide=module-settings]`).
   A shell step names the regions that stay **sharp** (`sharp`: `sidebar`,
-  `header`, `main`, `chat`); the provider marks every other region —
+  `header`, `main`, `chat`); the provider makes every other region —
   the kit sidebar's `[data-slot=sidebar-inner]`, `[data-shell-header]`,
-  `main#main`, `[data-shell-bar]` — `data-guide-blurred` and makes it
-  `inert`. `src/index.css` blurs a marked region by `guide.blur`
+  `main#main`, `[data-shell-bar]` — `inert` and marks it `data-guide-away`.
+  Only a step with `blur` (the five below; D-60 as amended 2026-11-30, owner:
+  "只有头几步引导有模糊，后面用户理解了界面的各个内容后就不需要模糊非引导内容了")
+  also marks it `data-guide-blurred`; no later step blurs, the lock alone
+  holds the rest. `src/index.css` blurs a marked region by `guide.blur`
   (`{blur.sm}`); under reduced transparency and forced colours it is dimmed
   instead (`opacity-50`, the kit's disabled look); there is no transition.
   基础 and 我的店: the sidebar sharp; the chat box: the sidebar and the chat
@@ -291,7 +294,7 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
 - **The tour in 功能设置** (D-63; owner: "然后功能设置引导打开后再加2个引导…对话需要分2-3步，保证ai理解用户意图，对话也是你直接生成然后引导用户点击发送"):
   after 功能设置, nine steps (`guide-steps.ts`): **the workflow**
   (`settings-workflow`, `continue`, the tip above the window's canvas, the
-  whole shell blurred) — what 通知's workflow does and that she changes it
+  whole shell held away, not blurred) — what 通知's workflow does and that she changes it
   by talking to the AI; **the suggestion** (`settings-suggest`, `click`):
   the chat bar's chip 把同类型通知放在一起 (`[data-suggestion]`); **发送**
   twice (`settings-send-1`, `-2`): her answer types itself into the bar's

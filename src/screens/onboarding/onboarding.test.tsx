@@ -574,30 +574,34 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const layout = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(16, 16, 160, 40))
     onTestFinished(() => layout.mockRestore())
 
-    // Which parts of the shell are blurred (and inert) — every part the step does not keep sharp.
+    // Which parts of the shell are held away (inert) — every part the step does not keep sharp. Only the
+    // first five steps blur them too (D-60 as amended 2026-11-30): `blur` says whether they are blurred.
     const regions = {
-      sidebar: () => document.querySelector('[data-slot="sidebar-inner"]'),
-      header: () => document.querySelector('[data-shell-header]'),
-      main: () => document.querySelector('main#main'),
-      chat: () => document.querySelector('[data-shell-bar]'),
+      sidebar: () => document.querySelector<HTMLElement>('[data-slot="sidebar-inner"]'),
+      header: () => document.querySelector<HTMLElement>('[data-shell-header]'),
+      main: () => document.querySelector<HTMLElement>('main#main'),
+      chat: () => document.querySelector<HTMLElement>('[data-shell-bar]'),
     }
-    const blurred = () =>
-      Object.entries(regions)
-        .filter(([, find]) => find()?.hasAttribute('data-guide-blurred'))
-        .map(([region]) => region)
+    const away = () => {
+      const held = Object.entries(regions).filter(([, find]) => find()?.inert === true)
+      for (const [region, find] of held) expect(find()?.hasAttribute('data-guide-away'), region).toBe(true)
+      return held.map(([region]) => region)
+    }
+    const blur = () => Object.values(regions).some((find) => find()?.hasAttribute('data-guide-blurred'))
     // The guide's own live region: what the tip says.
     const live = () => document.querySelector<HTMLElement>('[data-guide-said]')
     const proceed = () => screen.getByRole('button', { name: '继续' })
 
     // 基础: the sidebar sharp, the rest blurred; 继续 has the focus and the guide's words as its description.
     await waitFor(() => expect(proceed()).toHaveFocus())
-    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(away()).toEqual(['header', 'main', 'chat'])
+    expect(blur()).toBe(true)
     expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/)
     expect(proceed()).toHaveAccessibleDescription(/「基础」里是每个人都有的功能/)
     // The lock: a link in the sharp sidebar, Enter on it, a key — nothing responds but 继续.
     await userEvent.click(screen.getByRole('link', { name: '预约' }))
     expect(router.state.location.pathname).toBe('/m/notifications')
-    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(away()).toEqual(['header', 'main', 'chat'])
 
     // 返回 beside 继续: from the first shell step back across to 完成 on step 3, which leads on again.
     // The tip's own 返回 (a dedicated chat's header has a 返回 of its own, D-64).
@@ -609,7 +613,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(back())
     await heading('连接账号')
     expect(router.state.location.pathname).toBe('/onboarding/accounts')
-    expect(blurred()).toEqual([])
+    expect(away()).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: '完成' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/m/notifications'))
     await waitFor(() => expect(live()).toHaveTextContent(/「基础」里是每个人都有的功能/))
@@ -617,37 +621,39 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // 我的店, then the chat box (the sidebar and the chat sharp), then 通知's content.
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
-    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(away()).toEqual(['header', 'main', 'chat'])
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
-    expect(blurred()).toEqual(['header', 'main'])
+    expect(away()).toEqual(['header', 'main'])
     // 返回 plays 我的店 again, its blur restored.
     await userEvent.click(back())
     await waitFor(() => expect(live()).toHaveTextContent(/「我的店」里是 AI 按你的回答/))
-    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(away()).toEqual(['header', 'main', 'chat'])
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/这是对话框/))
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
 
     // 功能设置: the header sharp; no 继续 — 功能设置 itself is the way on, and it opens its window.
     await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
-    expect(blurred()).toEqual(['sidebar', 'main', 'chat'])
+    expect(away()).toEqual(['sidebar', 'main', 'chat'])
+    expect(blur()).toBe(true)
     expect(screen.queryByRole('button', { name: '继续' })).toBeNull()
     // 返回 is there too: back to the content, then on again.
     await userEvent.click(back())
     await waitFor(() => expect(live()).toHaveTextContent(/这里是「通知」/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/点「功能设置」/))
     await userEvent.click(screen.getByRole('button', { name: '功能设置' }))
     const settings = await screen.findByRole('dialog', { name: '功能设置' })
 
-    // In the window (D-63) the tip is on its workflow, with 返回 and 继续; the whole shell is blurred behind
-    // the window, and the lock is on — the window's close button and Escape do nothing.
-    await waitFor(() => expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat']))
+    // In the window (D-63) the tip is on its workflow, with 返回 and 继续; the whole shell is held away behind
+    // the window, not blurred (D-60 as amended 2026-11-30), and the lock is on — the window's close button and Escape do nothing.
+    await waitFor(() => expect(away()).toEqual(['sidebar', 'header', 'main', 'chat']))
+    expect(blur()).toBe(false)
     await waitFor(() => expect(live()).toHaveTextContent(/这是「通知」的流程/))
     expect(proceed()).toBeInTheDocument()
     await userEvent.click(within(settings).getByRole('button', { name: '关闭' }))
@@ -690,7 +696,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // 继续 (D-63): the suggestion in the chat bar, which is sharp now; the rest stays blurred.
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent('试试让 AI 把同类型的通知放在一起。'))
-    expect(blurred()).toEqual(['sidebar', 'header', 'main'])
+    expect(away()).toEqual(['sidebar', 'header', 'main'])
     const bar = document.querySelector<HTMLElement>('[data-shell-bar]')!
     const field = within(bar).getByRole('textbox')
     const send = () => within(bar).getByRole('button', { name: '发送' })
@@ -720,7 +726,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await waitFor(() => expect(settings.querySelector('[data-slot="workflow-canvas-view"]')).toHaveAttribute('aria-busy', 'true'))
     expect(document.querySelector('[data-guide-tip]')).toBeNull()
     await waitFor(() => expect(live()).toHaveTextContent(/流程更新为第 2 版/), { timeout: 6000 })
-    expect(blurred()).toEqual(['sidebar', 'header', 'main', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'main', 'chat'])
     // 返回: version 1 again, the change waiting for 接受.
     await userEvent.click(back())
     await waitFor(() => expect(live()).toHaveTextContent('点击接受'))
@@ -734,7 +740,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(within(screen.getByRole('dialog', { name: '功能设置' })).getByRole('button', { name: '关闭' }))
     await waitFor(() => expect(live()).toHaveTextContent(/这是新的通知界面/))
     expect(screen.queryByRole('dialog', { name: '功能设置' })).toBeNull()
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
+    expect(blur()).toBe(false)
     expect([...document.querySelectorAll('main [data-block-key^="important-"]')].map((block) => block.getAttribute('data-block-key'))).toEqual([
       'important-profession.appointments',
       'important-profession.inventory',
@@ -755,7 +762,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const research = '帮我调研现在市场上最流行的低敏香波'
     await waitFor(() => expect(field).toHaveValue(research))
     await waitFor(() => expect(live()).toHaveTextContent(/AI 还能帮你做调研/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'main'])
+    expect(away()).toEqual(['sidebar', 'header', 'main'])
+    expect(blur()).toBe(false)
     expect(bar.querySelector('[data-chat-panel]')).toBeNull()
     // 返回: the new 通知 page again, the field empty; then on again.
     await userEvent.click(back())
@@ -783,7 +791,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const thread = `/chat/${researchConversation()[0].id}`
     await waitFor(() => expect(router.state.location.pathname).toBe(thread))
     await waitFor(() => expect(live()).toHaveTextContent(/调研完成了/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
+    expect(blur()).toBe(false)
     const log = () => within(screen.getByRole('main')).getByRole('log')
     expect(within(log()).getByRole('table', { name: /^热门低敏香波对比/ })).toBeInTheDocument()
     expect(within(log()).getByRole('table', { name: /^给店里的建议/ })).toBeInTheDocument()
@@ -800,7 +809,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // The topic page: the tip on the sidebar's 话题, now current, with 返回 and 继续; nothing blurred.
     await waitFor(() => expect(router.state.location.pathname).toBe('/topics/shampoo-research'))
     await waitFor(() => expect(live()).toHaveTextContent(/侧边栏也跳到了「话题」/))
-    expect(blurred()).toEqual([])
+    expect(away()).toEqual([])
     const topicsEntry = document.querySelector('[data-guide="sidebar-base"] a[href="/topics"]')
     expect(document.querySelector('body:has([data-guide="topic-summary"]) [data-guide="sidebar-base"] a[href="/topics"]')).toBe(topicsEntry)
     expect(topicsEntry).toHaveAttribute('aria-current', 'page')
@@ -817,7 +826,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
     // 预约 (D-65): from the topic page, 预约 in the sidebar; the rest locked — 继续对话 leads nowhere.
     await waitFor(() => expect(live()).toHaveTextContent(/点击侧边栏里的「预约」/))
-    expect(blurred()).toEqual(['header', 'main', 'chat'])
+    expect(away()).toEqual(['header', 'main', 'chat'])
+    expect(blur()).toBe(false)
     await userEvent.click(screen.getByRole('link', { name: /继续对话/ }))
     expect(router.state.location.pathname).toBe('/topics/shampoo-research')
     // 返回: the topic page's summary again.
@@ -830,10 +840,11 @@ describe('onboarding, re-entry from settings (B-15)', () => {
 
     // The 预约 page explained, with 继续; then the suggestion, the bar sharp.
     await waitFor(() => expect(live()).toHaveTextContent(/未来 7 天的预约按美容师排开/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
     await userEvent.click(proceed())
     await waitFor(() => expect(live()).toHaveTextContent(/点击这条建议/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'main'])
+    expect(away()).toEqual(['sidebar', 'header', 'main'])
+    expect(blur()).toBe(false)
     const suggestion = () => within(bar).getByRole('button', { name: '明天有哪些预约？帮我给顾客发确认。' })
     const confirmations = () => runtime.getState().conversations.filter((conversation) => conversation.topicId === 'confirmations')
     await userEvent.click(suggestion())
@@ -867,7 +878,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     const confirmationsPath = '/m/profession.appointments.sub.confirmations'
     await waitFor(() => expect(router.state.location.pathname).toBe(confirmationsPath))
     await waitFor(() => expect(live()).toHaveTextContent(/这是新建的「预约确认」/))
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
     expect(within(screen.getByRole('main')).getAllByText('待确认').length).toBeGreaterThanOrEqual(4)
     // 返回: back on 预约 with the confirmation open, nothing created yet; 创建 again.
     await userEvent.click(back())
@@ -881,7 +892,8 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     // The tour holds on 预约确认: no tip, the page sharp, the lock on — its links lead nowhere.
     await waitFor(() => expect(document.querySelector('[data-guide-tip]')).toBeNull())
     expect(live()).toHaveTextContent('')
-    expect(blurred()).toEqual(['sidebar', 'header', 'chat'])
+    expect(away()).toEqual(['sidebar', 'header', 'chat'])
+    expect(blur()).toBe(false)
     await userEvent.click(screen.getByRole('link', { name: '打开流程' }))
     expect(router.state.location.pathname).toBe(confirmationsPath)
     // The whole walk, with version 2 built twice on the canvas's own pace.
