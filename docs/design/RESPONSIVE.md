@@ -121,6 +121,7 @@ the build emits the final CSS; React Native receives the resolved number.
 | Compact | `< 48rem` — below `breakpoint.md` | n/a (D-01) | One column; panels become sheets or stacked sections; the sidebar is an off-canvas sheet |
 | Medium | `48rem` – `< 64rem` — from `breakpoint.md` | n/a | Two regions may sit side by side |
 | Expanded | `≥ 64rem` — from `breakpoint.lg` | n/a | Persistent navigation, multi-pane |
+| (Expanded, roomy) | `≥ 80rem` — from `breakpoint.xl` (D-68) | n/a | Not a size class: below it the sidebar starts as the icon rail while the chat is docked at the inline end |
 
 Breakpoints are tokens, but CSS custom properties cannot be used inside
 media or container query conditions — the build emits them as build-time
@@ -146,9 +147,12 @@ the code.
   (`src/hooks/use-mobile.test.ts` fails on a number in that file).
 - **Who reads the viewport:** the shell and `Page` only. Components answer to
   their container, with Tailwind's shipped container steps (`@md:` …).
-- **`sm`, `xl` and `2xl` are Tailwind's shipped breakpoints, not tokens.**
-  Kit files use `sm:`; our code uses `md:` and `lg:` only. A third structural
-  breakpoint is a new token (`GOVERNANCE.md`).
+- **`sm` and `2xl` are Tailwind's shipped breakpoints, not tokens.**
+  Kit files use `sm:`; our code uses `md:` and `lg:`, and `xl` — a token
+  since D-68, at Tailwind's shipped 80rem — where the shell decides whether
+  the sidebar stays open beside the docked chat (`roomyQuery`,
+  `src/shell/dock.ts`). Another structural breakpoint is a new token
+  (`GOVERNANCE.md`).
 
 ## User preferences
 

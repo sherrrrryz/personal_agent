@@ -29,8 +29,8 @@ const pressEvents = new Set<string>(['pointerdown', 'mousedown', 'touchstart'])
 const releaseEvents = new Set<string>(['pointerup', 'mouseup'])
 
 /**
- * On the shell a step's target may stand out of view in what scrolls — 接受 below the fold of the chat
- * bar's panel, the canvas low in a short window (D-63). For a moment after its tip appears, while what
+ * On the shell a step's target may stand out of view in what scrolls — 接受 below the fold of the docked
+ * chat (D-68), the canvas low in a short window (D-63). For a moment after its tip appears, while what
  * holds it may still move (the bar's conversation keeps the newest message's start in view), the target
  * is brought into view, the least that will do, whenever what is at its middle is not the target.
  */
@@ -252,7 +252,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     () =>
       step?.sharp === undefined
         ? null
-        : { settings: step.settings, type: step.type, panel: step.panel, chat: step.chat, persistence: step.persistence },
+        : { settings: step.settings, type: step.type, chat: step.chat, persistence: step.persistence },
     [step],
   )
 

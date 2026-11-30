@@ -15,12 +15,7 @@ export type ShellTour = {
   /** A chat script whose words the chat bar types into its field for her, as onboarding types her answers (D-48). */
   type?: string
   /**
-   * `false`: the chat bar's in-place panel is folded away for the step — the conversation stays, and
-   * shows again on a step that does not fold it — so the window above and the page get their room back.
-   */
-  panel?: boolean
-  /**
-   * Which conversation the chat bar's in-place panel holds for the step (D-64): a chat script's id — the
+   * Which conversation the chat holds for the step (D-64), docked at the inline end (D-68): a chat script's id — the
    * panel opens on the newest conversation that script answered, so a step played again by 返回 finds it
    * there, even on a screen she has come back to — or `null`, the panel closed, so what she sends next
    * starts a conversation of its own. `undefined`: the panel is hers.

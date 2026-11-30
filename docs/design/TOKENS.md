@@ -117,7 +117,7 @@ history of this file.
 | Primitive | `color.system.highlight` | The CSS system colour `Highlight`, a string token |
 | Primitive | `border.width.2` (2px) | A step of Tailwind's shipped border-width scale |
 | Primitive | `radius.lg` (0.625rem) | shadcn/ui's stock base radius |
-| Primitive | `breakpoint.md` (48rem) · `breakpoint.lg` (64rem) | Tailwind's shipped values |
+| Primitive | `breakpoint.md` (48rem) · `breakpoint.lg` (64rem) · `breakpoint.xl` (80rem, D-68) | Tailwind's shipped values. `xl` is where the shell keeps the sidebar open beside the docked chat (`src/shell/dock.ts`); it also feeds Tailwind's `xl:` variant, as before at the same value (`Dialog`'s `wide` cap) |
 | Primitive | `font.stack.sans` | Geist Variable → PingFang SC → Microsoft YaHei → Noto Sans CJK SC → `sans-serif` (D-05, D-25). Geist is imported in `src/index.css` from the installed `@fontsource-variable/geist` |
 | Semantic | shadcn/ui's 31 colour roles, light and dark | **The stock values**, pinned by `src/test/tokens.test.ts`; a role that differs is listed in § Changed from stock |
 | Semantic | `color.focus.forced` → `color.system.highlight` | Focus outline under forced colours; one value, no mode |
@@ -143,8 +143,8 @@ line-height, font-weight, shadow, blur (but for the frosted surface's two
 steps), opacity, z-index and motion scales
 and its colour palette are used through stock utilities as shipped (D-05,
 D-43) — a transition or an animation in a class is still Tailwind's or the
-kit's; the `motion.*` tokens above time what our own code waits for. The breakpoints `sm`, `xl` and `2xl` are Tailwind's shipped ones and
-are not for our code: only `md` and `lg` are tokens (`RESPONSIVE.md` §
+kit's; the `motion.*` tokens above time what our own code waits for. The breakpoints `sm` and `2xl` are Tailwind's shipped ones and
+are not for our code: only `md`, `lg` and `xl` (D-68) are tokens (`RESPONSIVE.md` §
 Breakpoints).
 
 ## Changing a colour

@@ -53,8 +53,6 @@ export type GuideStep = {
   settings?: boolean
   /** On the shell (D-63): a chat script whose words the chat bar types into its field for her, once the answer before has arrived. */
   type?: string
-  /** On the shell (D-63): `false` folds the chat bar's in-place panel away, so the window's canvas and the page have room. */
-  panel?: boolean
   /**
    * On the shell (D-64): the conversation the chat bar's in-place panel holds — a script's id (its newest
    * conversation), or `null`, the panel closed so the step's prompt starts one of its own (`ShellTour.chat`).
@@ -180,6 +178,8 @@ export const guideSteps: GuideStep[] = [
   // The whole shell is blurred behind the window; its canvas pans by drag and zooms (D-60 as amended).
   { id: 'settings-workflow', path: afterOnboarding, kind: 'continue', target: settingsCanvas, say: 'guide.settings.workflow', side: 'top', sharp: [], open: canvasOpen, settings: true },
   // The chat bar is sharp from here to 接受: the suggestion, then her two answers, typed in for her, each with 发送.
+  // The suggestion is in the bar at the bottom; what it sends docks the chat at the inline end (D-68), so the
+  // tips after it point into the dock from its left, over the page.
   {
     id: 'settings-suggest',
     path: afterOnboarding,
@@ -189,8 +189,8 @@ export const guideSteps: GuideStep[] = [
     sharp: ['chat'],
     settings: true,
   },
-  { id: 'settings-send-1', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
-  { id: 'settings-send-2', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'top', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
+  { id: 'settings-send-1', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'left', sharp: ['chat'], settings: true, type: scriptId.groupNoticesByModule },
+  { id: 'settings-send-2', path: afterOnboarding, chat: scriptId.groupNotices, target: barSend, say: 'guide.settings.send', side: 'left', sharp: ['chat'], settings: true, type: scriptId.groupNoticesOrder },
   // 接受 on the change the AI proposes, in the bar's panel: the canvas then builds version 2 (D-63).
   {
     id: 'settings-accept',
@@ -198,12 +198,12 @@ export const guideSteps: GuideStep[] = [
     chat: scriptId.groupNotices,
     target: '[data-shell-bar] [data-chat-panel] [data-part="group"][data-state="pending"] button',
     say: 'guide.settings.accept',
-    side: 'top',
+    side: 'left',
     sharp: ['chat'],
     settings: true,
   },
-  // Once the canvas has built it (the view is busy until then): the new version.
-  // From here the bar's panel is folded away: the window gets its height back for the canvas, then the page.
+  // Once the canvas has built it (the view is busy until then): the new version. The docked chat stays
+  // beside the window (D-68): the window has the room left of it, so nothing is folded away.
   {
     id: 'settings-version',
     path: afterOnboarding,
@@ -215,11 +215,10 @@ export const guideSteps: GuideStep[] = [
     sharp: [],
     open: canvasOpen,
     settings: true,
-    panel: false,
     // 接受 completed the task: once version 2 stands on the canvas, confetti.
     celebrate: true,
   },
-  { id: 'settings-close', path: afterOnboarding, chat: scriptId.groupNotices, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true, panel: false },
+  { id: 'settings-close', path: afterOnboarding, chat: scriptId.groupNotices, target: '[data-beside-chat-bar] [data-slot="dialog-close"]', say: 'guide.settings.close', side: 'left', sharp: [], settings: true },
   // The new 通知 page, grouped: the tip on its first group says how it differs from the old one.
   {
     id: 'notifications-new',
@@ -231,7 +230,6 @@ export const guideSteps: GuideStep[] = [
     side: 'bottom',
     sharp: ['main'],
     settings: false,
-    panel: false,
   },
   // Topics (D-64): a research the AI does for her, read full screen, filed under a topic. The bar types the
   // ask into its field — the panel closed, so it starts a conversation of its own — and she sends it.
@@ -242,7 +240,7 @@ export const guideSteps: GuideStep[] = [
     path: afterOnboarding,
     target: '[data-shell-bar] [data-chat-panel][data-settled] [data-chat-full-screen]',
     say: 'guide.topics.fullScreen',
-    side: 'top',
+    side: 'left',
     sharp: ['chat'],
     settings: false,
     chat: scriptId.research,
@@ -299,7 +297,7 @@ export const guideSteps: GuideStep[] = [
     chat: scriptId.confirmations,
     target: '[data-shell-bar] [data-chat-panel] [data-part="send"][data-state="pending"] button',
     say: 'guide.appointments.accept',
-    side: 'top',
+    side: 'left',
     sharp: ['chat'],
   },
   // Once the AI has said what it sent (the panel settled again): 设为长期, then 创建 in its confirmation.
@@ -309,7 +307,7 @@ export const guideSteps: GuideStep[] = [
     chat: scriptId.confirmations,
     target: `${persistence}[data-state="one-off"] [role="switch"]`,
     say: 'guide.appointments.persist',
-    side: 'top',
+    side: 'left',
     sharp: ['chat'],
     persistence: 'one-off',
   },
@@ -319,7 +317,7 @@ export const guideSteps: GuideStep[] = [
     chat: scriptId.confirmations,
     target: `${persistence}[data-state="confirming"] button[type="submit"]`,
     say: 'guide.appointments.create',
-    side: 'top',
+    side: 'left',
     sharp: ['chat'],
     persistence: 'confirming',
   },

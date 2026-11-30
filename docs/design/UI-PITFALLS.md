@@ -37,6 +37,7 @@ platform/version it was observed.>
 | `<The kit component lost its keyboard behaviour after styling>` | [§5](#5-ui-kit) |
 | `<Figma shows a different value from the code>` | `FIGMA-SYNC.md` § Drift check |
 | `<The gate is green and a raw value is still there>` | [§6](#6-token-pipeline) |
+| The chat lost what she had typed, or the focus, when it docked at the side | [§2](#2-layout-and-reflow) |
 | A screen inside the shell is too wide and the matrix reports no sideways scroll — or a full-page screenshot of it stops at the window's edge | [§2](#2-layout-and-reflow) |
 | A kit control looks different from shadcn/ui's own — taller, bordered, underlined, grey — or a dialog has no scrim and no shadow | [§5](#5-ui-kit) |
 | An import of `@/app` works on this Mac and fails, or loads another module, elsewhere | [§8](#8-tooling-and-the-shell) |
@@ -104,6 +105,8 @@ does. Found on `/dev/frame` at 1440 (the renderer's pin status line), task 1, I5
 
 ### Opening the chat panel pushes the header, or the composer she is typing in, out of the window
 
+(Historical since D-68: the conversation no longer opens in the bottom row but docks at the inline end, a column the window's height, so `usePanelLimit` and the scroll-into-view are gone. The rule holds for anything that grows in the bottom row again.)
+
 **Rule:** whatever grows inside the shell's bottom row takes its limit from the room the shell has left, measured (`usePanelLimit` in `src/chat/ChatBar.tsx`), and the bar keeps its end in the window while the composer has focus.
 
 The shell's column is header, `main` with a minimum, then the bar's row; when
@@ -130,6 +133,20 @@ bottom of a full sidebar (scene `s2` at 1440 × 900) adds its rows below the
 scroller's edge: the chevron turns, the rows exist, a test in jsdom finds
 them, and on the screen nothing changes. Observed with Chromium, task 1, S12;
 the third test of `flow panel-open` asserts it.
+
+### The chat lost what she had typed, or the focus, when it docked at the side
+
+**Rule:** a part of the shell that moves between two places (the chat bar's row: over the page's end, then docked at the inline end, D-68) is one element whose classes change — never two renders, one per place.
+
+Rendering the bar at the bottom in one branch and in a side column in another
+remounts it as it moves: the composer's text, its focus, the typed-in words
+of the guided tour and the open conversation's state are lost on the first
+send — the very moment it docks. The shell keeps the row at one place in the
+tree (`[data-shell-frame]`'s last child) and switches it between `absolute
+bottom-0` and a `w-sm` column; the bar reports which with `useShellDock`, in
+a layout effect, so the conversation never shows one frame at the bottom
+first. Found while building D-68; `shell.test.tsx` asserts the row is the same
+element before and after docking.
 
 ### Cells that should line up across columns are staggered
 

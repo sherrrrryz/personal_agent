@@ -1,8 +1,10 @@
 // Flow `panel-open` (R-20, spec part 2 § Chat): in the shell the chat bar
-// follows `main` in the tab order and, with the in-place panel open, never
+// follows `main` in the tab order and, with the conversation open, never
 // covers the focused element or the end of the page. Since D-47 the bar is a
 // frosted surface laid over the end of `main` (the page scrolls beneath it);
-// `main` keeps the bar's room as padding and scroll padding. Run by
+// `main` keeps the bar's room as padding and scroll padding. Since D-68 a
+// send docks the conversation at the inline end, a column beside the page:
+// the flow asserts it covers nothing and `main` keeps no room for it. Run by
 // `npm run matrix -- --flows panel-open`, at 1440.
 //
 // The flow opens `/dev/shell`, where the chat's slots are registered like on
@@ -122,7 +124,7 @@ function expectBarAfterMain(stops: Stop[]): void {
 for (const cell of cells) {
   const id = `w${cell.width}-${cell.text ?? '100'}`
 
-  test(`panel-open — ${id}: the bar follows main, the open panel covers nothing`, async ({ browser }) => {
+  test(`panel-open — ${id}: the bar follows main, the docked chat covers nothing`, async ({ browser }) => {
     const { context, page, route } = await openShell(browser, cell)
     try {
       const main = page.locator('main')
@@ -146,10 +148,12 @@ for (const cell of cells) {
         await page.screenshot({ path: shot })
       }
 
-      // The panel ends above the composer; the row lies over the end of main (D-47) and main keeps
-      // exactly its room — and the header's — as padding, so the page's own room begins under the
-      // header and ends where the row begins; the panel is at most half the shell.
+      // Docked (D-68): the row is a column of its own at the inline end, as tall as the window, beside
+      // the page's column and not over it; main keeps no room at its end for it, only the header's at
+      // its start. The panel ends above the composer.
       const box = async (locator: typeof main) => (await locator.boundingBox())!
+      const viewport = page.viewportSize()!
+      await expect(row).toHaveAttribute('data-docked', 'true')
       const [mainBox, rowBox, panelBox, composerBox, shellBox] = await Promise.all([
         box(main),
         box(row),
@@ -158,6 +162,10 @@ for (const cell of cells) {
         box(page.locator('[data-shell]')),
       ])
       expect(panelBox.y + panelBox.height, 'the panel ends above the composer').toBeLessThanOrEqual(composerBox.y + SLACK)
+      expect(Math.abs(rowBox.x + rowBox.width - viewport.width), 'the chat stands at the inline end').toBeLessThanOrEqual(SLACK)
+      expect(Math.abs(rowBox.height - viewport.height), 'the chat is as tall as the window').toBeLessThanOrEqual(SLACK)
+      expect(rowBox.x, 'the chat stands beside the page, not over it').toBeGreaterThanOrEqual(shellBox.x + shellBox.width - SLACK)
+      expect(mainBox.x + mainBox.width, 'main ends where the chat begins').toBeLessThanOrEqual(rowBox.x + SLACK)
       const room = await main.evaluate((element) => {
         const style = getComputedStyle(element)
         const header = element.parentElement?.querySelector(':scope > header')?.getBoundingClientRect()
@@ -169,8 +177,7 @@ for (const cell of cells) {
           header: header?.height ?? 0,
         }
       })
-      expect(rowBox.y + rowBox.height, 'the bar ends where main ends').toBeLessThanOrEqual(mainBox.y + mainBox.height + SLACK)
-      expect(Math.abs(room.end - rowBox.height), "main keeps the bar's room at its end").toBeLessThanOrEqual(SLACK)
+      expect(room.end, 'main keeps no room at its end for the docked chat').toBeLessThanOrEqual(SLACK)
       expect(Math.abs(room.start - room.header), "main keeps the header's room at its start").toBeLessThanOrEqual(SLACK)
       expect([room.scrollStart, room.scrollEnd], 'the scroll padding is the same room').toEqual([room.start, room.end])
       // What she asked is answered where she can see it: the answer's first line is inside the
@@ -178,14 +185,10 @@ for (const cell of cells) {
       const answerBox = await box(panel.locator('[data-author]:not([data-author="user"])').last())
       expect(answerBox.y, 'the answer begins inside the panel').toBeGreaterThanOrEqual(panelBox.y - SLACK)
       expect(answerBox.y, 'the answer begins inside the panel').toBeLessThan(panelBox.y + panelBox.height)
-      expect(composerBox.y + composerBox.height, 'the composer is inside the window').toBeLessThanOrEqual(
-        page.viewportSize()!.height + SLACK,
-      )
-      expect(panelBox.height, 'the panel is at most half the shell').toBeLessThanOrEqual(shellBox.height / 2 + SLACK)
-      expect(mainBox.height - room.start - room.end, 'main keeps room of its own between the two bars').toBeGreaterThan(0)
+      expect(composerBox.y + composerBox.height, 'the composer is inside the window').toBeLessThanOrEqual(viewport.height + SLACK)
       expect(
         await page.evaluate(() => ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(document.querySelector('[data-shell-bar]')!).position)),
-        'the bar is an item of the shell grid, not taken out of the flow',
+        'the docked chat is a column of the layout, not taken out of the flow',
       ).toBe(false)
 
       // The screen behind stays in use: its first control takes a click.

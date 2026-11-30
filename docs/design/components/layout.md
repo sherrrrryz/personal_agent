@@ -66,8 +66,8 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
 
 **The shell's two bars lie over `main` (D-47).** `Page` and `ModuleFrame` sit
 in the shell's `main` (`src/shell/Shell.tsx`), which fills the whole column:
-the shell's header is laid over its start and the chat bar row
-(`[data-shell-bar]`) over its end, both frosted (`surface-frosted`,
+the shell's header is laid over its start and, before the chat docks (D-68),
+the chat bar row (`[data-shell-bar]`) over its end, both frosted (`surface-frosted`,
 `../TOKENS.md` § Frosted surface), and the page scrolls beneath them. Since
 D-50 each bar is a transparent row (`p-2`, `pointer-events-none`) holding a
 floating panel (`[data-shell-panel]`, `shellPanelClass` in
@@ -84,6 +84,24 @@ focused control are never under a bar. A screen does nothing for this; a
 `sticky top-0` of its own inside `main` would stick **under** the header — add
 `top-(--shell-header-size)`.
 
+**The chat docks at the inline end (D-68;** owner: "让聊天框一开始还是在底部全宽，但当用户点击发送后，聊天框自动展开到右侧，把主页面里的内容挤开一些位置，这样就既可以浏览页面，也可以和ai对话"**).**
+The chat bar's row is not inside the page's column but its sibling, in a
+`relative flex` box (`[data-shell-frame]`) beside the sidebar. Before anything
+is sent it is `absolute` over the column's end, full width, as above. Once the
+bar reports a docked conversation (`useShellDock(true)`, `src/shell/dock.ts`)
+the same element becomes a column of its own at the inline end: the window's
+full height (`h-svh`), `w-sm` (24rem) wide, its panel filling it, the room on
+the page's side being the header's own `p-2`. The page's column narrows to
+make room — nothing lies over it — and `main` keeps no bottom room for the
+bar (`--shell-bar-size` is 0; `--shell-dock-size`, the dock's inline size, is
+written on the document element instead). It is one element in both places,
+moved by its classes, never mounted twice: what is typed, the focus and the
+conversation stay as they are. **Below `breakpoint.xl` (80rem)** the sidebar
+starts as the icon rail while the chat is docked, so at 1024 px the page
+keeps about 590 px; her own choice with the sidebar's trigger lasts until the
+dock or the size class changes. Not resizable: the kit's `Resizable` is not
+installed, and a dependency for it was not worth it.
+
 **Beside a window (D-62).** A window that keeps the chat bar in use — 功能设置's
 `Dialog` with `besideChatBar` — tells the shell it is open with
 `useChatBarWindow(open)` (`src/shell/chat-bar-window.ts`). While it is, the
@@ -92,7 +110,9 @@ guided tour sets and clears `inert` on the sidebar's panel), the header and
 `main` `inert`, and lifts the chat bar row over the kit's overlays (`z-60`, back
 to `z-10` while a sheet or dialog opened from the window is open —
 `data-nested-dialog-open`). `--shell-bar-size` is also written on the document
-element, where the portalled window reads it to stand above the bar. Tab from
+element, where the portalled window reads it to stand above the bar; with the
+chat docked (D-68) `--shell-dock-size` is, and the window stands in the room
+left of the dock. Tab from
 the bar's last control goes into the window (`tabIntoWindow`); the kit hands Tab
 out of the window to the bar. Outside the shell the hook returns `false` and the
 window is an ordinary modal dialog.
@@ -291,9 +311,12 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   `src/shell/tour.ts`, provided by `GuideProvider`): a shell step says
   whether 功能设置's window is held open or shut (`settings`; `ModuleFrame`
   follows it, her own choice reset to it), which words the bar types in
-  (`type`) and whether the bar's in-place panel is folded away (`panel:
-  false`, from the new version on: the conversation stays, but the window
-  gets its height back for the canvas being built, and the page its room).
+  (`type`). (A step's `panel: false`, which folded the bar's in-place
+  panel away from the new version on, is withdrawn by D-68: docked, the
+  conversation stands beside the window, not under it.) The first send —
+  the suggestion — docks the chat at the inline end (D-68); tips whose
+  target is inside the dock (发送, 接受, 全屏, 设为长期, 创建) stand on its
+  left, over the page (`side: 'left'`).
   When a shell step's tip appears its target is scrolled into view, the
   least that will do (接受 can stand below the fold of the bar's panel).
   A step marked `celebrate` plays `celebrate()` (`feedback.md`) when its tip
@@ -307,8 +330,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
 - **The topics block** (D-64; owner: "下一个大引导板块是针对话题的…显示完成后引导用户点击话题按钮。点击后加一个引导气泡说明ai会根据用户聊过的话题，总结核心内容到这里。同时也可以回去继续对话。"):
   after the new 通知 page, four steps and a hold (`guide-steps.ts`):
   **发送** (`topics-send`, the bar sharp): 帮我调研现在市场上最流行的低敏香波
-  types itself into the bar's field (`type`) with the in-place panel
-  closed (`chat: null`), so it starts a conversation of its own; **全屏**
+  types itself into the bar's field (`type`) with the docked chat
+  closed, the bar back at the bottom (`chat: null`), so it starts a conversation of its own; **全屏**
   (`topics-full-screen`) in the panel, once the short answer is whole (the
   panel is `data-settled` while nothing is being answered); then, in the
   dedicated chat (`path` from the story, `main` sharp), the research plays
