@@ -66,13 +66,13 @@ export function useDevice(announce: (message: string) => void) {
     },
     /**
      * 重新开始（回到首次使用）— the header's 重新体验 (D-74): the first scene, onboarding not done, back at the
-     * start page, which opens the welcome. In place of the open entry (D-53), as a scene jump: starting over is
-     * not a step she can go back along.
+     * start page, which opens the welcome. In place of the open entry (D-53), as a scene jump, so the header's 返回
+     * never leads back past it. Nothing is announced: the header's live region leaves with the shell, and the
+     * welcome dialog that opens takes focus and speaks for itself.
      */
     restart() {
       runtime.restart()
       void navigate('/', { replace: true })
-      announce(t('device.restarted'))
     },
   }
 }

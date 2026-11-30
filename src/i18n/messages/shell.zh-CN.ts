@@ -17,12 +17,11 @@ const messages: Translation<typeof en> = {
   'tour.back': '返回上一步',
 
   // 重新体验 at the header's end while no tour runs (D-74): the prototype from first use again.
-  startOver: '重新体验',
+  'tour.startOver': '重新体验',
 
   'device.previewing': '原型状态预览：正在预览「{state}」状态',
   'device.restore': '恢复正常',
   'device.jumped': '已跳到「{scene}」',
-  'device.restarted': '已重新开始：回到首次使用',
   'device.restored': '预览已结束：各页面恢复显示自己的状态',
 
   'preview.normal': '正常',

@@ -19,12 +19,11 @@ const messages = {
   'tour.back': 'Back a step',
 
   // 重新体验 at the header's end while no tour runs (D-74): the prototype from first use again.
-  startOver: 'Start over',
+  'tour.startOver': 'Start over',
 
   'device.previewing': 'Prototype state preview: previewing the “{state}” state',
   'device.restore': 'Back to normal',
   'device.jumped': 'Now in the scene “{scene}”',
-  'device.restarted': 'Started over: back to first use',
   'device.restored': 'Preview ended: screens show their own state again',
 
   'preview.normal': 'Normal',

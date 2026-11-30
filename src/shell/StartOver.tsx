@@ -33,7 +33,7 @@ export function StartOver({ onStartOver, inert = false }: { onStartOver: () => v
     <div className={`${shellPanelClass} relative z-10 shrink-0 p-1`} data-shell-start-over="" inert={inert}>
       <Button variant="ghost" onClick={onStartOver}>
         <RotateCcwIcon aria-hidden="true" />
-        {t('startOver')}
+        {t('tour.startOver')}
       </Button>
     </div>
   )
