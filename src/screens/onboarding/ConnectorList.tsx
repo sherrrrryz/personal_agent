@@ -207,7 +207,7 @@ function Connectors({ variant, onRetry }: { variant: Variant; onRetry: () => voi
           </Stack>
         }
         empty={
-          <Empty>
+          <Empty className="surface-paws">
             <EmptyHeader>
               <EmptyTitle>{t(`connectors.empty.${variant}.title`)}</EmptyTitle>
               <EmptyDescription>{t(`connectors.empty.${variant}.body`)}</EmptyDescription>

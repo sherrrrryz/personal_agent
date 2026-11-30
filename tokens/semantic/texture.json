@@ -1,0 +1,11 @@
+{
+  "surface": {
+    "paws": {
+      "tile": {
+        "$type": "string",
+        "$value": "{texture.paw.tile}",
+        "$description": "The faint paw-print texture behind empty states (D-67). No mode: it is a mask; the colour (color.texture-paws) has the modes. Used only by the `surface-paws` class in src/index.css."
+      }
+    }
+  }
+}

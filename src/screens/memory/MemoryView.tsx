@@ -65,7 +65,7 @@ function Memory({ module, level, inWindow, onRetry }: { module: Module; level: S
       loadingLabel={t('loading')}
       loading={<Skeleton className="h-64 w-full" />}
       empty={
-        <Empty>
+        <Empty className="surface-paws">
           <EmptyHeader>
             <EmptyTitle>{t('empty.title')}</EmptyTitle>
             <EmptyDescription>{t('empty.body')}</EmptyDescription>

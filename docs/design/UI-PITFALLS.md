@@ -64,6 +64,7 @@ platform/version it was observed.>
 | A unit test of the guided tour finds no tip, no 继续 and an empty live region, though the step is on | [§8](#8-tooling-and-the-shell) |
 | `axe` reports no `main` landmark and no level-one heading on a shell page during the guided tour | [§5](#5-ui-kit) |
 | A button inside a tooltip is a blank white box, its label gone | [§5](#5-ui-kit) |
+| The walking paws disappear under reduced motion, or the paw texture covers an empty state's words | `components/feedback.md` § Pitfalls |
 
 ## 1. Text scaling
 

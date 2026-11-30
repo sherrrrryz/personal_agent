@@ -133,6 +133,7 @@ history of this file.
 | Semantic | `motion.simulated.delay` → `duration.120` | How long a faked read and a faked run take (`SIMULATED_DELAY` in `src/runtime/store.ts`) |
 | Semantic | `motion.reply.beat` → `duration.500` · `motion.reply.write` → `duration.1200` · `motion.reply.settle` → `duration.300` | The replay of an AI reply (`components/chat.md` § The replay of a reply): the thinking state and each step · a text being written out · the pause before each thing the text carries. Read by the runtime, `ChatMessageList` and the onboarding interview from `motion.ts`; no mode |
 | Semantic | `motion.build.step` → `duration.1000` | Each step of the AI building a workflow version on the canvas once she approves it (D-63, `components/workflow.md`): the editor (`src/screens/workflow/WorkflowEditor.tsx`) plays the version's steps this far apart, about three seconds for three steps. Read from `motion.ts`; no mode. Not `motion.reply.beat`: a version drawn piece by piece needs longer than a reply's step to be followed |
+| Semantic | `motion.paw.step` → `duration.300` · `motion.paw.cycle` → `duration.1200` | `PawLoader`'s walk (D-67): each print appears `step` after the one before · one walk, the prints shown and faded, then again. Read by the class `paw-walk` in `src/index.css`; no mode; under reduced motion the prints stand still |
 | Semantic | `motion.celebration.burst` → `duration.1200` · `motion.celebration.stagger` → `duration.500` | A celebration (D-63, `celebrate`): how long one burst of confetti lives (it fades over its last third) · how long after the first the second burst starts — about 1.7 s in all. Read from `motion.ts`; no mode; under reduced motion nothing plays |
 
 **Not generated from `tokens/`:** Tailwind's shipped spacing, type,
@@ -223,6 +224,26 @@ change the look, change a value here and run `npm run tokens:build`.
   their one layout. The colours are mapped to Tailwind keys only because every
   colour role is; use the class.
 
+## Paw texture
+
+A very faint paw-print texture behind every empty state of ours (D-67, owner: "按方案做"). **One set of
+tokens, one class**, as for the backdrop.
+
+| Token | Light → primitive | Dark → primitive | CSS | What it is |
+| --- | --- | --- | --- | --- |
+| `color.texture-paws` (semantic) | `color.warm-alpha.900-05` | `color.warm-alpha.0-06` | `--texture-paws` | The prints' colour: warm near-black at 5 % on light, warm white at 6 % on dark — barely there |
+| `surface.paws.tile` (semantic, string) | `texture.paw.tile` | — (no mode) | `--surface-paws-tile` | The tile: two paw prints on a 72-unit SVG, as a CSS `url()`, used as a mask — only its shape counts |
+
+- **The class:** `surface-paws` in `src/index.css`, the only reader of the two tokens
+  (`src/test/tokens.test.ts` pins that). It draws the colour through the tile, repeated every
+  `calc(var(--spacing) * 18)` (a step of the spacing scale), on a `::before` under the element's content.
+  On every `Empty` we render and on `block.empty`.
+- **Fainter or stronger:** point `color.texture-paws` at another alpha step (a new primitive — owner).
+  **Off everywhere:** empty the `surface-paws` rules in `src/index.css`. Under
+  `prefers-reduced-transparency: reduce` and `forced-colors: active` it is not drawn.
+- **Not on the page background:** the onboarding page's grain was removed (D-54); the owner asked for the
+  texture behind empty states only.
+
 ## Changed from stock
 
 Colour roles whose value differs from shadcn/ui's stock `neutral` theme, in
@@ -233,8 +254,8 @@ again.
 Roles of ours that shadcn/ui does not have are not rows here — they have no
 stock value: the frosted surface (§ Frosted surface, D-47), `color.canvas`
 (D-50), the onboarding backdrop's `color.backdrop-from`, `-via`, `-to`
-(§ Backdrop, D-54) and `color.today` (D-65). No stock role changed with D-54
-or D-65.
+(§ Backdrop, D-54), `color.today` (D-65) and `color.texture-paws` (§ Paw texture,
+D-67). No stock role changed with D-54, D-65 or D-67.
 
 **D-50 — warm whites and greys** (owner: “让界面的白/灰都偏暖”). Every role
 that pointed at a step of the stock `neutral` ramp now points at the step of

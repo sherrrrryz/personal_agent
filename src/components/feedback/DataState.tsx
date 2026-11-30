@@ -5,10 +5,10 @@ import { Button } from '@/components/actions'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/i18n'
 
 import type { DataStateValue } from './data-states'
+import { PawLoader } from './PawLoader'
 
 export type DataStateProps = {
   /** Which of the four states the data is in. */
@@ -70,13 +70,13 @@ export function DataState({ state, children, loading, loadingLabel, empty, error
       >
         {state === 'loading' && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner role={undefined} aria-hidden="true" className="shrink-0" />
+            <PawLoader />
             {loadingLabel ?? common('status.loading')}
           </p>
         )}
         {state === 'empty' &&
           (empty ?? (
-            <Empty>
+            <Empty className="surface-paws">
               <EmptyHeader>
                 <EmptyTitle>{t('dataState.empty.title')}</EmptyTitle>
               </EmptyHeader>

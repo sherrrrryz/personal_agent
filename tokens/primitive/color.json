@@ -44,7 +44,9 @@
       "$type": "color",
       "$description": "Warm steps at an opacity (D-50): the frosted surface over the warm canvas. Named by the warm step and the opacity in percent.",
       "0-70": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.7 } },
-      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.7 } }
+      "900-70": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.7 } },
+      "0-06": { "$value": { "colorSpace": "oklch", "components": [0.995, 0.004, 85], "alpha": 0.06 }, "$description": "The faint paw-print texture on the dark canvas (D-67, owner: “按方案做”)." },
+      "900-05": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.008, 52], "alpha": 0.05 }, "$description": "The faint paw-print texture on the light canvas (D-67)." }
     },
     "black-alpha": {
       "$type": "color",

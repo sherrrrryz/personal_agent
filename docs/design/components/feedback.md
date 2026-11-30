@@ -9,7 +9,7 @@ HOW TO BUILD THIS FILE
 - Skeleton written by package S1b of task 1; the rows are written by package
   S5 (`docs/specs/lofi-prototype-system.md`, criteria A-15), in the same change
   that adds each component. One writer: nobody else edits this file.
-- Admitted by the spec for this family: the feedback components among `Badge`, `Alert`, `Sonner`, `Skeleton`, `Spinner`, `Empty`, `Progress`, `DataState` (S5 places each in this file or in `data-display.md`).
+- Admitted by the spec for this family: the feedback components among `Badge`, `Alert`, `Sonner`, `Skeleton`, `Spinner`, `Empty`, `Progress`, `DataState` (`PawLoader` added by D-67) (S5 places each in this file or in `data-display.md`).
 - A row here and the code must agree — `src/test/registry-parity.test.ts`
   fails otherwise (`../COMPONENTS.md` § Conventions, "One component, one row").
 -->
@@ -33,6 +33,11 @@ listed in full, not stacked behind one another) — stock shadcn/ui sets neither
 is 20 px (there is no target-size requirement — D-43). `Empty` no longer gets a
 border from the compositions that use it.
 
+**D-67 — paw prints** (owner: "按方案做"). Our compositions, not the kit files: every `Empty` we render
+(and `block.empty`) carries the class `surface-paws`, a very faint paw-print texture under its content
+(`../TOKENS.md` § Paw texture); `PawLoader` stands where the kit's `Spinner` stood in a row of text;
+`celebrate()` throws paw prints and bones.
+
 ## Registry
 
 One row per component. The Component cell is the component's name in
@@ -46,10 +51,11 @@ Status: `lofi` · `styled` · `deprecated → <replacement>` (`../COMPONENTS.md`
 | `Alert` | `kit` | `variant: default · destructive`; sub-parts `AlertTitle`, `AlertDescription`, `AlertAction` | `lofi` | A message in place, with an icon as first child. `role="alert"` (assertive) by default: pass `role={undefined}` for one that is on the page from the start. `AlertAction` is positioned over the corner and does not wrap — put a `Button` in the description instead |
 | `Sonner` | `wrapped` | `position: top-center · top-right · bottom-center · bottom-right` (default `bottom-right`); `id` with `label` (a second toaster only) | `lofi` | The toaster, mounted once as the last element of the root (`src/app/RootLayout.tsx`), after `main` and whatever the shell adds; a screen never mounts another, except a second one with its own `id` and `label`; `toast(message, { kind: plain · success · warning · error, description, action, persistent, id, toasterId })` raises one, `toast.dismiss(id?)` removes. The library's own styling is switched off: a toast is written in our tokens, its action and close control take `Button`'s look and target minimum, toasts are listed in full, every toast has a close control. § Pitfalls |
 | `Skeleton` | `kit` | — (shape by `className`) | `lofi` | A placeholder shape with no text. Stands inside `DataState`'s `loading` slot, which hides it from assistive technology; on its own, inside an `aria-hidden` holder in a region with `aria-busy` |
-| `Spinner` | `kit` | — | `lofi` | No built-in name (kit patch): either `aria-label` from the messages, or `role={undefined} aria-hidden="true"` beside status text |
+| `Spinner` | `kit` | — | `lofi` | No built-in name (kit patch): either `aria-label` from the messages, or `role={undefined} aria-hidden="true"` beside status text. **D-67:** kept only where one icon fits and a row does not — inside `Button` (`loading`), `RunStatus`'s alert icon, `HistorySheet`'s running row; everywhere else `PawLoader` |
+| `PawLoader` | `new` | — (`label?`) | `lofi` | **D-67** (owner: "按方案做"). Something is being worked on: three paw prints (lucide's `PawPrint` shape, filled, `size-3.5`, turned to head the way the text reads, alternately a little above and below the line) appear one after another — `motion.paw.step` apart, over `motion.paw.cycle`, the class `paw-walk` in `src/index.css` — as if walking. `currentColor`, so it takes the colour of its line. Used: the running line of a reply and of its steps (`ChatMessageList`, also the research of D-64), the building steps on `WorkflowCanvas` (D-63), `DataState`'s loading line. The step under way inside a list of steps shows one `PawPrint` icon in the `TraceIcon` slot instead, so the steps stay aligned. **Admission:** closest item `Spinner` — one rotating ring in a 16 px icon slot; it does not serve because the owner asked for the pet-shop look (D-67) and a walk needs a row, not a slot, so it cannot be a variant of the kit icon (the kit is not edited). Two real places and more (above). Not a near-duplicate: the `Spinner` stays where only one icon fits. **Reduced motion: still** — the three prints shown, no animation. Takes no outer margin |
 | `Empty` | `kit` | sub-parts `EmptyHeader`, `EmptyMedia` (`variant: default · icon`), `EmptyTitle`, `EmptyDescription`, `EmptyContent` | `lofi` | What an empty collection shows: a title, one line on what will appear, optionally one action. Goes into `DataState`'s `empty` slot. A workflow that emits an empty page uses `block.empty` instead |
 | `Progress` | `kit` | sub-parts `ProgressLabel`, `ProgressValue`; `value`, `max`, `locale` | `lofi` | Always with a `ProgressLabel` (its name) and, when it has a value, a `ProgressValue` (its text equivalent). `value={null}` is indeterminate |
-| `Celebration` | `new` | — (a function: `celebrate()`) | `lofi` | **D-63** (owner: "这三个大任务每个大任务完成成功后都需要有一个撒花庆祝动效，就放在用户点击动作之后"). `import { celebrate } from '@/components/feedback'`; `celebrate(): void` plays two bursts of confetti from the lower corners of the window, the second `motion.celebration.stagger` after the first, each living `motion.celebration.burst` — about 1.7 s — then removes itself. Drawn on a `canvas` of its own (`data-slot="celebration"`), `fixed` over the whole window (its size set inline: it holds no text) at `z-80` (over the guide's tip), `pointer-events-none`, `aria-hidden`: it never takes focus or a click. Colours: `color.celebration-1` … `-6` — six bright hues (owner: "更鲜艳有节日感"), the same in both modes — read from the custom properties; a piece's size comes from the spacing scale (`--spacing`); counts, angles and speeds are the physics' own numbers, not visual values. **Reduced motion: nothing plays** — the words that say the task is done stand alone. jsdom has no canvas: it does nothing in unit tests. No library: installing one (canvas-confetti) was not available, and a hand-drawn canvas needs no second dependency. In the guided tour a step marked `celebrate` plays it when its tip first appears — right after the task its click completed is done (`guide-steps.ts`) |
+| `Celebration` | `new` | — (a function: `celebrate()`) | `lofi` | **D-67:** the pieces are small paw prints and bones (every third a bone; `paw-shapes.ts`, sized from the spacing scale), not paper strips — nothing else changed. **D-63** (owner: "这三个大任务每个大任务完成成功后都需要有一个撒花庆祝动效，就放在用户点击动作之后"). `import { celebrate } from '@/components/feedback'`; `celebrate(): void` plays two bursts of confetti from the lower corners of the window, the second `motion.celebration.stagger` after the first, each living `motion.celebration.burst` — about 1.7 s — then removes itself. Drawn on a `canvas` of its own (`data-slot="celebration"`), `fixed` over the whole window (its size set inline: it holds no text) at `z-80` (over the guide's tip), `pointer-events-none`, `aria-hidden`: it never takes focus or a click. Colours: `color.celebration-1` … `-6` — six bright hues (owner: "更鲜艳有节日感"), the same in both modes — read from the custom properties; a piece's size comes from the spacing scale (`--spacing`); counts, angles and speeds are the physics' own numbers, not visual values. **Reduced motion: nothing plays** — the words that say the task is done stand alone. jsdom has no canvas: it does nothing in unit tests. No library: installing one (canvas-confetti) was not available, and a hand-drawn canvas needs no second dependency. In the guided tour a step marked `celebrate` plays it when its tip first appears — right after the task its click completed is done (`guide-steps.ts`) |
 | `DataState` | `new` | `state: ready · loading · empty · error`; slots `loading`, `empty`, `error`; `loadingLabel`, `errorTitle`, `onRetry` | `lofi` | The four states of every data surface (`lofi-prototype-system.md` § Additions). Children show while `ready`. Every slot has a built-in text, so a state is never blank. A resource that is `long`, stale or partial is `ready` here |
 
 ## Accessibility contract
@@ -66,6 +72,7 @@ target-size and no contrast requirement; the "Min target" column binds nothing.
 | `Sonner` | `section` (a region) holding a list; each toast a `listitem` | The region: `sonner.region` plus the key chord the library appends (a second toaster: its `label`); the close control: `sonner.close`; the action: its label | Tab reaches a toast, then its close control, then its action, and goes on past it. Alt+T moves focus to the toasts. Enter or Space on a button, or Escape, returns focus to where it was | The kit's ring on the toast and on its buttons | Close and action 44 × 44 CSS px | Politely (`aria-live="polite"`). Never the only place an error appears: the screen shows it too |
 | `Skeleton` | None | — | Not focusable | — | — | Nothing: hidden from assistive technology; the status text beside it speaks |
 | `Spinner` | `status` when named; none when `aria-hidden` | `aria-label` from the caller | Not focusable | — | — | Its name, when it has one |
+| `PawLoader` | `status` when it has a `label`; none (`aria-hidden`) without one — beside status text; its prints are always `aria-hidden` | `label` from the messages | Not focusable | — | — | Its name, when it has one; beside text, the text (in its own live region, e.g. `DataState`'s) speaks |
 | `Empty` | None | — (title and description are text) | A control inside it is a `Button` | — | — (the `Button` inside: 44 × 44 CSS px) | Through `DataState` when it is in its slot |
 | `Progress` | `progressbar` | `ProgressLabel` | Not focusable | — | — | `aria-valuenow`, `aria-valuemax` and `aria-valuetext`; the same value as visible text in `ProgressValue` |
 | `Celebration` | None — an `aria-hidden` canvas | — | Not focusable; takes no pointer events | Unchanged: focus stays where it was | — | Nothing: decorative. What the celebration marks is said in words elsewhere (the tour's tip, the page) |
@@ -122,3 +129,21 @@ Assistive technology announces a change inside a live region it already
 knows. `DataState` therefore keeps one `role="status"` element for its whole
 life and only changes what is in it; `DataState.test.tsx` checks that the
 element is the same across every change of state.
+
+### The walking paws disappear under reduced motion
+
+**Rule:** a looping animation of ours that starts from nothing is switched off under reduced motion with `animation: none` in its own rule (`paw-walk` in `src/index.css`), never left to the global rule.
+
+The global reduced-motion rule sets every `animation-duration` to `0s`. An animation whose keyframes start
+and end at `opacity: 0` and that fills `both` then holds its end — the prints are there but invisible.
+With `animation: none` the prints take their own opacity: all three shown, standing still
+(`feedback.test.tsx` pins the rule). Observed in the D-67 build.
+
+### The paw texture is drawn over an empty state's words
+
+**Rule:** draw a texture behind content on a pseudo-element under it — `surface-paws` makes its element an isolated stacking context and puts `::before` at `z-index: -1`.
+
+A positioned `::before` paints above the element's in-flow children unless it is sent below them, and a
+negative `z-index` alone would send it below the page's own background too. `isolation: isolate` keeps it
+inside the element: over the element's background, under its text and controls.
+

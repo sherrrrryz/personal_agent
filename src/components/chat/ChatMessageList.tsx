@@ -1,8 +1,8 @@
-import { Check, CircleAlert, ListChecks, MessagesSquare } from 'lucide-react'
+import { Check, CircleAlert, ListChecks, MessagesSquare, PawPrint } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/actions'
-import { DataState, type DataStateValue } from '@/components/feedback'
+import { DataState, PawLoader, type DataStateValue } from '@/components/feedback'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Message, MessageContent, MessageHeader } from '@/components/ui/message'
@@ -15,7 +15,6 @@ import {
   MessageScrollerViewport,
 } from '@/components/ui/message-scroller'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import {
   Trace,
   TraceCollapsible,
@@ -171,7 +170,7 @@ export function ChatMessageList<Attachment = unknown>({
         loading={<MessageSkeleton />}
         empty={
           empty ?? (
-            <Empty>
+            <Empty className="surface-paws">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <MessagesSquare aria-hidden="true" />
@@ -298,11 +297,9 @@ function MessageStatus({ failed, streamingText, failedText, retryLabel, onRetry 
             <span className="min-w-0 wrap-anywhere">{failedText}</span>
           </>
         ) : (
-          // The kit's running line: a spinner, and the words shimmer (not with reduced motion).
+          // The kit's running line: walking paw prints (D-67), and the words shimmer (not with reduced motion).
           <TraceLine status="running">
-            <TraceIcon>
-              <Spinner role={undefined} aria-hidden="true" />
-            </TraceIcon>
+            <PawLoader />
             <TraceTitle className={traceTitleClass}>{streamingText}</TraceTitle>
           </TraceLine>
         )}
@@ -396,7 +393,13 @@ function MessageSteps({ steps, running, runningTitle, doneTitle }: MessageStepsP
       <TraceCollapsible open={chosen ?? running} onOpenChange={(open) => setChosen(open)}>
         <TraceCollapsibleTrigger>
           <TraceLine status={running ? 'running' : undefined}>
-            <TraceIcon>{running ? <Spinner role={undefined} aria-hidden="true" /> : <ListChecks />}</TraceIcon>
+            {running ? (
+              <PawLoader />
+            ) : (
+              <TraceIcon>
+                <ListChecks />
+              </TraceIcon>
+            )}
             <TraceTitle className={traceTitleClass}>{running ? runningTitle : doneTitle}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -407,7 +410,8 @@ function MessageSteps({ steps, running, runningTitle, doneTitle }: MessageStepsP
               return (
                 // The steps have no identity but their order, which is fixed.
                 <TraceLine key={index} status={active ? 'running' : undefined}>
-                  <TraceIcon>{active ? <Spinner role={undefined} aria-hidden="true" /> : <Check />}</TraceIcon>
+                  {/* The step under way: one paw print in the icon's place, so the steps stay aligned (D-67). */}
+                  <TraceIcon>{active ? <PawPrint /> : <Check />}</TraceIcon>
                   <TraceTitle className={traceTitleClass}>{step}</TraceTitle>
                 </TraceLine>
               )
