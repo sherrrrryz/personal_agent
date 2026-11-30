@@ -334,6 +334,45 @@ describe('onboarding, the first run (B-14)', () => {
     // The modules it feeds, by name.
     expect(within(calendar).getByRole('list', { name: '用于' })).toHaveTextContent('预约')
   })
+
+  // D-66 as amended 2026-11-30 (owner: "这一步的引导怎么没有来", "后面的引导都没了"): the step was held only
+  // in memory, so a reload in the middle of onboarding ended the tour without a word.
+  it('the tour keeps its place for the tab: a reload on an onboarding page picks it up on that page', async () => {
+    setMediaQuery('(prefers-reduced-motion: reduce)', true)
+    const first = open('/onboarding/welcome')
+    await closeWelcome()
+    await waitFor(() => expect(window.sessionStorage.getItem('pa.tour')).toBe('welcome-work'))
+    first.unmount()
+
+    // 你的功能 again, the tour under way: it goes on there, its step 确认并生成 — and 上一步 is locked.
+    window.sessionStorage.setItem('pa.tour', 'confirm')
+    const again = open('/onboarding/modules')
+    await heading('你的功能')
+    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '上一步' }))
+    expect(again.router.state.location.pathname).toBe('/onboarding/modules')
+    again.unmount()
+
+    // The interview starts over, and the tour with it, at its first answer.
+    window.sessionStorage.setItem('pa.tour', 'answer-3')
+    open('/onboarding/profession')
+    await heading('先聊聊你的工作')
+    expect(screen.getByRole('button', { name: '返回上一步' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('textbox', { name: '你的回答' })).toHaveValue(answers[0]))
+    await waitFor(() => expect(window.sessionStorage.getItem('pa.tour')).toBe('answer-1'))
+  })
+
+  it.each([
+    ['no place kept', null, '/onboarding/modules'],
+    ['a place on the shell', 'shell-base', '/onboarding/modules'],
+    ['a step no longer in the tour', 'step-2', '/onboarding/modules'],
+    ['re-entry from settings', 'confirm', '/onboarding/modules?from=settings'],
+  ])('a reload does not start the tour with %s', async (_, kept, path) => {
+    if (kept) window.sessionStorage.setItem('pa.tour', kept)
+    open(path)
+    await heading('你的功能')
+    expect(screen.queryByRole('button', { name: '返回上一步' })).toBeNull()
+  })
 })
 
 describe('onboarding, re-entry from settings (B-15)', () => {

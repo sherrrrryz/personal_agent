@@ -126,7 +126,7 @@ history of this file.
 | Semantic | `font.family.sans` → `font.stack.sans` | All text, both locales |
 | Semantic | `color.surface-frosted`, `color.surface-frosted-shadow` (light and dark) · `surface.frosted.blur`, `surface.frosted.shadow.blur` | The frosted surface (D-47): ours, not shadcn/ui's — § Frosted surface |
 | Semantic | `color.canvas` → `color.warm.100` (light) · `color.warm.950` (dark) | The app's backdrop (D-50): the floating sidebar and the cards stand on it; a step darker than `card` in light, the page colour in dark (raised surfaces get lighter). Ours, not shadcn/ui's. Used once, by `SidebarProvider` (`bg-canvas`) |
-| Semantic | `color.today` → `color.yellow.50` (light) · `color.yellow.950` (dark) | Today's row in `block.schedule` (D-65, owner: “今天的一行整体加一个淡黄色的底色”): a pale yellow behind every cell of the row, a deep one in dark. Never the only sign — the date says 今天. Ours, not shadcn/ui's. Primitive `color.yellow.50`, `.950` added for it. Used once, by `ScheduleBlock` (`bg-today`). The schedule's header row takes the existing `muted` role (a subdued ground, its purpose), not a new one |
+| Semantic | `color.today` → `color.yellow.50` (light) · `color.yellow.950` (dark) | Today's row in `block.schedule` (D-65, owner: “今天的一行整体加一个淡黄色的底色”): a pale yellow behind every cell of the row, a deep one in dark. Never the only sign — the date says 今天. Ours, not shadcn/ui's. Primitive `color.yellow.50`, `.950` added for it. Used once, by `ScheduleBlock` (`bg-today`). Under a brand palette it takes the palette's pale colour instead (D-66 amended; § Brand palettes). The schedule's header row takes the existing `muted` role (a subdued ground, its purpose), not a new one |
 | Primitive | `color.festive.amber-400` · `.emerald-400` · `.sky-400` · `.pink-400` · `.violet-500` | Bright hues for a celebration's confetti only (D-63; owner: “更鲜艳有节日感”) — Tailwind's stock values, named by its scales. Added on the owner's word (`HITL.md` § Always ask: a new hue) |
 | Semantic | `color.celebration-1` … `-6` → `red.400` · `festive.amber-400` · `.emerald-400` · `.sky-400` · `.pink-400` · `.violet-500` (both modes) | The confetti of a celebration (D-63, `celebrate` in `components/feedback.md`): read from the custom properties and drawn on a canvas. Ours, not shadcn/ui's. Used nowhere else |
 | Primitive | `color.peach.50`, `.950` · `color.lilac.50`, `.950` (D-54) | The two ends of the onboarding backdrop gradient, light and dark (§ Backdrop) |
@@ -228,29 +228,70 @@ change the look, change a value here and run `npm run tokens:build`.
 
 ## Brand palettes
 
-Her shop's colour (D-66, owner: "店铺颜色可以红橙黄绿青蓝紫粉都支持，让用户选一种，提供的颜色饱和度不要太高"):
+Her shop's colour (D-66, owner: "店铺颜色可以红橙黄绿青蓝紫粉都支持，让用户选一种，提供的颜色饱和度不要太高";
+brightened 2026-11-29, owner: "现在我觉得自定义颜色都太深太暗淡了，做更浅饱和度更高的颜色"):
 picked on the onboarding brand step, it re-themes the whole app. **Amends D-43**
 for this one thing: the components stay stock, and only the values behind a
 few roles change.
 
-- **Primitives:** eight muted ramps, `color.soft-red`, `-orange`, `-yellow`,
-  `-green`, `-cyan`, `-blue`, `-purple` and `-pink` (hues 25 · 55 · 88 · 150 ·
-  200 · 250 · 300 · 355), steps 100 · 300 · 400 · 500 · 600 · 700 · 800 · 900.
-  Lightness follows the warm ramp; the chroma is low (at most 0.095;
-  `src/test/tokens.test.ts` fails above 0.1).
+- **Primitives:** eight light, lively ramps, `color.bright-red`, `-orange`,
+  `-yellow`, `-green`, `-cyan`, `-blue`, `-purple` and `-pink` (hues 22 · 55 ·
+  92→65 · 150 · 205 · 245 · 300 · 355), steps 100 · 300 · 400 · 500 · 600 ·
+  700 · 800 · 900 at lightness 0.945 · 0.885 · 0.82 · 0.75 · 0.68 · 0.59 ·
+  0.46 · 0.32. Chroma aims at 0.05 · 0.10 · 0.15 · 0.17 · 0.18 · 0.17 · 0.13 ·
+  0.10 and is capped at 96 % of the sRGB edge for the hue, so red, blue and
+  cyan run a little softer at the light end than green and pink. **Yellow** is
+  its own ramp: lighter (its 400 is 0.86) and turning to amber as it darkens
+  (hue 92 at the top, 65 at the bottom), because a yellow at 0.75 reads as
+  mustard and a dark yellow as olive.
+  `src/test/tokens.test.ts` keeps every palette's primary light (lightness at
+  least 0.7) and lively (chroma at least 0.12), with dark text on it. Each
+  bright ramp also has a quiet darkest step, 950 (lightness 0.26, chroma
+  0.045), for today's row in dark.
+- **Tinted neutrals** (owner, 2026-11-29: "底色偏黄也要根据颜色改偏向什么颜色，不要只改显眼的按钮"):
+  eight ramps `color.tint-<hue>`, at the same hues, that take the place of the
+  warm (yellowish) neutrals under a palette. Steps 0 · 50 · 100 · 200 · 400 ·
+  500 · 800 · 900 · 950 have color.warm's lightness step for step and a faint
+  chroma at the palette's hue (0.006 at 0 up to 0.03 at 400–500, capped at
+  90 % of the sRGB edge — so near white red, blue and purple are almost
+  neutral, and the tint shows in the sidebar, the canvas and the muted
+  grounds). Steps 0-70, 900-70, 0-06 and 900-05 are 0 and 900 at that
+  opacity, as `color.warm-alpha` has them, for the frosted bars and the paw
+  texture.
 - **A palette** is a pair of files on the semantic tier,
   `tokens/semantic/brand/<name>.json` (light) and `<name>.dark.json`. Every
-  palette re-points the same 13 roles, in this order, and nothing else (the
-  build fails otherwise): `primary`, `primary-foreground`, `ring`,
-  `chart-1`…`chart-5`, `sidebar-primary`, `sidebar-primary-foreground`,
-  `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-ring`.
-  - **Light:** primary 600 (yellow 500, with dark text), ring 400, charts 300 to 700,
-    sidebar accent 100 with text 800.
-  - **Dark:** primary 400 with dark text, ring 600, charts 300 to 700, sidebar
-    accent 900 with text 100.
+  palette re-points the same 37 roles, in this order, and nothing else (the
+  build fails otherwise): the 13 colour roles — `primary`,
+  `primary-foreground`, `ring`, `chart-1`…`chart-5`, `sidebar-primary`,
+  `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`,
+  `sidebar-ring` — then the 24 ground roles — `background`, `foreground`,
+  `card`, `card-foreground`, `popover`, `popover-foreground`, `secondary`,
+  `secondary-foreground`, `muted`, `muted-foreground`, `accent`,
+  `accent-foreground`, `border`, `input`, `sidebar`, `sidebar-foreground`,
+  `sidebar-border`, `canvas`, `backdrop-from`, `backdrop-via`, `backdrop-to`,
+  `texture-paws`, `surface-frosted`, `today`. No palette role points at
+  `color.warm` except the dark text on the primary (a test checks it).
+  - **Both modes:** primary and sidebar primary 500 (yellow 400), with dark
+    text (`color.warm.950`) — the fills are light, so white text would fade;
+    ring and sidebar ring 600 (yellow 700), so the focus ring shows on the
+    page, on white cards and on the dark surfaces; charts 300 to 700. The
+    primary is the same colour in light and dark, so the swatch she picked is
+    the colour she gets in either mode.
+  - **Light:** sidebar accent 100 with text 800. The grounds take the tint
+    step the base theme takes from warm (background, cards and popovers 0,
+    text 950, secondary · muted · accent · canvas 100, border and input 200,
+    sidebar 50, muted text 500); the onboarding backdrop runs tint 100 →
+    tint 50 → bright 100; the frosted bars are tint 0-70, the paws tint
+    900-05. Today's row is bright 100 — the palette's own pale colour in place
+    of D-65's pale yellow (still yellow under 黄 and 默认).
+  - **Dark:** sidebar accent 900 with text 100. Grounds: background and
+    canvas tint 950, cards, popovers and sidebar 900, secondary · muted ·
+    accent 800, text 50, muted text 400; borders and inputs keep the base's
+    white at 10 % and 15 %; backdrop tint 900 → 950 → 900; frosted bars tint
+    900-70, paws tint 0-06; today's row bright 950.
 - **CSS:** the build emits, after `.dark`, `[data-brand="<name>"] { … }` and
   `.dark[data-brand="<name>"], .dark [data-brand="<name>"] { … }` for each
-  palette, plus `stock`, which puts back the base values of the 13 roles.
+  palette, plus `stock`, which puts back the base values of the 37 roles.
   On `<html>` the attribute re-themes the app; on any element it re-themes
   that element and what is inside it, so a swatch or a preview can show a
   palette the app is not wearing. `src/tokens/generated/brands.ts` lists the

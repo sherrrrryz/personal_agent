@@ -44,6 +44,39 @@ async function clean(page: Page, step: string): Promise<void> {
   expect((await checkCell(page, { axe: true })).failures.map((failure) => failure.message), step).toEqual([])
 }
 
+/**
+ * Notes every tip of the tour as it is drawn, in the order they first appear — so a walk that reaches
+ * the end without a step's tip fails `everyTip` (D-66 as amended 2026-11-30: the tip on 确认并生成 and
+ * all after it went missing, and the walk alone did not say so).
+ */
+async function recordTips(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const seen: string[] = []
+    Object.assign(window, { __guideTips: seen })
+    const note = () => {
+      for (const tip of document.querySelectorAll<HTMLElement>('[data-guide-tip]')) {
+        const id = tip.dataset.guideTip
+        if (id && !seen.includes(id)) seen.push(id)
+      }
+    }
+    note()
+    new MutationObserver(note).observe(document.body, { childList: true, subtree: true })
+  })
+}
+
+/** Every step of the tour (`guideSteps`, read from the running app) showed its tip, in the tour's order; a `hold` step shows none. */
+async function everyTip(page: Page): Promise<void> {
+  const { seen, steps } = await page.evaluate(async () => {
+    const module = '/src/screens/onboarding/guide-steps.ts'
+    const { guideSteps } = (await import(/* @vite-ignore */ module)) as { guideSteps: Array<{ id: string; kind?: string }> }
+    return {
+      seen: (window as unknown as { __guideTips: string[] }).__guideTips,
+      steps: guideSteps.filter((step) => step.kind !== 'hold').map((step) => step.id),
+    }
+  })
+  expect(seen).toEqual(steps)
+}
+
 /** The regions of the shell the tour blurs (D-60), in a fixed order: which are blurred and inert. */
 async function blurred(page: Page): Promise<string[]> {
   const regions = { sidebar: '[data-slot="sidebar-inner"]', header: '[data-shell-header]', main: 'main#main', chat: '[data-shell-bar]' }
@@ -521,6 +554,7 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
   try {
     // Step 1: `/` opens the welcome step (D-66).
     await expect(page).toHaveURL(/\/onboarding\/welcome$/)
+    await recordTips(page)
     // The welcome dialog first (D-56): her role, the AI, the guided tour, no AI connected. 开始体验 closes it.
     const welcome = page.getByRole('dialog', { name: '欢迎体验 Personal Agent' })
     await expect(welcome).toBeVisible()
@@ -672,6 +706,9 @@ test('onboarding — w1440-100: the first run, from / to 通知, shown once', as
       '5',
     )
 
+    // Every step showed its tip, in order (D-66 as amended).
+    await everyTip(page)
+
     // Onboarding is shown once: after a reload `/` goes to 通知.
     await page.goto('/')
     await expect(page).toHaveURL(/\/m\/notifications$/)
@@ -692,6 +729,7 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await page.locator(target).filter({ visible: true }).first().click()
   }
   try {
+    await recordTips(page)
     const welcome = page.getByRole('dialog', { name: 'Welcome to Personal Agent' })
     await welcome.getByRole('button', { name: 'Start' }).click()
     await expect(welcome).toBeHidden()
@@ -745,6 +783,50 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     },
       'en-dark',
     )
+    await everyTip(page)
+  } finally {
+    await context.close()
+  }
+})
+
+// D-66 as amended 2026-11-30 (owner: "这一步的引导怎么没有来", "后面的引导都没了"): a reload in the middle of
+// onboarding — hers, or the dev server's — ended the tour without a word. It now goes on, on the page she is on.
+test('onboarding — w1440-100: a reload mid-tour picks the tour up on the page it is on', async ({ browser }) => {
+  test.setTimeout(180_000)
+  const { context, page } = await openCell(browser, { width: 1440 }, '/', { reducedMotion: true })
+  const tip = (id: string) => page.locator(`[data-guide-tip="${id}"]`)
+  const tipThen = async (id: string, target: string) => {
+    await expect(tip(id)).toBeVisible()
+    await page.locator(target).filter({ visible: true }).first().click()
+  }
+  try {
+    await page.getByRole('dialog', { name: '欢迎体验 Personal Agent' }).getByRole('button', { name: '开始体验' }).click()
+    await tipThen('welcome-work', '[data-guide="welcome-work"]')
+    await tipThen('brand-upload', '[data-guide="brand-upload"]')
+    // The brand step, the logo uploaded: after a reload it plays from 上传 again, the logo taken away.
+    await expect(tip('brand-colour')).toBeVisible()
+    await page.reload()
+    await expect(tip('brand-upload')).toBeVisible()
+    await expect(page.locator('[data-brand-logo]')).toHaveCount(0)
+    await tipThen('brand-upload', '[data-guide="brand-upload"]')
+    await expect(tip('brand-colour')).toBeVisible()
+    await page.getByRole('radio', { name: '蓝' }).click()
+    await tipThen('brand-next', '[data-guide="brand-next"]')
+    // The interview, two answers in: it starts over, and the tour at its first answer.
+    await tipThen('answer-1', '[data-guide="send"] button[type="submit"]')
+    await tipThen('answer-2', '[data-guide="send"] button[type="submit"]')
+    await expect(tip('answer-3')).toBeVisible()
+    await page.reload()
+    for (const id of ['answer-1', 'answer-2', 'answer-3', 'answer-4']) await tipThen(id, '[data-guide="send"] button[type="submit"]')
+    await tipThen('next', '[data-guide="profession-next"] button')
+    // 你的功能 — where the owner found no tip: after a reload the tip is on 确认并生成 again, and the tour goes on.
+    await expect(tip('confirm')).toBeVisible()
+    await page.reload()
+    await tipThen('confirm', '[data-guide="modules-confirm"]')
+    await tipThen('finish', '[data-guide="accounts-finish"]')
+    await expect(page).toHaveURL(/\/m\/notifications$/)
+    await expect(tip('shell-base')).toBeVisible()
+    await shot(page, 'reload-resumed-shell')
   } finally {
     await context.close()
   }

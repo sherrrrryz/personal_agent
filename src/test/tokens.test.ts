@@ -233,23 +233,56 @@ describe('brand palettes (D-66)', () => {
     'color.sidebar-accent',
     'color.sidebar-accent-foreground',
     'color.sidebar-ring',
+    // The surfaces, text and borders, tinted toward the palette's hue (owner: “底色偏黄也要根据颜色改偏向什么颜色”).
+    'color.background',
+    'color.foreground',
+    'color.card',
+    'color.card-foreground',
+    'color.popover',
+    'color.popover-foreground',
+    'color.secondary',
+    'color.secondary-foreground',
+    'color.muted',
+    'color.muted-foreground',
+    'color.accent',
+    'color.accent-foreground',
+    'color.border',
+    'color.input',
+    'color.sidebar',
+    'color.sidebar-foreground',
+    'color.sidebar-border',
+    'color.canvas',
+    'color.backdrop-from',
+    'color.backdrop-via',
+    'color.backdrop-to',
+    'color.texture-paws',
+    'color.surface-frosted',
+    'color.today',
   ]
 
-  it('stock, then eight muted palettes — red, orange, yellow, green, cyan, blue, purple, pink (owner: “红橙黄绿青蓝紫粉”)', () => {
+  it('stock, then eight palettes — red, orange, yellow, green, cyan, blue, purple, pink (owner: “红橙黄绿青蓝紫粉”)', () => {
     expect(brandPalettes).toEqual(['stock', ...BRANDS])
     expect(BRANDS).toEqual(['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'])
   })
 
-  it('every palette re-points the primary family, the charts and the sidebar’s accent, in both modes, and nothing else', () => {
+  it('every palette re-points the primary family, the charts, the sidebar and the surfaces, in both modes, and nothing else', () => {
     for (const brand of BRANDS)
       for (const mode of ['light', 'dark'] as const) expect(brandRoles(brand, mode), `${brand} (${mode})`).toEqual(expected)
   })
 
-  it('is muted: no step of a palette has a chroma above 0.1 (owner: “饱和度不要太高”)', () => {
-    for (const token of semantic.filter((each) => each.brand !== undefined)) {
-      const value = primitiveByPath.get(aliasTarget(token.value)!)?.value as { components: number[] }
-      expect(value.components[1], `${token.brand} ${token.path} (${token.mode})`).toBeLessThanOrEqual(0.1)
+  it('is light and lively, with dark text on it (owner: “做更浅饱和度更高的颜色”, which replaced “饱和度不要太高”)', () => {
+    for (const token of semantic.filter((each) => each.brand !== undefined && each.path === 'color.primary')) {
+      const [lightness, chroma] = (primitiveByPath.get(aliasTarget(token.value)!)?.value as { components: number[] }).components
+      expect(lightness, `${token.brand} primary (${token.mode})`).toBeGreaterThanOrEqual(0.7)
+      expect(chroma, `${token.brand} primary (${token.mode})`).toBeGreaterThanOrEqual(0.12)
     }
+    for (const token of semantic.filter((each) => each.brand !== undefined && each.path.endsWith('primary-foreground')))
+      expect(aliasTarget(token.value), `${token.brand} ${token.path} (${token.mode})`).toBe('color.warm.950')
+  })
+
+  it('leaves no warm neutral behind: every surface, text and border of a palette is its own tint (owner: “不要只改显眼的按钮”)', () => {
+    for (const token of semantic.filter((each) => each.brand !== undefined && !each.path.includes('primary-foreground')))
+      expect(aliasTarget(token.value), `${token.brand} ${token.path} (${token.mode})`).not.toMatch(/^color\.warm/)
   })
 })
 

@@ -101,6 +101,47 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
 }
 
 /**
+ * Where the tour stood on onboarding, kept for the tab in `sessionStorage` (D-66 as amended 2026-11-30;
+ * owner: "这一步的引导怎么没有来", "后面的引导都没了"). The step was held only in memory, so a reload in the
+ * middle of onboarding — hers, or the dev server's when the code under it changes — ended the tour
+ * without a word: no tip on 确认并生成, and none after it. The value is a step's id; anything else
+ * (an older build's, a step since renamed) is ignored.
+ */
+const placeKey = 'pa.tour'
+
+function keepPlace(id: string | null) {
+  try {
+    if (id === null) window.sessionStorage.removeItem(placeKey)
+    else window.sessionStorage.setItem(placeKey, id)
+  } catch {
+    // Storage can be blocked; the tour still runs, only a reload ends it.
+  }
+}
+
+function keptPlace(): string | null {
+  try {
+    return window.sessionStorage.getItem(placeKey)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The step to pick the tour up at as the page loads: when the tour was under way on onboarding in this
+ * tab, a first run (not onboarded, no forced preview, not re-entry from settings) is on a step's page
+ * again — the first step of that page, since the page starts over (the interview from its first
+ * question). Not on the welcome step: there the welcome dialog opens again, and closing it starts the
+ * tour. Not on the shell: its steps stand on conversations a reload has lost.
+ */
+function resumeAt(state: RuntimeState, pathname: string, search: string): number | null {
+  const kept = keptPlace()
+  if (!guideSteps.some((step) => step.id === kept && step.sharp === undefined)) return null
+  if (state.onboarded || state.preview !== 'normal' || new URLSearchParams(search).has('from')) return null
+  const at = guideSteps.findIndex((step) => step.sharp === undefined && stepPath(step, state) === pathname)
+  return at > 0 ? at : null
+}
+
+/**
  * Holds the tour (D-57): which step she is on, 返回上一步, the lock and the
  * tip. While the tour runs a click, a press or a key anywhere but on the
  * step's target, 返回上一步, the ⋯ button (and its menu) or an open dialog
@@ -116,11 +157,25 @@ function useGuideBlur(sharp: GuideRegion[] | undefined) {
  * workflow canvas pans by drag and zooms by its three buttons (D-60 as amended 2026-11-29).
  */
 export function GuideProvider({ children }: { children: ReactNode }) {
-  const [index, setIndex] = useState<number | null>(null)
+  const runtime = useRuntime()
+  const { pathname, search } = useLocation()
+  // A reload in the middle of onboarding picks the tour up again (D-66 as amended 2026-11-30).
+  const [index, setIndex] = useState<number | null>(() => resumeAt(runtime.getState(), pathname, search))
   const rewinder = useRef<((to: GuideRewindTo) => void) | null>(null)
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const step = index === null ? null : (guideSteps[index] ?? null)
+
+  // The tour's place on onboarding is kept for the tab; on the shell, or once the tour is over, it is not.
+  useEffect(() => {
+    keepPlace(step && step.sharp === undefined ? step.id : null)
+  }, [step])
+  // Picked up again after a reload: the page on show puts itself back as its first step began (the
+  // brand step takes the logo and the colour away again). Its screen handed over its rewinder in this
+  // same commit (a child's effects run before this one).
+  const resumed = useRef(index)
+  useEffect(() => {
+    if (resumed.current !== null) rewinder.current?.(guideSteps[resumed.current].id)
+  }, [])
 
   // A step back onto another page: that page's screen is not mounted yet, so the rewind waits until the
   // page is on show with its rewinder handed over (step 2's first step back to step 1's 下一步, D-58).
@@ -133,7 +188,6 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   // the workflow as they were — and the shell's parts follow the step itself (`ShellTour`: the window
   // held open or shut, her words typed in again). Taken when the tip appears, not when the step begins:
   // a step begins as the click before it acts, with the AI's reply still on its way.
-  const runtime = useRuntime()
   const began = useRef(new Map<number, RuntimeState>())
   const celebrated = useRef(new Set<number>())
   const onReady = useCallback(() => {

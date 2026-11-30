@@ -205,7 +205,12 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   the arriving screen has handed over its rewinder) — the page being left
   re-renders first and must not take the other page's step (D-66). A click
   on the target moves the tour on from that step only: a label's click and
-  the click it forwards to its control count once. While the tour runs, a
+  the click it forwards to its control count once. **A reload** (D-66 as
+  amended 2026-11-30): on onboarding the tour keeps its step for the tab
+  (`sessionStorage`, `pa.tour`); a reload of a first run on an onboarding
+  step's page picks it up at that page's first step, the page put back as
+  the step began — not on the welcome step (the dialog opens again), not on
+  re-entry or a forced preview, not on the shell. While the tour runs, a
   dialog she opened is usable too, its backdrop included
   (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
   covers 返回上一步, so a press there first closes the dialog. So far the

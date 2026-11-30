@@ -105,6 +105,9 @@ export function ProfessionStep() {
   // there at once. Whatever she types herself stops it.
   const scripted = !done && pending === 'idle' ? interview.questions[answered].answer[locale] : null
   const frame = useRef(0)
+  // Bumped by the tour's rewind: the answer types itself in afresh even when the question is the same
+  // one (a reload picks the tour up at the first question, which is already waiting; D-66 as amended).
+  const [typing, setTyping] = useState(0)
   useEffect(() => {
     if (scripted === null) return
     const characters = Array.from(scripted)
@@ -117,7 +120,7 @@ export function ProfessionStep() {
     }
     frame.current = requestAnimationFrame(type)
     return () => cancelAnimationFrame(frame.current)
-  }, [scripted])
+  }, [scripted, typing])
 
   // The tour's 返回上一步 (D-57): the interview goes back to where that step began — a question
   // with its answer typing itself in again, or the summary with 下一步.
@@ -130,6 +133,7 @@ export function ProfessionStep() {
       setSaid(Object.fromEntries(Object.entries(said).filter(([at]) => Number(at) < asked)))
       setReply('idle')
       setDraft('')
+      setTyping((count) => count + 1)
     })
     return () => onRewind(null)
   })
