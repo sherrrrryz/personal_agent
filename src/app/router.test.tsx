@@ -80,12 +80,13 @@ describe('the router host', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('Providers give every screen the theme and the locale', async () => {
+  it('Providers give every screen the theme — always light (D-72), even over a stored dark choice — and the locale', async () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     window.localStorage.setItem(LOCALE_STORAGE_KEY, 'en')
     open('/no/such/page')
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
-    expect(document.documentElement).toHaveClass('dark')
+    expect(document.documentElement).not.toHaveClass('dark')
+    expect(document.documentElement.style.colorScheme).toBe('light')
     expect(document.documentElement.lang).toBe('en')
   })
 })
@@ -121,13 +122,13 @@ describe('the toaster of the root layout', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('shows a toast raised by any screen, in the mode of our ThemeProvider', async () => {
+  it('shows a toast raised by any screen, in the mode of our ThemeProvider (light, D-72)', async () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     open('/page', buildRoutes(page))
     await screen.findByRole('button', { name: 'last' })
     act(() => void toast('已保存'))
     expect(await screen.findByRole('listitem')).toHaveTextContent('已保存')
-    expect(document.querySelector('[data-sonner-toaster]')).toHaveAttribute('data-sonner-theme', 'dark')
+    expect(document.querySelector('[data-sonner-toaster]')).toHaveAttribute('data-sonner-theme', 'light')
   })
 
   it('Tab reaches an open toast after the last control of the page, and goes on past it', async () => {

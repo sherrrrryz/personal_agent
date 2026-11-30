@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import {
   darkQuery,
+  forcedTheme,
   isThemeChoice,
   ThemeContext,
   THEME_STORAGE_KEY,
@@ -48,11 +49,16 @@ function applyTheme(resolved: ResolvedTheme): void {
  * under `pa.theme`. Components stay theme-blind: they read semantic tokens
  * and never this context — only the theme control and third-party widgets
  * that need the mode by name (the toast host) read it.
+ *
+ * While `forced` is set (D-72: `forcedTheme`, light) that mode is applied
+ * whatever is stored or preferred; the choice is still read and stored, so
+ * clearing `forcedTheme` brings D-19 back unchanged. Tests pass `forced={null}`
+ * to check the D-19 logic.
  */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children, forced = forcedTheme }: { children: ReactNode; forced?: ResolvedTheme | null }) {
   const [theme, setChoice] = useState<ThemeChoice>(readStoredChoice)
   const systemDark = useSyncExternalStore(subscribeToSystem, systemIsDark, () => false)
-  const resolvedTheme: ResolvedTheme = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme
+  const resolvedTheme: ResolvedTheme = forced ?? (theme === 'system' ? (systemDark ? 'dark' : 'light') : theme)
 
   useLayoutEffect(() => {
     applyTheme(resolvedTheme)

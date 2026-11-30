@@ -426,7 +426,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   only when she tries them.
 - **The ⋯ button** (`AppearanceMenu`, `[data-onboarding-fab]`): round,
   frosted, at the bottom end corner (with 返回上一步 before it in one row,
-  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 and 外观. The menu is
+  `p-4`, bottoms aligned); a `DropdownMenu` of 语言 alone, the button
+  named 语言 (外观 left it by D-72: always light). The menu is
   not modal (`modal={false}`; D-54 as amended 2026-11-29, owner:
   "点击其他地方要能自动关掉fab弹窗，不要阻挡其他点击"): a press anywhere
   outside closes it and still reaches what it landed on. The menu listens

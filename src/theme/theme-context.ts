@@ -13,6 +13,15 @@ export type ThemeChoice = (typeof themeChoices)[number]
 /** The mode that is actually applied. */
 export type ResolvedTheme = 'light' | 'dark'
 
+/**
+ * The mode the interface is held in, whatever is chosen or preferred (D-72):
+ * the prototype offers no theme choice and is always light. The dark tokens,
+ * the `dark:` variants and the D-19 logic below all stay; `null` restores it —
+ * change the `forced` value of the inline script in `index.html` with it (a
+ * test keeps the two equal), and put a theme control back on a screen.
+ */
+export const forcedTheme: ResolvedTheme | null = 'light'
+
 /** The system preference the `system` choice follows. */
 export const darkQuery = '(prefers-color-scheme: dark)'
 

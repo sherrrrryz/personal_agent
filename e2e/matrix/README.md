@@ -30,6 +30,14 @@ accepted range).
 | `--cells stress` | 2 — 1024 light zh-CN, 1024 dark en; a route's `long` preview runs here |
 | base | 2 — 1024 and 1440, light zh-CN; the four passes and the other previews run here |
 
+The interface is always light (D-72): a `dark` cell opens the page with a
+dark system preference and `pa.theme` = `dark`, and the page must show the
+light interface all the same (a dark screenshot there is a defect; the
+harness itself does not check the mode — `src/theme/ThemeProvider.test.tsx`
+and the dark-en onboarding flow do). Dark itself is not accepted; the cells
+stay as a look at a visitor who prefers dark, and so that lifting D-72 needs
+no change here.
+
 `axe` runs in the four smoke cells. `makeCell` and `openCell` still open 320,
 768, `zoom200` and `root24` for a flow that asks, and the environment proof
 that starts every run still measures them; no set plans one. Responsive code

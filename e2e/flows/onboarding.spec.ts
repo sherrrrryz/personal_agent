@@ -794,6 +794,8 @@ test('onboarding — w1440-100-dark-en: the tour over the shell in English and d
     await page.locator(target).filter({ visible: true }).first().click()
   }
   try {
+    // The cell prefers dark (system and a stored `pa.theme`); the interface is held light all the same (D-72).
+    await expect(page.locator('html')).not.toHaveClass(/(^|\s)dark(\s|$)/)
     await recordTips(page)
     const welcome = page.getByRole('dialog', { name: 'Welcome to Personal Agent' })
     await welcome.getByRole('button', { name: 'Start' }).click()

@@ -11,10 +11,10 @@ import { Sonner, toast, toastKinds } from './index'
 
 // Component evidence for `Sonner` (A-15): the toaster and `toast(…)`.
 
-function show(node: ReactNode = <Sonner />, locale: Locale = 'zh-CN') {
+function show(node: ReactNode = <Sonner />, locale: Locale = 'zh-CN', forced?: 'light' | 'dark' | null) {
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   return render(
-    <ThemeProvider>
+    <ThemeProvider {...(forced === undefined ? {} : { forced })}>
       <LocaleProvider>{node}</LocaleProvider>
     </ThemeProvider>,
   )
@@ -68,10 +68,19 @@ describe('Sonner', () => {
 
   it('follows our ThemeProvider, not a provider the kit expects', async () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
-    show()
+    // The D-19 choice, as it works once D-72 is lifted.
+    show(<Sonner />, 'zh-CN', null)
     raise('已保存')
     await screen.findByRole('listitem')
     expect(document.querySelector('[data-sonner-toaster]')).toHaveAttribute('data-sonner-theme', 'dark')
+  })
+
+  it('is light while the app is held light (D-72), over a stored dark choice', async () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
+    show()
+    raise('已保存')
+    await screen.findByRole('listitem')
+    expect(document.querySelector('[data-sonner-toaster]')).toHaveAttribute('data-sonner-theme', 'light')
   })
 
   it('a toast replaces the one with the same id; a persistent one outlives the others; dismiss removes it', async () => {

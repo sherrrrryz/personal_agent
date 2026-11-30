@@ -4,8 +4,8 @@ import { Link } from 'react-router'
 
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/data-display'
 import { Skeleton } from '@/components/feedback'
-import { Page, Section, Stack } from '@/components/layout'
-import { LocaleSelect, ThemeToggle } from '@/components/navigation'
+import { Page, Section } from '@/components/layout'
+import { LocaleSelect } from '@/components/navigation'
 import { useT } from '@/i18n'
 import { useResource, type ResourceAnswer } from '@/runtime'
 import { settingsPaths } from '@/screens/onboarding/paths'
@@ -28,8 +28,8 @@ function StatusLine<Data>({ answer, children }: { answer: ResourceAnswer<Data>; 
 
 /**
  * `settings` — three links, each with a live status line (accounts connected,
- * kinds of task with a ceiling, profession modules), and 显示: the theme and
- * the language.
+ * kinds of task with a ceiling, profession modules), and 显示: the language
+ * (the theme left it by D-72 — the interface is always light).
  */
 export function SettingsHome() {
   const t = useT('settings')
@@ -79,12 +79,9 @@ export function SettingsHome() {
         )}
       </ItemGroup>
       <Section title={t('home.display')}>
-        <Stack gap="md" align="start">
-          <ThemeToggle />
-          <div className="w-64 max-w-full">
-            <LocaleSelect />
-          </div>
-        </Stack>
+        <div className="w-64 max-w-full">
+          <LocaleSelect />
+        </div>
       </Section>
     </Page>
   )

@@ -96,6 +96,11 @@ HOW TO BUILD THIS DOC
   overrides it and is remembered in `localStorage` `pa.theme` (`system` ·
   `light` · `dark`, D-19). An inline script in `index.html` applies both
   before first paint, so there is no flash of the wrong theme on load.
+  **D-72: the interface is held light** — `forcedTheme` in
+  `src/theme/theme-context.ts` and `forced` in that inline script are
+  `light`, so neither the system nor a stored choice turns it dark, and no
+  screen offers the choice. Every dark value stays and every mode is still
+  built and tested; `null` in both places brings D-19 back.
 - **Brand palettes (D-66)** are a second axis on the semantic tier, beside
   light and dark: § Brand palettes.
 
