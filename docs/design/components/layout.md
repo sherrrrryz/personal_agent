@@ -175,8 +175,11 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   the text it shows (a name of the title alone fails axe's
   `label-content-name-mismatch`). 个人生活 is `aria-disabled`: still in the
   Tab order and announced, its reason (原型只演示工作方向) a `Badge` inside
-  it, so part of its name; it does nothing.
-  工作 leads to the brand step. `/` and `/onboarding` lead here until
+  it, so part of its name; it does nothing and draws no hover.
+  工作 leads to the brand step; under the pointer it takes the `muted` fill
+  and the pointer cursor, as the kit's link row does (`Item` rendered as a
+  button, `data-display.md` § Deviations from stock; D-66 amended), on the
+  tour's first tip too. `/` and `/onboarding` lead here until
   onboarding is done.
 - **The brand step** (`BrandStep`, `/onboarding/brand`, D-66), a demo: a
   `Grid` of two columns. The first: 店铺 logo — the kit's `Empty` with a
@@ -235,7 +238,8 @@ in the same pattern as the shell's bars. Its root is the element that scrolls
   (`[data-slot=dialog-content]`, `[data-slot=dialog-overlay]`): the backdrop
   covers 返回上一步, so a press there first closes the dialog. So far the
   tour covers the welcome step — 工作 — and the brand step — 选择文件, the
-  colours (any one; the tip stands below them), 下一步 — (D-66), the interview — the four 发送 and 下一步 — and step 2 (D-58):
+  colours (any one; the tip stands below them), 下一步, under whose tip every
+  colour stays usable (the step's `open.use`; D-66 amended) — (D-66), the interview — the four 发送 and 下一步 — and step 2 (D-58):
   one tip, on 确认并生成 (it waits while 添加功能's dialog is open), which
   leaves the page; 返回上一步 from it goes back to step 1's 下一步. 移除
   and 添加功能 are not led to: they carry `[data-guide-free]` on a first

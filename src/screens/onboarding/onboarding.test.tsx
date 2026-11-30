@@ -126,7 +126,12 @@ describe('onboarding, the first run (B-14)', () => {
     await userEvent.click(life)
     expect(router.state.location.pathname).toBe('/onboarding/welcome')
     expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('button', { name: /^工作/ }))
+    // 工作 is an enabled button named by what it shows, and answers the pointer (D-66 amended).
+    const work = screen.getByRole('button', { name: /^工作\s*你的店、顾客和每天的经营/ })
+    expect(work).toBeEnabled()
+    expect(work).not.toHaveAttribute('aria-disabled')
+    expect(work).toHaveClass('[button]:not-aria-disabled:hover:bg-muted')
+    await userEvent.click(work)
 
     // The brand step (D-66): the demo upload puts the prepared logo up; a colour re-themes the app at once.
     await heading('让它看起来像你的店')
@@ -483,7 +488,7 @@ describe('onboarding, re-entry from settings (B-15)', () => {
   })
 
   it('the start of the tour (D-66): 工作, then 选择文件, a colour and 下一步, each in turn; 个人生活 never responds', async () => {
-    const { router } = open('/onboarding/welcome')
+    const { router, runtime } = open('/onboarding/welcome')
     await closeWelcome()
     await heading('你好，我是你的 AI 助手')
     // Under the lock, only 工作 responds; 个人生活 is disabled anyway.
@@ -502,9 +507,23 @@ describe('onboarding, re-entry from settings (B-15)', () => {
     await userEvent.click(await screen.findByText('绿'))
     expect(screen.getByRole('radio', { name: '绿' })).toBeChecked()
     expect(document.documentElement).toHaveAttribute('data-brand', 'green')
-    // The tour is on 下一步 now (jsdom lays nothing out, so no tip is drawn): it goes through.
+    // With the tip on 下一步 the colours stay hers to try (D-66 as amended 2026-11-29): another colour by its
+    // label, one by its radio, one by the arrow key — each re-themes the app, and none moves the tour.
+    await userEvent.click(screen.getByText('橙'))
+    expect(screen.getByRole('radio', { name: '橙' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'orange')
+    await userEvent.click(screen.getByRole('radio', { name: '蓝' }))
+    expect(screen.getByRole('radio', { name: '蓝' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'blue')
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('radio', { name: '紫' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-brand', 'purple')
+    // Outside the colours the lock holds: 选择文件 is gone (the logo is up), and the preview is inert.
+    expect(screen.queryByRole('button', { name: '选择文件' })).not.toBeInTheDocument()
+    // The tour is still on 下一步 (jsdom lays nothing out, so no tip is drawn): it goes through.
     await userEvent.click(screen.getByRole('button', { name: '下一步' }))
     await heading('先聊聊你的工作')
+    expect(runtime.getState().brand.palette).toBe('purple')
   })
 
   it('the guided tour on steps 2 and 3 (D-58, D-59): 确认并生成, then 完成; 移除 and 添加功能 answer only when tried; 返回上一步 crosses back a page', async () => {
