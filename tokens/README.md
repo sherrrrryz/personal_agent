@@ -13,22 +13,27 @@ page, D-47): the four `surface-frosted` tokens — `docs/design/TOKENS.md`
 three `color.backdrop-*` roles —
 `docs/design/TOKENS.md` § Backdrop.
 
+**To change or switch off the paw-print texture** behind empty states (D-67):
+`color.texture-paws` and `surface.paws.tile` — `docs/design/TOKENS.md` § Paw texture.
+
 Design tokens in the W3C DTCG JSON format (2025.10). Rules:
 `docs/design/TOKENS.md`; admission of new values: `docs/design/GOVERNANCE.md`.
 
 ```text
 tokens/
   primitive/   raw values, named for what they are; no alias, no mode
-    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70 · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
+    color.json       color.warm.0 … 950 · color.peach.50, .950 · color.lilac.50, .950 (D-54) · color.yellow.50, .950 (D-65) · color.white-alpha.10, .15 · color.warm-alpha.0-70, .900-70, .0-06, .900-05 (D-67) · color.black-alpha.10, .40 · color.red.400, .600 · color.blue.700 · color.system.highlight
     dimension.json   border.width.2 · blur.sm, .md · radius.lg · breakpoint.md, .lg
     font.json        font.stack.sans
-    motion.json      duration.120, .300, .500, .1200 (ms)
+    motion.json      duration.120, .300, .500, .1000, .1200 (ms)
+    texture.json     texture.paw.tile (a CSS url(), string; D-67)
   semantic/    aliases of primitives, named for their purpose; never a raw value
-    color.json       shadcn/ui's colour roles, light (default), stock values (D-43) · color.surface-frosted, color.surface-frosted-shadow (D-47) · color.canvas (D-50) · color.today (D-65) · color.backdrop-from, -via, -to (D-54) · color.focus.forced
+    color.json       shadcn/ui's colour roles, light (default), stock values (D-43) · color.surface-frosted, color.surface-frosted-shadow (D-47) · color.canvas (D-50) · color.today (D-65) · color.backdrop-from, -via, -to (D-54) · color.texture-paws (D-67) · color.focus.forced
     color.dark.json  the same roles, dark — one entry for every role
     dimension.json   border.width.focus · surface.frosted.blur, surface.frosted.shadow.blur (D-47) · radius.base, radius.step.*
     font.json        font.family.sans
-    motion.json      motion.simulated.delay · motion.reply.beat, .write, .settle
+    motion.json      motion.simulated.delay · motion.reply.beat, .write, .settle · motion.celebration.* (D-63) · motion.build.step (D-63) · motion.paw.step, .cycle (D-67)
+    texture.json     surface.paws.tile (D-67)
 ```
 
 - **The tier is the folder, the mode is the file.** A semantic token points

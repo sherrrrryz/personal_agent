@@ -55,7 +55,7 @@ export function ProposalCard({ props, changes, state, onAction }: BlockComponent
         </div>
       }
       empty={
-        <Empty>
+        <Empty className="surface-paws">
           <EmptyHeader>
             <EmptyTitle>{t('proposal.empty.title')}</EmptyTitle>
           </EmptyHeader>

@@ -123,7 +123,7 @@ export function BlockRenderer({
         onRetry={onRetry}
         empty={
           empty ?? (
-            <Empty>
+            <Empty className="surface-paws">
               <EmptyHeader>
                 <EmptyTitle>{t('renderer.empty.title')}</EmptyTitle>
                 <EmptyDescription>{t('renderer.empty.body')}</EmptyDescription>

@@ -6,8 +6,9 @@
  * the stock values. To change a colour, change it in tokens/ — see
  * docs/design/TOKENS.md § Changing a colour. This file maps the variables
  * onto Tailwind's theme keys and holds the two global accessibility rules
- * and the two classes of ours that are a look: `surface-frosted` (D-47) and
- * `surface-backdrop` (D-54).
+ * and the classes of ours that are a look: `surface-frosted` (D-47),
+ * `surface-backdrop` (D-54), and the paw prints `paw-walk` and `surface-paws`
+ * (D-67).
  */
 @import "tailwindcss" source(".");
 @import "tw-animate-css";
@@ -61,6 +62,7 @@
   --color-backdrop-via: var(--backdrop-via);
   --color-backdrop-to: var(--backdrop-to);
   --color-surface-frosted: var(--surface-frosted);
+  --color-texture-paws: var(--texture-paws);
   --color-surface-frosted-shadow: var(--surface-frosted-shadow);
 
   --radius-sm: var(--radius-step-sm);
@@ -187,6 +189,75 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .surface-backdrop {
     background-image: none;
+  }
+}
+
+/*
+ * Paw prints (D-67, owner: "按方案做" — the pet-shop motifs extend D-43's
+ * stock look in these two places only).
+ *
+ * `paw-walk` — the row of PawLoader: its prints appear one after another
+ * (motion.paw.step apart), stay, and fade, over motion.paw.cycle, as if
+ * walking. Under reduced motion they stand still, all shown.
+ *
+ * `surface-paws` — the faint paw-print texture behind an empty state: the
+ * tile (surface.paws.tile) is a mask over the colour color.texture-paws,
+ * drawn on a layer under the content, so it never touches text. Under
+ * `prefers-reduced-transparency: reduce` and `forced-colors: active` it is
+ * not drawn. To switch the texture off everywhere, empty this rule.
+ */
+.paw-walk > * {
+  animation: paw-walk var(--motion-paw-cycle) infinite both;
+}
+
+.paw-walk > :nth-child(2) {
+  animation-delay: var(--motion-paw-step);
+}
+
+.paw-walk > :nth-child(3) {
+  animation-delay: calc(var(--motion-paw-step) * 2);
+}
+
+@keyframes paw-walk {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  65% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paw-walk > * {
+    animation: none;
+  }
+}
+
+.surface-paws {
+  position: relative;
+  isolation: isolate;
+}
+
+.surface-paws::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--texture-paws);
+  -webkit-mask: var(--surface-paws-tile) 0 0 / calc(var(--spacing) * 18) repeat;
+  mask: var(--surface-paws-tile) 0 0 / calc(var(--spacing) * 18) repeat;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .surface-paws::before {
+    content: none;
   }
 }
 

@@ -84,7 +84,7 @@ function TopicBody({ topic, onReload }: { topic: Topic; onReload: () => void }) 
           state={loading ? 'loading' : failed ? 'error' : summary ? 'ready' : 'empty'}
           loadingLabel={t('topic.summary.loading')}
           empty={
-            <Empty>
+            <Empty className="surface-paws">
               <EmptyHeader>
                 <EmptyTitle>{t('topic.summary.pending.title')}</EmptyTitle>
                 <EmptyDescription>{t('topic.summary.pending.body')}</EmptyDescription>

@@ -39,7 +39,7 @@ function TopicCards({ onReload }: { onReload: () => void }) {
       state={shown ? 'ready' : answer.state === 'loading' ? 'loading' : answer.state === 'empty' ? 'empty' : 'error'}
       loadingLabel={t('list.loading')}
       empty={
-        <Empty>
+        <Empty className="surface-paws">
           <EmptyHeader>
             <EmptyTitle>{t('list.empty.title')}</EmptyTitle>
             <EmptyDescription>{t('list.empty.body')}</EmptyDescription>

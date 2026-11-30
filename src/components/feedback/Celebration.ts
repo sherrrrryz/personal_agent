@@ -1,13 +1,17 @@
 import { prefersReducedMotion } from '@/lib/reduced-motion'
 import { motion } from '@/tokens/generated/motion'
 
+import { bonePath, pawPath, shapeGrid } from './paw-shapes'
+
 // The confetti's colours: the semantic roles `color.celebration-1` … `-6`, read from the page's custom
 // properties (bright hues of their own, the same in both modes).
 const colorRoles = ['--celebration-1', '--celebration-2', '--celebration-3', '--celebration-4', '--celebration-5', '--celebration-6'] as const
 
 // The burst's shape, in the physics' own terms — counts, directions and fractions of the window, not visual
 // sizes: a piece's size comes from the spacing scale (`--spacing`), its colour from the tokens above.
+// The pieces are small paw prints and bones (D-67, owner: "按方案做"): every `boneEvery`-th piece is a bone.
 const piecesPerBurst = 110
+const boneEvery = 3
 /** Launch speed, in window heights per second: the slowest and the fastest piece. */
 const launch = { min: 0.9, max: 1.6 }
 /** Fall, in window heights per second squared. */
@@ -24,8 +28,9 @@ type Piece = {
   vy: number
   angle: number
   spin: number
-  width: number
-  height: number
+  /** How many spacing steps across the piece is drawn (its shape is on a `shapeGrid` grid). */
+  size: number
+  shape: 'paw' | 'bone'
   color: string
   /** Milliseconds after the celebration starts. */
   born: number
@@ -40,7 +45,7 @@ function spacingUnit(styles: CSSStyleDeclaration): number {
 
 /**
  * A short celebration (D-63; owner: "这三个大任务每个大任务完成成功后都需要有一个撒花庆祝动效，就放在用户点击动作之后"):
- * two bursts of confetti from the lower corners of the window, the second `motion.celebration.stagger`
+ * two bursts of confetti — small paw prints and bones (D-67) — from the lower corners of the window, the second `motion.celebration.stagger`
  * after the first, each living `motion.celebration.burst` and fading over its last third — about 1.7 s in
  * all — then gone. Drawn on a canvas of its own laid over the whole window: decorative (`aria-hidden`),
  * it takes no pointer events and no focus, and blocks nothing. Under reduced motion it does nothing: the
@@ -86,14 +91,15 @@ export function celebrate(): void {
         vy: -Math.cos(direction) * speed,
         angle: Math.random() * Math.PI,
         spin: (Math.random() - 0.5) * Math.PI * 4,
-        width: unit * (2 + Math.random()),
-        height: unit * (1 + Math.random() * 0.5),
+        size: unit * (3 + Math.random()),
+        shape: index % boneEvery === 0 ? 'bone' : 'paw',
         color: colors[index % Math.max(colors.length, 1)] ?? 'currentColor',
         born: burst * motion.celebration.stagger,
       })
     }
   }
 
+  const shapes = { paw: new Path2D(pawPath), bone: new Path2D(bonePath) }
   const life = motion.celebration.burst
   const end = motion.celebration.stagger + life
   let start: number | null = null
@@ -118,7 +124,9 @@ export function celebrate(): void {
       context.save()
       context.translate(piece.x, piece.y)
       context.rotate(piece.angle)
-      context.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height)
+      context.scale(piece.size / shapeGrid, piece.size / shapeGrid)
+      context.translate(-shapeGrid / 2, -shapeGrid / 2)
+      context.fill(shapes[piece.shape])
       context.restore()
     }
     if (elapsed < end) requestAnimationFrame(draw)

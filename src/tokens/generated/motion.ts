@@ -17,4 +17,8 @@ export const motion = {
   build: {
     step: 1000,
   },
+  paw: {
+    step: 300,
+    cycle: 1200,
+  },
 } as const

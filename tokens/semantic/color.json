@@ -59,6 +59,10 @@
       "$value": "{color.lilac.50}",
       "$description": "End of the onboarding backdrop gradient (D-54), at the bottom end corner."
     },
+    "texture-paws": {
+      "$value": "{color.warm-alpha.900-05}",
+      "$description": "The colour of the faint paw-print texture behind empty states (D-67): a warm near-black at 5 %, so it barely shows. Used only by the `surface-paws` class in src/index.css."
+    },
     "surface-frosted": {
       "$value": "{color.warm-alpha.0-70}",
       "$description": "Background of a surface of ours that floats or sticks over scrolling content (D-47): translucent, drawn with the backdrop blur surface.frosted.blur. Its text is the role the surface already carries (foreground, popover-foreground). Used only by the `surface-frosted` class in src/index.css."

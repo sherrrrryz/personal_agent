@@ -37,6 +37,17 @@
         "$value": "{duration.1000}",
         "$description": "Each step of the AI building a workflow version on the canvas after she approves it (D-63): the canvas plays its steps this far apart."
       }
+    },
+    "paw": {
+      "$description": "The walking paw prints of PawLoader (D-67).",
+      "step": {
+        "$value": "{duration.300}",
+        "$description": "Each paw print appears this long after the one before it."
+      },
+      "cycle": {
+        "$value": "{duration.1200}",
+        "$description": "One walk: the three prints appear one after another, stay, and fade; then it starts again."
+      }
     }
   }
 }
